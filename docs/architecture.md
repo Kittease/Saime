@@ -206,7 +206,7 @@ cachée. Ils reçoivent l'heure en paramètre.
 | `BadgeEngine` | journées clôturées + journée en cours + toutes les lectures + état du joueur → badges obtenus, nouveaux badges, progression vers les autres |
 | `MascotEngine` | journée + heure + état de la série + niveau, réglages, coffres → humeur, stade, situation, réplique |
 | `NotificationPlanner` | état du jour + heure + journal des notifications + réglages → notification à envoyer maintenant (ou aucune), prochaine échéance |
-| `WeeklyRecapEngine` | deux semaines de journées → comparaison par objectif, objectif le plus faible |
+| `WeeklyRecapEngine` | date + journées de sa semaine et de la précédente → comparaison par objectif, objectif le plus faible et ses trois plans, meilleur progrès, tendance et phrase de synthèse |
 
 ## 4. Dépôts et persistance
 
