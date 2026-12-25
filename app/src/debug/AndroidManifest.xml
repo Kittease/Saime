@@ -2,6 +2,9 @@
 <!-- Outils de debug, absents de la version livrée. Exportés pour être lancés en ADB. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Mesures de test écrites dans Health Connect (action HEALTH_STEPS). Jamais demandées par l'application. -->
+    <uses-permission android:name="android.permission.health.WRITE_STEPS" />
+
     <application>
         <activity
             android:name=".debug.GalleryActivity"
