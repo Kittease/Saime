@@ -143,6 +143,8 @@ jobs:
           Installation : télécharge \`$APK\` sur le téléphone et ouvre-le, ou \`adb install -r $APK\` depuis un ordinateur.
           Après une première installation, refais les deux réglages HyperOS (batterie « Pas de restriction », démarrage automatique) : voir le README.
 
+          Installée en ouvrant ce fichier sur le téléphone, Saime est classée par Android en « paramètres restreints » : l'accès aux statistiques d'usage (temps d'écran) est refusé (« L'accès a été refusé à cette appli ») tant que tu ne l'as pas débloqué dans la fiche de l'application : menu ⋮ → « Autoriser les paramètres restreints ». Une installation par \`adb install\` n'a pas cette restriction.
+
           | | |
           |---|---|
           | SHA-256 du fichier | \`$sha256\` |

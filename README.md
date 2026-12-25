@@ -175,6 +175,16 @@ base64 -i ~/.android/debug.keystore | gh secret set DEBUG_KEYSTORE_BASE64 --repo
 
 Chaque release indique dans sa description quelle clé a servi, avec l'empreinte du certificat.
 
+**Paramètres restreints.** Une application installée en ouvrant un fichier APK sur le téléphone (téléchargement, gestionnaire
+de fichiers) est classée par Android en « paramètres restreints ». L'interrupteur des statistiques d'usage, dont dépend le
+temps d'écran, répond alors « L'accès a été refusé à cette appli ». Deux façons d'en sortir :
+
+- sur le téléphone, après avoir vu ce refus une fois : Paramètres → Applications → Saime → menu ⋮ → « Autoriser les
+  paramètres restreints », puis recommencer depuis Saime ;
+- ou installer par câble, ce qui n'a pas cette restriction : `adb install -r saime-X.Y.Z.apk`.
+
+Constaté le 25 décembre 2026 avec la release 0.1.0 ; le chemin exact du menu sur HyperOS 4 reste à confirmer.
+
 ## Outils de debug
 
 Une même commande lance toutes les actions, téléphone branché. Celle-ci affiche l'état du jour, sans rien changer de ta
