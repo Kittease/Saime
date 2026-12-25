@@ -97,8 +97,8 @@ Manifeste :
 - **Historique** : 30 jours avant le premier accord, sauf avec `READ_HEALTH_DATA_HISTORY` [O].
 - **Lecture en arrière-plan** : `READ_HEALTH_DATA_IN_BACKGROUND` et vérification de la fonctionnalité
   `FEATURE_READ_HEALTH_DATA_IN_BACKGROUND` [O].
-- **Limites** sur ce téléphone : 1 000 lectures par quart d'heure au premier plan, 300 en arrière-plan,
-  5 000 par jour [T].
+- **Limites** relevées pour Saime dans `dumpsys healthconnect` : en arrière-plan, 1 000 lectures par quart d'heure et
+  8 000 par jour ; 80 000 au premier plan [T].
 - **Accord en ADB** : ces autorisations sont de niveau `dangerous` ici, donc
   `adb shell pm grant fr.saime.app android.permission.health.READ_STEPS` fonctionne, écriture et arrière-plan
   compris [T].
