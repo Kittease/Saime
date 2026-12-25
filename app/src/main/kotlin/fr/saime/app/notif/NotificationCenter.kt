@@ -5,6 +5,7 @@ import fr.saime.app.sync.TodayStateHolder
 import fr.saime.domain.engine.notif.NotificationFollowUp
 import fr.saime.domain.engine.notif.NotificationPlanner
 import fr.saime.domain.engine.notif.PlannedNotification
+import fr.saime.domain.engine.notif.PlannedSlot
 import fr.saime.domain.engine.notif.PlannerInput
 import fr.saime.domain.engine.notif.StreakStatus
 import fr.saime.domain.model.DaySummary
@@ -77,6 +78,11 @@ class NotificationCenter @Inject constructor(
     suspend fun sendNow(kind: NotificationKind, state: RefreshResult): PlannedNotification? = mutex.withLock {
         val input = readInput(state)
         NotificationPlanner.compose(kind, input)?.also { send(it, input.now, state) }
+    }
+
+    /** Les rappels d'aujourd'hui si tout restait à faire, avec les réglages du moment : l'aperçu des réglages. */
+    suspend fun typicalDay(state: RefreshResult): List<PlannedSlot> = mutex.withLock {
+        NotificationPlanner.typicalDay(readInput(state))
     }
 
     private suspend fun readInput(state: RefreshResult): PlannerInput {

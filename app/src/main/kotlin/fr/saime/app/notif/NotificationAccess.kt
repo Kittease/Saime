@@ -26,6 +26,14 @@ class NotificationAccess @Inject constructor(@ApplicationContext private val con
 
     fun canNotify(): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
+    /** Les canaux coupés un par un dans les réglages du téléphone : leurs notifications n'apparaissent pas. */
+    fun blockedChannels(): List<SaimeChannel> {
+        val manager = NotificationManagerCompat.from(context)
+        return SaimeChannel.entries.filter {
+            manager.getNotificationChannelCompat(it.id)?.importance == NotificationManagerCompat.IMPORTANCE_NONE
+        }
+    }
+
     /**
      * Vrai d'office : le manifeste déclare `USE_EXACT_ALARM`, que l'utilisateur n'a ni à accorder ni à retirer. Il
      * n'y a donc rien à lui demander.
