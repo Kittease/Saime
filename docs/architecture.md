@@ -519,8 +519,9 @@ Paquet `screentime` :
 - Les relances comptent les minutes passées dans l'application au-delà de la limite. Quitter l'application retire l'alerte.
 - Le service s'arrête seul quand `liveWatch` passe à faux. Après l'avoir remis à vrai, rafraîchir la journée pour le
   relancer ; `LiveWatchCard`, la carte de réglage, fait les deux.
-- **Limite connue** : avec le réglage de batterie par défaut, HyperOS gèle souvent Saime à l'ouverture d'Instagram : ni
-  compte à rebours ni alerte ([plateforme.md](plateforme.md) §6).
+- La veille n'est fiable qu'avec « Pas de restriction » pour la batterie ([hyperos.md](hyperos.md)). Sans lui, HyperOS gèle
+  souvent Saime à l'ouverture d'une autre application, et la page Autorisations et sources met le service « À corriger ».
+- `WatchStats` compte ce que fait la veille, et le processeur consommé écran éteint (`DUMP`, clé `watch.process`).
 
 ## 8. Outils de debug (builds debug uniquement)
 
@@ -593,8 +594,10 @@ La clé `steps` de `DUMP` liste les mesures de pas d'hier et d'aujourd'hui, avec
 - `DUMP`, clé `notifications` : prochaine alarme à l'heure de l'application (`nextAlarm`) et du téléphone
   (`nextAlarmSystemTime`, celle de `dumpsys alarm`), notifications affichées, fin du journal. L'alarme ne suit pas un
   `SET_TIME` tant que `REFRESH` n'est pas passé.
-- `DUMP`, clé `watch` : service actif, premier déverrouillage, dernière alerte par application. Le journal du service a le tag
-  `SaimeWatch` ; `adb shell setprop log.tag.SaimeWatch DEBUG` y ajoute chaque sonde.
+- `DUMP`, clé `watch` : service actif, premier déverrouillage, dernière alerte par application. Sous `process`, depuis le
+  lancement du processus : âge, processeur total et écran éteint (`screenOffCpuMillis`), nombre et heure des sondes (`PROBE`),
+  des alarmes de garde (`GUARD`) et des rafraîchissements (`REFRESH`). Le journal du service a le tag `SaimeWatch` ;
+  `adb shell setprop log.tag.SaimeWatch DEBUG` y ajoute chaque sonde.
 - Une alerte de temps d'écran ne part qu'une fois par jour et par limite : changer de limite pour la revoir.
 - Le système ignore ce décalage : une alarme se pose à l'heure réelle plus `échéance - clock.now()`, jamais à
   l'échéance elle-même.

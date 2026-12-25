@@ -157,6 +157,8 @@ Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
 
 ## 6. Rappels fiables sur HyperOS
 
+Réglages à poser et comment les refaire à la main : [hyperos.md](hyperos.md).
+
 - **Alarmes exactes** : `USE_EXACT_ALARM` est de niveau `normal`, accordée d'office, et convient à une
   application installée hors Play Store [T]. Utiliser `setExactAndAllowWhileIdle` (ou `setAlarmClock`
   pour un rappel qui ne doit pas manquer).
@@ -164,25 +166,28 @@ Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
   `TIME_SET` et `TIMEZONE_CHANGED` [O].
 - Notifications : `adb shell pm grant fr.saime.app android.permission.POST_NOTIFICATIONS`.
 - Processus tué en arrière-plan (`am kill`), écran allumé et téléphone branché : l'alarme exacte le relance et la
-  notification part en moins d'une seconde [T]. Téléphone en veille, débranché ou redémarré : non vérifié [?].
+  notification part en moins d'une seconde [T]. Écran éteint ou téléphone redémarré : non vérifié [?].
 - Dans le volet, HyperOS montre l'icône de l'application à la place de la petite icône, visible seulement dans la barre
   d'état. Il replie les notifications et, dès deux, les groupe par application : les boutons n'apparaissent qu'une fois
   la notification dépliée [T].
 - Une grande icône ou l'heure prennent la place du titre, coupé au bout d'une dizaine de lettres : s'en passer quand le titre
   compte [T].
 - **Service tué** : sans démarrage automatique, HyperOS refuse la relance `START_STICKY` (« Reject RestartService »), et
-  parfois un service lancé directement par une alarme (« not found »). Une alarme qui passe par une diffusion le relance [T].
-- Sans démarrage automatique, Saime ne revient pas seule après une mise à jour par ADB : l'ouvrir [T].
-- **Gel** (« GreezeManager ») : avec le réglage de batterie par défaut, HyperOS suspend souvent Saime quand une autre
-  application s'ouvre, service de premier plan compris : trois visites d'Instagram sur trois au dernier essai, même Saime
-  à peine ouverte, alors que d'autres visites n'avaient rien. Toutes ses alarmes, même `setExactAndAllowWhileIdle` avec
-  réveil, attendent le dégel (« cached alarm! »), par exemple le retour à l'accueil [T]. « Pas de restriction » devrait
-  l'éviter [?]. Diagnostic : `adb shell dumpsys greezer`, ligne « Frozen processes ».
+  parfois un service lancé directement par une alarme (« not found »). Une alarme qui passe par une diffusion le relance.
+  Avec le démarrage automatique, le système le relance en 1 s [T].
+- Sans démarrage automatique, Saime ne revient pas seule après une mise à jour par ADB : l'ouvrir. Avec, elle revient en 1 s [T].
+- **Gel** (« GreezeManager ») : au lancement d'une application, HyperOS gèle un lot de processus d'arrière-plan (« LM FZ »),
+  service de premier plan compris, puis le dégèle 3 s plus tard (« LM timeout THAW »). Saime est dans le premier lot mais
+  pas dans le second : elle reste gelée jusqu'à une diffusion, ou jusqu'à ce qu'on l'ouvre. Ses alarmes, même
+  `setExactAndAllowWhileIdle` avec réveil, attendent aussi (« cached alarm! ») [T].
+- **« Pas de restriction » supprime ce gel** : 4 visites gelées sur 5 avant, aucune sur 14 après [T]. Diagnostic :
+  `adb shell dumpsys greezer`, ligne « Frozen processes », puis l'historique daté des gels par `uid`, avec leur raison.
 - WorkManager : période minimale de 15 min, inexacte. Pour la synchro, pas pour les rappels.
 - **Démarrage automatique** (opération MIUI 10008) :
   - écran général : `adb shell am start -a miui.intent.action.OP_AUTO_START` [T] ;
   - fiche de l'application : `adb shell am start -a miui.intent.action.APP_PERM_EDITOR --es extra_pkgname fr.saime.app` [T] ;
-  - `adb shell appops set fr.saime.app 10008 allow` fonctionnerait [C], non essayé [?].
+  - `adb shell appops get fr.saime.app 10008` lit l'état : `allow` une fois l'interrupteur allumé [T]. Le poser par
+    `appops set` fonctionnerait [C], non essayé [?].
 - **Mise en veille** : `adb shell dumpsys deviceidle whitelist +fr.saime.app`.
 - **Batterie → « Pas de restriction »** : depuis l'application, `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` ouvre la page
   de batterie HyperOS de Saime (`PowerDetailActivity`), sans `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` au manifeste. Choisir
@@ -191,9 +196,11 @@ Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
 - **Démarrage automatique depuis l'application** : `OP_AUTO_START` s'ouvre sans autorisation [T]. Aucune API publique ne lit
   son état : l'afficher « à vérifier à la main ».
 - **Verrouillage dans les applications récentes** : par l'interface uniquement [T].
-- Affichage flottant et sur écran verrouillé pour une application installée à la main : réglages par
-  défaut inconnus [?]. À vérifier après installation :
+- Notifications flottantes, sur l'écran de verrouillage et permanentes : autorisées d'office pour une application installée par
+  ADB [T]. À relire avec
   `adb shell am start -a android.settings.APP_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE fr.saime.app`.
+- `dumpsys battery unplug` annule « rester allumé en charge » : l'écran s'éteindrait après son délai, et le téléphone se
+  verrouillerait. `adb shell input keyevent 0` toutes les 10 s le garde allumé [T].
 - **Icône en cache** : le tiroir d'applications garde l'ancienne icône après une mise à jour par ADB, même si
   `versionCode`, `versionName` ou le nom de la ressource change, ou si le paquet est désactivé puis réactivé.
   La fiche système de l'application montre, elle, la bonne icône [T]. Un redémarrage du téléphone devrait

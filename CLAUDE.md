@@ -8,6 +8,7 @@ Xiaomi 15 Ultra, Android 17, HyperOS 4, branché en USB et pilotable en ADB.
 - `docs/conception.md` : le produit (objectifs, série, XP, notifications, écrans). Fait foi pour toute règle métier.
 - `docs/architecture.md` : modules, contrats de code, règles de travail en parallèle, outils de debug.
 - `docs/plateforme.md` : faits vérifiés sur la plateforme (versions, Health Connect, HyperOS, commandes ADB).
+- `docs/hyperos.md` : réglages du téléphone sans lesquels les rappels et la veille ne tiennent pas.
 - `docs/agents.md` : protocole à suivre quand tu implémentes un ticket OpenBoard.
 
 ## Commandes
