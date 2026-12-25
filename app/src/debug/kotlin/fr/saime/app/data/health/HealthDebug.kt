@@ -139,7 +139,7 @@ class HealthSleepAction @Inject constructor(
     }
 }
 
-private fun Clock.instant(text: String): Instant = try {
+internal fun Clock.instant(text: String): Instant = try {
     LocalDateTime.parse(text).atZone(zone()).toInstant()
 } catch (e: DateTimeParseException) {
     throw IllegalArgumentException("date illisible « $text », attendu 2026-12-25T09:00", e)
@@ -155,7 +155,9 @@ class HealthDumpSection @Inject constructor(
         return buildJsonObject {
             put("availability", access.availability.name)
             putJsonArray("missing") { access.missing.forEach { add(it.name) } }
-            for (id in listOf(StepsSource.ID, SleepSource.ID)) put(id, holder.state.value?.sources?.get(id)?.describe())
+            for (id in listOf(StepsSource.ID, SleepSource.ID, ExerciseSource.ID)) {
+                put(id, holder.state.value?.sources?.get(id)?.describe())
+            }
         }
     }
 

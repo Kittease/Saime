@@ -27,7 +27,7 @@ Paquets de `:domain` (`fr.saime.domain`) :
 | `engine.day` | Évaluation des objectifs et de la journée |
 | `engine.screentime` | Temps d'écran à partir des événements d'usage |
 | `engine.sleep` | Nuit principale de chaque jour à partir des sessions de sommeil |
-| `engine.sport` | Cycle de sport |
+| `engine.sport` | Cycle de sport, séances de la montre à proposer |
 | `engine.streak` | Séries, gels, réparation |
 | `engine.xp` | XP, niveaux, coffres |
 | `engine.badge` | Badges |
@@ -207,6 +207,7 @@ cachée. Ils reçoivent l'heure en paramètre.
 | `ScreenTimeEngine` | événements d'usage + applications suivies + jours → minutes par jour et par application ; un jour passé que le journal ne couvre plus est absent, pas à 0. `ForegroundState` : application à l'écran |
 | `SleepEngine` | sessions de sommeil de la montre → nuit principale de chaque jour : coucher, réveil, temps endormi ; siestes écartées |
 | `SportCycleEngine` | cycle + position + séances du jour → étape due, objectif atteint, nouvelle position à la clôture |
+| `SuggestionEngine` | séances de la montre + jours encore modifiables → suggestions ; moins de 10 min écartées |
 | `StreakEngine` | journées clôturées (ordre chronologique) + journée en cours → résultat de chaque journée, série en cours, record, gels en stock, gels gagnés / consommés, réparation, séries par objectif |
 | `XpEngine` | journée + contexte (retour gagnant) → XP du jour ; XP total → niveau, stade, XP restant |
 | `ChestEngine` | journée clôturée → coffre gagné ; date + stock de gels plein ou non → contenu du coffre |
@@ -326,6 +327,11 @@ reçue est gardée.
 plus, retire les phases d'éveil et les intervalles du temps endormi, puis garde la nuit où l'on a le plus dormi. Sont
 des siestes : un sommeil commencé après midi et fini avant minuit, ou commencé entre 6 h et midi et de moins de 3 h.
 `replaceMeasures` enregistre les mesures d'une source Health Connect et retire celles qui en ont été effacées.
+
+`ExerciseSource` n'écrit aucune entrée : elle propose les séances d'hier et d'aujourd'hui par `SuggestionRepository.addIfNew`,
+qui ne recrée jamais une séance déjà connue, acceptée ou écartée comprise. `exerciseKind` classe chaque type de Health
+Connect en cardio ou renfo et lui donne son nom (`strings_exercise.xml`). « Autre » est proposé en renfo, sans nom : Mi
+Fitness y range surtout des exercices de salle. La respiration guidée n'est pas du sport.
 
 ### État du jour
 
@@ -457,6 +463,7 @@ la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi da
 | `NOTIFY --es kind STREAK_SAVER` | Envoie tout de suite une notification de ce type, sans regarder l'heure ni le budget ; elle compte au journal comme les autres |
 | `HEALTH_STEPS --es at 2026-12-25T09:00 --ei minutes 30 --ei count 1200` | Écrit des pas de test dans Health Connect, à faire suivre de `REFRESH` ; `--ez clear true` les efface tous |
 | `HEALTH_SLEEP --es start 2026-12-24T23:10 --es end 2026-12-25T07:00` | Écrit une session de sommeil de test dans Health Connect, à faire suivre de `REFRESH` ; `--es awake 2026-12-25T03:00 --ei awakeMinutes 20` y ajoute un éveil, `--ez clear true` les efface toutes |
+| `HEALTH_EXERCISE --ei type 56 --es at 2026-12-25T18:00 --ei minutes 32` | Écrit une séance de test dans Health Connect, à faire suivre de `REFRESH` ; `type` : 56 course, 79 marche, 70 renforcement, 83 yoga, 0 autre ; `--ez clear true` les efface toutes |
 | `DUMP` | Écrit l'état du jour (objectifs, série, XP, mascotte, coffres, célébrations, statistiques par objectif) en JSON |
 | `PIN_WIDGET --es which water` | Demande au lanceur d'ajouter un widget, application ouverte ; à confirmer sur le téléphone ([plateforme.md](plateforme.md) §7) |
 | `USAGE` | Relit le temps d'écran : accès, application au premier plan, minutes d'aujourd'hui et d'hier par application suivie, durée des lectures |
@@ -475,7 +482,8 @@ nom : le build de debug accepte donc l'origine `fr.saime.app` en plus de Mi Fitn
 **par l'interface** de Santé Connect (sa fiche Saime) et non par `pm grant`, sinon les agrégats ignorent ces pas. Finir
 par `--ez clear true`. La clé `healthConnect` de `DUMP` donne l'accès, les autorisations manquantes et la réponse de la
 source. `HEALTH_SLEEP` suit le même principe avec `WRITE_SLEEP`, que `pm grant` suffit à accorder : le sommeil n'est pas lu
-par agrégat.
+par agrégat. De même pour `HEALTH_EXERCISE` avec `WRITE_EXERCISE`. La clé `suggestions` de `DUMP` liste les séances en attente
+d'une réponse.
 
 | Scénario | État |
 |---|---|

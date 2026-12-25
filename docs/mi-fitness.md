@@ -54,6 +54,11 @@ Conséquences pour Saime :
 - **Pas regroupés par tranches de 30 minutes** (9 h 00 – 9 h 29, 9 h 30 – 9 h 59…) [A]. La tranche en
   cours peut donc se terminer dans le futur. Pour le total du jour, agréger jusqu'à la fin de la journée
   et non jusqu'à maintenant, sinon Health Connect risque de ne compter qu'une partie de la tranche [?].
+- **Séances : identifiant stable.** Mi Fitness dérive le `clientRecordId` d'une séance de son début et de sa fin [A] : la
+  renvoyer remplace la même séance dans Health Connect, sans en créer une seconde.
+- **Séances : types regroupés** [A]. La corde à sauter arrive en « entraînement fractionné ». Beaucoup d'exercices n'ont
+  pas d'équivalent et arrivent en « autre » : entraînement libre, haltères, barre, abdominaux, fonctionnel,
+  étirements, mais aussi aérobic et vélo de salle collectif.
 - **Ne pas compter sur la synchro de fond.** En 32 min sans ouvrir Mi Fitness, aucune synchro des mesures
   n'a eu lieu, alors que la montre était connectée [T]. L'application contient une tâche prévue pour cela
   (`FitnessAutoSyncService`, toutes les 15 min), soumise à un réglage piloté par Xiaomi [A], mais elle
