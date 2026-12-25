@@ -100,8 +100,17 @@ Manifeste :
 - **Limites** sur ce téléphone : 1 000 lectures par quart d'heure au premier plan, 300 en arrière-plan,
   5 000 par jour [T].
 - **Accord en ADB** : ces autorisations sont de niveau `dangerous` ici, donc
-  `adb shell pm grant fr.saime.app android.permission.health.READ_STEPS` devrait fonctionner [?].
+  `adb shell pm grant fr.saime.app android.permission.health.READ_STEPS` fonctionne, écriture et arrière-plan
+  compris [T].
   L'alias d'activité ci-dessus doit exister pour qu'un accord soit possible [O].
+- **Un agrégat n'additionne que les applications de la liste « Sources de données et priorité »** de Santé Connect,
+  même avec un filtre d'origine ; `readRecords` les voit toutes. L'accord d'écriture par l'interface y inscrit
+  l'application, `pm grant` non. Mi Fitness y est en premier, le téléphone (« Xiaomi 15 Ultra ») en second [T].
+- Un agrégat jusqu'à minuit accepte une tranche qui finit dans le futur et la compte en entier [T].
+- Application fermée sans `READ_HEALTH_DATA_IN_BACKGROUND`, toute lecture lève une `SecurityException` [T].
+- Une lecture prend de 1 à 45 ms [T].
+- `android.health.connect.action.MANAGE_HEALTH_PERMISSIONS` est réservé au système (`SecurityException`). Une application
+  ouvre l'accueil de Santé Connect avec `HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS` [T].
 - État de Health Connect : `adb shell dumpsys healthconnect`.
 
 ## 4. Mi Fitness → Health Connect
@@ -200,7 +209,7 @@ adb shell cmd notification list
 adb shell dumpsys notification
 adb shell dumpsys alarm | grep -A4 fr.saime.app
 adb shell dumpsys jobscheduler | grep -A3 fr.saime.app
-adb shell cmd jobscheduler run -f fr.saime.app <id>
+adb shell cmd jobscheduler run -f -n androidx.work.systemjobscheduler fr.saime.app <id>   # sans effet avant l'échéance
 adb shell dumpsys appwidget | grep fr.saime.app
 adb shell dumpsys usagestats
 adb shell dumpsys healthconnect

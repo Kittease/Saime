@@ -306,6 +306,17 @@ Paquet `data.usage`, injectable :
 - `ForegroundAppProbe.foregroundPackage()` : l'application à l'écran, `null` si l'écran est éteint ou verrouillé, ou si
   l'accès manque. Fait pour un appel par seconde.
 
+### Health Connect
+
+Une source lit par `HealthConnect` (`data.health`) : `canRead(permission)` pour `isAvailable`, `read { client -> … }` pour
+`refresh`, et `watchOrigins` comme filtre d'origine de toute requête (sans lui, les mesures du téléphone s'ajoutent).
+Un écran lit `access()` et demande les autorisations avec le contrat `RequestHealthPermissions` ;
+`healthConnectSettings()` ouvre Santé Connect quand la demande ne s'affiche plus.
+
+`StepsSource` n'écrit rien pour un jour sans mesure : `STEPS` reste `UNKNOWN`. `lastDataAt` est la fin de la dernière
+tranche de pas, ou son heure de réception si elle a été reçue avant de finir. Sans autorisation, la dernière mesure
+reçue est gardée.
+
 ### État du jour
 
 `TodayStateHolder.state` (`:app`, paquet `sync`) porte le dernier `RefreshResult`, quel que soit celui qui a demandé
@@ -393,6 +404,7 @@ la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi da
 | `REFRESH` | Lance `RefreshDay`, qui prévient ses abonnés, planificateur de notifications compris |
 | `FAKE --es goal STEPS --ef value 8200` | Force un objectif automatique (source `DEBUG`), puis rafraîchit |
 | `NOTIFY --es kind STREAK_SAVER` | Envoie tout de suite une notification de ce type (ajoutée par le ticket des notifications) |
+| `HEALTH_STEPS --es at 2026-12-25T09:00 --ei minutes 30 --ei count 1200` | Écrit des pas de test dans Health Connect, à faire suivre de `REFRESH` ; `--ez clear true` les efface tous |
 | `DUMP` | Écrit l'état du jour (objectifs, série, XP, mascotte, coffres, célébrations, statistiques par objectif) en JSON |
 | `USAGE` | Relit le temps d'écran : accès, application au premier plan, minutes d'aujourd'hui et d'hier par application suivie, durée des lectures |
 
@@ -403,6 +415,12 @@ de plus de 3 000 caractères s'étale sur plusieurs lignes, à recoller.
 `--es package …` ; par défaut la première application suivie). `--es date 2026-12-24` vise un autre jour, à partir
 d'hier. Une valeur forcée l'emporte sur les vraies sources **et sur une saisie manuelle** : `--ez clear true` à la place
 de `value` l'enlève. Lecture, eau et sport ne se forcent pas, ils additionnent toutes les sources.
+
+`HEALTH_STEPS` passe par la vraie lecture, contrairement à `FAKE`. Une application n'écrit dans Health Connect qu'en son
+nom : le build de debug accepte donc l'origine `fr.saime.app` en plus de Mi Fitness. Il faut `WRITE_STEPS`, accordée
+**par l'interface** de Santé Connect (sa fiche Saime) et non par `pm grant`, sinon les agrégats ignorent ces pas. Finir
+par `--ez clear true`. La clé `healthConnect` de `DUMP` donne l'accès, les autorisations manquantes et la réponse de la
+source.
 
 | Scénario | État |
 |---|---|
