@@ -37,6 +37,8 @@ Chaque critère du ticket doit être vérifié pour de vrai, pas supposé.
 
 - **Automatique** : `./gradlew :domain:test`, `./gradlew :app:testDebugUnitTest`,
   `./gradlew :app:assembleDebug`, `./gradlew :app:lintDebug`.
+  Si `:app:testDebugUnitTest` échoue en masse avec « Could not self-attach to current VM » (MockK), ce n'est pas
+  ton code : relance cette tâche seule, sans `:domain:test` dans la même commande (correction prévue dans SAIME-50).
   Lance `lintDebug` seul, pas en même temps que les tests : il a planté deux fois sur une erreur interne
   quand les deux tournaient ensemble, et passe une fois relancé.
 - **Sur le téléphone** (critères marqués 📱) : prends le verrou, fais court, rends-le.
