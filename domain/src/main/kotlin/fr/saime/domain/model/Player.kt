@@ -24,7 +24,10 @@ data class PlayerState(
     val chests: List<Chest> = emptyList(),
     /** Célébrations pas encore vues, dans l'ordre où elles ont été mises en file. */
     val pendingCelebrations: List<Celebration> = emptyList(),
-    /** Dernière ouverture de l'application, pour le retrait des notifications (conception §6.4). */
+    /**
+     * Dernière interaction, pour le retrait des notifications (conception §6.4) : ouverture de l'application, ou
+     * action faite depuis un widget ou une notification.
+     */
     val lastOpenedAt: Instant? = null,
     /** Dernière journée clôturée ; `null` avant la première clôture. */
     val lastClosure: DayClosure? = null,

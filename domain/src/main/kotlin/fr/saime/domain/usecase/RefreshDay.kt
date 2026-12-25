@@ -2,6 +2,8 @@ package fr.saime.domain.usecase
 
 import fr.saime.domain.engine.badge.BadgeEngine
 import fr.saime.domain.engine.badge.BadgeResult
+import fr.saime.domain.engine.mascot.MascotEngine
+import fr.saime.domain.engine.mascot.MascotState
 import fr.saime.domain.engine.streak.StreakEngine
 import fr.saime.domain.engine.streak.StreakResult
 import fr.saime.domain.engine.xp.ChestEngine
@@ -28,6 +30,9 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -39,6 +44,8 @@ data class RefreshResult(
     val totalXp: Int,
     val level: LevelProgress,
     val badges: BadgeResult,
+    /** Humeur et réplique au moment du rafraîchissement : elles changent aussi avec l'heure. */
+    val mascot: MascotState,
     /** L'état enregistré, célébrations en attente comprises. */
     val player: PlayerState,
     /** Celles que ce rafraîchissement a mises en file. */
@@ -69,9 +76,17 @@ class RefreshDay(
     private val listeners: Set<DayListener>,
 ) {
     private val mutex = Mutex()
+    private val _latest = MutableStateFlow<RefreshResult?>(null)
+
+    /**
+     * Le dernier résultat, d'où que vienne l'appel ; `null` avant le premier. Il est à jour avant que les abonnés
+     * soient prévenus : ils peuvent le lire. Ses [RefreshResult.listenerFailures] sont donc toujours vides.
+     */
+    val latest: StateFlow<RefreshResult?> = _latest.asStateFlow()
 
     suspend operator fun invoke(): RefreshResult = mutex.withLock {
-        val today = clock.today()
+        val now = clock.now().atZone(clock.zone())
+        val today = now.toLocalDate()
         val yesterday = today.minusDays(1)
         val saved = dayRepository.getRange(EPOCH..today).associateBy { it.date }
         val start = minOf(settingsRepository.get().startDate ?: saved.keys.firstOrNull() ?: today, today)
@@ -139,17 +154,27 @@ class RefreshDay(
         val changed = days.filter { it != saved[it.date] }
         if (changed.isNotEmpty()) dayRepository.save(changed)
 
-        RefreshResult(
+        val result = RefreshResult(
             today = todaySummary,
             streak = streak,
             totalXp = totalXp,
             level = level,
             badges = badges,
+            mascot = MascotEngine.state(
+                today = todaySummary,
+                streak = streak,
+                time = now.toLocalTime(),
+                level = level.level,
+                settings = settings,
+                chests = newPlayer.chests,
+            ),
             player = newPlayer,
             newCelebrations = queued,
             sources = sourceResults,
-            listenerFailures = notifyListeners(todaySummary, newPlayer),
+            listenerFailures = emptyList(),
         )
+        _latest.value = result
+        result.copy(listenerFailures = notifyListeners(todaySummary, newPlayer))
     }
 
     private suspend fun readSources(days: List<LocalDate>): Map<String, SourceResult> = coroutineScope {
