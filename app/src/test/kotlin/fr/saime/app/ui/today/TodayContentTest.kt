@@ -19,6 +19,7 @@ import fr.saime.domain.engine.day.TodayBoard
 import fr.saime.domain.model.Entry
 import fr.saime.domain.model.EntrySource
 import fr.saime.domain.model.GoalId
+import fr.saime.domain.model.PausePeriod
 import fr.saime.domain.model.Settings
 import fr.saime.domain.repo.InMemoryDayRepository
 import fr.saime.domain.repo.InMemoryEntryRepository
@@ -62,13 +63,14 @@ class TodayContentTest {
     private val actions = mutableListOf<QuickAction>()
 
     private var restored = 0
+    private var resumed = 0
 
     private fun show() = compose.setContent {
         SaimeTheme(reducedMotion = true) {
             TodayContent(
                 state,
                 refreshing = false,
-                TodayGestures({}, { opened += it }, { actions += it }, {}, {}, {}, {}, { restored++ }),
+                TodayGestures({}, { opened += it }, { actions += it }, {}, {}, {}, {}, { restored++ }, { resumed++ }),
             )
         }
     }
@@ -102,6 +104,19 @@ class TodayContentTest {
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Nuit trop courte"))
         compose.onNodeWithText("Nuit trop courte").assertIsDisplayed()
         compose.onNodeWithText("Raté").assertDoesNotExist()
+    }
+
+    @Test
+    fun `une journee en pause le dit et propose de reprendre`() {
+        show()
+        compose.onNodeWithText("Mode pause").assertDoesNotExist()
+
+        val day = state.day.copy(today = state.day.today.copy(paused = true))
+        val pause = PausePeriod(clock.today(), until = clock.today().plusDays(9))
+        state = state.copy(day = day, settings = Settings(pause = pause))
+        compose.onNodeWithText("Ta série est protégée jusqu'au 3 janvier inclus.").assertIsDisplayed()
+        compose.onNodeWithText("Reprendre").performClick()
+        assertEquals(1, resumed)
     }
 
     @Test

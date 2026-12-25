@@ -8,11 +8,13 @@ import fr.saime.app.data.usage.UsageAccess
 import fr.saime.app.data.usage.UsageSource
 import fr.saime.app.sync.DaySync
 import fr.saime.app.sync.TodayStateHolder
+import fr.saime.app.ui.settings.goals.GoalsEditor
 import fr.saime.domain.engine.day.QuickAction
 import fr.saime.domain.engine.day.TodayBoard
 import fr.saime.domain.engine.day.oldestEditableDate
 import fr.saime.domain.engine.recap.WeeklyPlan
 import fr.saime.domain.engine.recap.WeeklyPlanEngine
+import fr.saime.domain.engine.settings.GoalsEdit
 import fr.saime.domain.model.Chest
 import fr.saime.domain.model.Settings
 import fr.saime.domain.model.Suggestion
@@ -68,6 +70,7 @@ class TodayViewModel @Inject constructor(
     private val rewards: RewardActions,
     private val daySync: DaySync,
     private val usageAccess: UsageAccess,
+    private val goalsEditor: GoalsEditor,
 ) : ViewModel() {
 
     private val day = todayState.state.filterNotNull()
@@ -119,6 +122,8 @@ class TodayViewModel @Inject constructor(
             }
         }
     }
+
+    fun endPause() = goalsEditor.edit(GoalsEdit.Resume)
 
     fun usageAccessSettings(): Intent = usageAccess.settingsIntent()
 

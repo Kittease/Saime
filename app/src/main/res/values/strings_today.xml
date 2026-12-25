@@ -16,6 +16,12 @@
     <string name="today_no_goal">Aucun objectif actif pour l\'instant.</string>
     <string name="today_choose_goals">Choisir mes objectifs</string>
 
+    <!-- Mode pause -->
+    <string name="today_pause_title">Mode pause</string>
+    <string name="today_pause">Ta série est protégée jusqu\'à ce que tu reprennes.</string>
+    <string name="today_pause_until">Ta série est protégée jusqu\'au %1$s inclus.</string>
+    <string name="today_pause_resume">Reprendre</string>
+
     <!-- États -->
     <string name="today_status_met">Atteint</string>
     <string name="today_status_on_track">Sous la limite</string>

@@ -37,6 +37,41 @@ import fr.saime.domain.model.Suggestion
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
+/** La journée ne compte pas : la série n'avance pas et ne casse pas (conception §3.1). */
+@Composable
+internal fun PauseCard(until: LocalDate?, onResume: () -> Unit, modifier: Modifier = Modifier) {
+    ExtraCard(
+        title = stringResource(R.string.today_pause_title),
+        text = if (until == null) {
+            stringResource(R.string.today_pause)
+        } else {
+            val format = DateTimeFormatter.ofPattern("d MMMM", LocalConfiguration.current.locales[0])
+            stringResource(R.string.today_pause_until, format.format(until))
+        },
+        icon = { PauseIcon() },
+        modifier = modifier,
+    ) {
+        SaimeButton(stringResource(R.string.today_pause_resume), onResume, style = ButtonStyle.SECONDARY)
+    }
+}
+
+@Composable
+private fun PauseIcon() {
+    Box(
+        Modifier
+            .size(Dimens.iconLarge)
+            .background(SaimeTheme.colors.outline, PillShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_pause),
+            contentDescription = null,
+            modifier = Modifier.size(Dimens.icon),
+            tint = SaimeTheme.colors.text,
+        )
+    }
+}
+
 /** Un coffre à ouvrir, puis son contenu une fois ouvert. */
 @Composable
 internal fun ChestCard(chest: Chest, onOpen: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {

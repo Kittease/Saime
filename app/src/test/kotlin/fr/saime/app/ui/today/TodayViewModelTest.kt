@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import fr.saime.app.data.usage.UsageSource
 import fr.saime.app.sync.DaySync
 import fr.saime.app.sync.TodayStateHolder
+import fr.saime.app.ui.settings.goals.GoalsEditor
 import fr.saime.domain.engine.day.DayStage
 import fr.saime.domain.engine.day.QuickAction
 import fr.saime.domain.engine.recap.WeeklyPlans
@@ -21,6 +22,7 @@ import fr.saime.domain.repo.InMemorySuggestionRepository
 import fr.saime.domain.source.AutoSource
 import fr.saime.domain.source.SourceResult
 import fr.saime.domain.time.FixedClock
+import fr.saime.domain.usecase.GoalSettingsActions
 import fr.saime.domain.usecase.ReadingActions
 import fr.saime.domain.usecase.RefreshDay
 import fr.saime.domain.usecase.RewardActions
@@ -75,6 +77,7 @@ class TodayViewModelTest {
         rewards = RewardActions(clock, player, refreshDay, gesture),
         daySync = DaySync(refreshDay),
         usageAccess = mockk(),
+        goalsEditor = GoalsEditor(GoalSettingsActions(clock, settings, refreshDay, gesture)),
     )
 
     @BeforeTest

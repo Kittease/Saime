@@ -81,6 +81,7 @@ internal class TodayGestures(
     val acceptSuggestion: (String) -> Unit,
     val dismissSuggestion: (String) -> Unit,
     val restoreUsageAccess: () -> Unit,
+    val endPause: () -> Unit,
 )
 
 @Composable
@@ -96,6 +97,7 @@ private fun TodayViewModel.gestures(navigator: AppNavigator): TodayGestures {
             acceptSuggestion = ::acceptSuggestion,
             dismissSuggestion = ::dismissSuggestion,
             restoreUsageAccess = { context.startActivity(usageAccessSettings()) },
+            endPause = ::endPause,
         )
     }
 }
@@ -126,6 +128,11 @@ internal fun TodayContent(state: TodayUiState, refreshing: Boolean, gestures: To
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 item(key = "mascot") { MascotRow(state.day.mascot) }
+                if (state.day.today.paused) {
+                    item(key = "pause") {
+                        PauseCard(state.settings.pause?.until, gestures.endPause, Modifier.animatedIn(this))
+                    }
+                }
                 if (state.day.today.activeCount > 0) {
                     item(key = "gauge") { DaySection(state.day.today, board.stage) }
                 } else {

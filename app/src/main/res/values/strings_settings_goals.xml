@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Réglages : objectifs, rythme et pause (ui.settings.goals). -->
+<resources>
+    <string name="goals_settings_change">Changer</string>
+    <string name="goals_settings_open">Ouvrir</string>
+    <string name="goals_settings_save">Enregistrer</string>
+    <string name="goals_settings_cancel">Annuler</string>
+    <!-- Lecteur d'écran : « Changer : Lever » -->
+    <string name="goals_settings_change_description">%1$s\u00A0: %2$s</string>
+    <string name="goals_settings_lower">−</string>
+    <string name="goals_settings_raise">+</string>
+    <string name="goals_settings_lower_description">Diminuer\u00A0: %1$s</string>
+    <string name="goals_settings_raise_description">Augmenter\u00A0: %1$s</string>
+
+    <!-- Objectifs -->
+    <string name="goals_settings_goals_title">Tes objectifs</string>
+    <string name="goals_settings_per_day">Par jour</string>
+    <string name="goals_settings_per_night">Par nuit</string>
+    <string name="goals_settings_apps">Applications suivies</string>
+    <string name="goals_settings_apps_none">Aucune pour l\'instant</string>
+    <string name="goals_settings_cycle">Ton cycle</string>
+    <plurals name="goals_settings_cycle_steps">
+        <item quantity="one">%1$d étape</item>
+        <item quantity="many">%1$d étapes</item>
+        <item quantity="other">%1$d étapes</item>
+    </plurals>
+    <string name="goals_settings_bedtime">Au lit avant</string>
+    <string name="goals_settings_tolerance">Marge acceptée</string>
+    <string name="goals_settings_glass">Ton verre</string>
+    <string name="goals_settings_last_goal">Garde au moins un objectif actif, sinon aucune journée ne pourra compter.</string>
+
+    <!-- Seuil -->
+    <string name="goals_settings_threshold_title">Valider ta journée</string>
+    <string name="goals_settings_threshold">Il te faut</string>
+    <string name="goals_settings_threshold_subject">Seuil de validation</string>
+    <plurals name="goals_settings_threshold_value">
+        <item quantity="one">%1$d objectif</item>
+        <item quantity="many">%1$d objectifs</item>
+        <item quantity="other">%1$d objectifs</item>
+    </plurals>
+    <plurals name="goals_settings_threshold_explanation">
+        <item quantity="one">Sur %1$d objectif actif. Une journée validée fait avancer ta série d\'un jour.</item>
+        <item quantity="many">Sur %1$d objectifs actifs. Une journée validée fait avancer ta série d\'un jour. Si tu les atteins tous, la journée est parfaite et te donne un coffre.</item>
+        <item quantity="other">Sur %1$d objectifs actifs. Une journée validée fait avancer ta série d\'un jour. Si tu les atteins tous, la journée est parfaite et te donne un coffre.</item>
+    </plurals>
+
+    <!-- Rythme -->
+    <string name="goals_settings_rhythm_title">Ton rythme</string>
+    <string name="goals_settings_wake">Lever</string>
+    <string name="goals_settings_wake_explanation">Je ne t\'envoie rien avant cette heure.</string>
+    <string name="goals_settings_name">Ton prénom</string>
+    <string name="goals_settings_name_placeholder">Facultatif</string>
+    <string name="goals_settings_name_clear">Effacer le prénom</string>
+    <string name="goals_settings_bedtime_title">Ton heure de coucher</string>
+    <string name="goals_settings_wake_title">Ton heure de lever</string>
+    <string name="goals_settings_time_range">Choisis une heure entre %1$s et %2$s.</string>
+
+    <!-- Pause -->
+    <string name="goals_settings_pause_title">Besoin de souffler\u00A0?</string>
+    <string name="goals_settings_pause">Mode pause</string>
+    <string name="goals_settings_pause_explanation">Pour une maladie ou un voyage. Tes journées en pause ne comptent pas\u00A0: ta série n\'avance pas, mais ne casse pas non plus. Je ne t\'envoie pas de rappel.</string>
+    <string name="goals_settings_pause_until">Jusqu\'au</string>
+    <string name="goals_settings_pause_no_end">Sans date de fin</string>
+    <string name="goals_settings_pause_clear_end">Retirer la date de fin</string>
+    <string name="goals_settings_pause_choose">Choisir</string>
+</resources>
