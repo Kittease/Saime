@@ -75,10 +75,9 @@ Manifeste :
 <uses-permission android:name="android.permission.health.READ_SLEEP"/>
 <uses-permission android:name="android.permission.health.READ_EXERCISE"/>
 <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"/>
-<uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY"/>
 
-<activity-alias android:name="ViewPermissionUsageActivity" android:exported="true"
-    android:targetActivity=".PermissionsRationaleActivity"
+<activity-alias android:name=".ViewPermissionUsageActivity" android:exported="true"
+    android:targetActivity=".ui.health.HealthRationaleActivity"
     android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
   <intent-filter>
     <action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/>
@@ -94,7 +93,7 @@ Manifeste :
   Mi Fitness : `dataOriginFilter = setOf(DataOrigin("com.xiaomi.wearable"))` [O].
 - **Sommeil et exercices** : `readRecords(SleepSessionRecord)` (avec `.stages`),
   `readRecords(ExerciseSessionRecord)` (avec le type d'exercice). Pagination par `pageToken`.
-- **Historique** : 30 jours avant le premier accord, sauf avec `READ_HEALTH_DATA_HISTORY` [O].
+- **Historique** : 30 jours avant le premier accord, sauf avec `READ_HEALTH_DATA_HISTORY` [O], que Saime ne demande pas.
 - **Lecture en arrière-plan** : `READ_HEALTH_DATA_IN_BACKGROUND` et vérification de la fonctionnalité
   `FEATURE_READ_HEALTH_DATA_IN_BACKGROUND` [O].
 - **Limites** relevées pour Saime dans `dumpsys healthconnect` : en arrière-plan, 1 000 lectures par quart d'heure et

@@ -1,6 +1,6 @@
 # Saime — architecture et contrats de code
 
-Référence technique partagée par tous les tickets. Le produit est décrit dans
+Référence technique. Pour construire, installer et dépanner, voir le [README](../README.md). Le produit est décrit dans
 [conception.md](conception.md) ; les faits vérifiés sur la plateforme (versions, Health Connect,
 HyperOS, commandes ADB) sont dans [plateforme.md](plateforme.md).
 
@@ -31,6 +31,7 @@ Paquets de `:domain` (`fr.saime.domain`) :
 | `engine.streak` | Séries, gels, réparation |
 | `engine.xp` | XP, niveaux, coffres |
 | `engine.badge` | Badges |
+| `engine.celebration` | Ordre et regroupement des célébrations à montrer |
 | `engine.mascot` | Humeur, stade, répliques |
 | `engine.notif` | Planificateur de notifications et textes |
 | `engine.recap` | Bilan hebdomadaire |
@@ -55,15 +56,15 @@ Paquets de `:app` (`fr.saime.app`) :
 | `screentime` | Service de veille en direct |
 | `widget` | Widgets Glance |
 | `ui.theme`, `ui.components`, `ui.mascot` | Système de design |
+| `ui.health` | Explication exigée par Health Connect avant l'accord |
 | `ui.nav` | Routes, barre d'onglets, `NavHost` |
 | `ui.today`, `ui.goal.<objectif>`, `ui.journey`, `ui.settings`, `ui.onboarding`, `ui.celebration`, `ui.recap` | Écrans |
 | `debug` (source set `debug`) | Outils pilotables en ADB |
 
 ## 2. Modèle de domaine
 
-Les signatures ci-dessous sont le contrat : le ticket « Modèle de domaine » les crée telles quelles,
-les autres s'appuient dessus. Un ticket peut ajouter des types dans son propre paquet ; il ne change un
-type partagé que si c'est indispensable, et le signale.
+Les signatures ci-dessous sont le contrat sur lequel tout le reste s'appuie. Un ticket peut ajouter des types dans son
+propre paquet ; il ne change un type partagé que si c'est indispensable, et le signale.
 
 ```kotlin
 enum class GoalId { STEPS, SCREEN_TIME, READING, SPORT, SLEEP_DURATION, BEDTIME, WATER }
@@ -261,7 +262,7 @@ n'y revient jamais (la table `celebrations` garde donc les célébrations vues).
 Les `testFixtures` de `:domain` fournissent `FixedClock` et une version en mémoire de chaque dépôt
 (`InMemoryEntryRepository`…), utilisables aussi par les tests de `:app`.
 
-Tables Room (toutes créées par le ticket « Persistance », personne d'autre n'en ajoute) :
+Tables Room :
 `entries`, `day_goal_results`, `day_summaries`, `player_events` (gels, bonus d'XP, coffres, badges, avec
 un type et une date), `suggestions`, `notification_log`, `celebrations`. Les réglages, et dans
 `PlayerState` la position du cycle, le nombre de cycles terminés, la dernière ouverture, la dernière
@@ -409,8 +410,10 @@ plus annoncé ; remis à plus tard, il reste à ouvrir depuis sa carte.
 
 Écrans, widgets et boutons de notification passent par les mêmes classes, injectables : `WaterActions`,
 `ReadingActions`, `SportActions`, `NightActions`, `TrackedAppActions`, `RewardActions` (coffres, célébrations),
-`RecapActions` (plan de la semaine) et `NotificationSettingsActions`. Chaque action note l'interaction (`lastOpenedAt`),
-enregistre, appelle `RefreshDay`, et va au bout même si son appelant est annulé.
+`RecapActions` (plan de la semaine), `NotificationSettingsActions`, `GoalSettingsActions` et `OnboardingActions`. Chaque
+action note l'interaction (`lastOpenedAt`), enregistre, appelle `RefreshDay`, et va au bout même si son appelant est
+annulé. Trois gestes enregistrent seulement : `GoalSettingsActions.edit`, dont `apply` prend la suite, et `goTo` et `commit`
+d'`OnboardingActions`.
 
 | `ActionResult` | Sens |
 |---|---|
@@ -460,7 +463,7 @@ son contenu à écrire. Il se déclare avec `@Binds @IntoSet`, plus son récepte
 
 ## 6. Travail en parallèle : qui touche quoi
 
-Plusieurs tickets avancent en même temps. Pour éviter les conflits :
+Règles suivies pour que plusieurs tickets avancent en même temps sans conflit :
 
 - **Un ticket = ses paquets.** Le ticket dit lesquels. On n'édite pas les fichiers d'un autre paquet.
 - **Injection** : chaque fonctionnalité a son propre module Hilt dans son paquet. Pas de fichier
@@ -485,8 +488,7 @@ Plusieurs tickets avancent en même temps. Pour éviter les conflits :
   passe `state.date` aux actions. `state.sourceLost` dit que l'accès à la mesure manque ; la puce d'état l'affiche seule, `NoticeCard` l'explique. `Resources.goalValue(goal, value)` écrit une valeur avec son unité (« 1,25 L »).
 - **Textes** : un fichier de ressources par fonctionnalité (`res/values/strings_water.xml`,
   `strings_journey.xml`…). `strings.xml` ne contient que le nom de l'application.
-- **Dépendances Gradle** : toutes déclarées par le ticket d'amorçage dans `gradle/libs.versions.toml`.
-  En ajouter une nouvelle est permis si nécessaire : une ligne, signalée dans le compte rendu.
+- **Dépendances Gradle** : toutes déclarées dans `gradle/libs.versions.toml`. En ajouter une nouvelle est permis si nécessaire : une ligne, signalée dans le compte rendu.
 - **Schéma de base** : voir section 4.
 
 ## 7. Notifications et arrière-plan
@@ -496,7 +498,8 @@ Plusieurs tickets avancent en même temps. Pour éviter les conflits :
 - Les créneaux horaires sont posés en alarmes exactes ; chaque alarme lance `RefreshDay` puis
   `NotificationPlanner`, qui décide s'il y a quelque chose à envoyer, puis pose l'alarme suivante.
 - Un travail périodique WorkManager (15 min) sert de filet : synchro et passage du planificateur.
-- Les alarmes sont reposées au démarrage du téléphone et à la mise à jour de l'application.
+- Les alarmes sont reposées au démarrage du téléphone, à la mise à jour de l'application et au changement d'heure ou de
+  fuseau.
 - Le service de veille (`screentime`) tourne en premier plan ; il ne sonde l'application au premier
   plan que lorsque l'écran est allumé. Il déclenche aussi le brief du matin au premier déverrouillage.
 - Les boutons de notification et de widget passent par les mêmes cas d'usage que l'application.
@@ -542,7 +545,8 @@ adb shell am broadcast -n fr.saime.app/.debug.DebugReceiver -a fr.saime.app.debu
 ```
 
 `am broadcast` attend la fin de l'action et affiche son résultat : `result=-1, data="…"` si elle a réussi, `result=1` et
-la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi dans logcat, tag `SaimeDebug`.
+la raison sinon. L'application n'a pas besoin d'être ouverte. Le récepteur exige la permission `DUMP`, que seul le shell
+d'ADB possède : aucune application ne peut s'en servir. Tout est aussi dans logcat, tag `SaimeDebug`.
 
 | Action | Effet |
 |---|---|
