@@ -45,6 +45,7 @@ import fr.saime.app.ui.components.SaimeChip
 import fr.saime.app.ui.components.SectionHeader
 import fr.saime.app.ui.components.StreakBadge
 import fr.saime.app.ui.components.XpBar
+import fr.saime.app.ui.focus.FocusEntry
 import fr.saime.app.ui.mascot.Mascot
 import fr.saime.app.ui.mascot.MascotBubble
 import fr.saime.app.ui.nav.AppNavigator
@@ -75,7 +76,9 @@ fun TodayScreen(navigator: AppNavigator) {
         onStopOrDispose { viewModel.onHidden() }
     }
     // Rien avant le premier rafraîchissement, lancé à l'ouverture : des zéros provisoires seraient trompeurs.
-    state?.let { TodayContent(it, refreshing, viewModel.gestures(navigator)) }
+    state?.let {
+        TodayContent(it, refreshing, viewModel.gestures(navigator)) { FocusEntry { navigator.open(Route.Focus) } }
+    }
 }
 
 /** Tout ce que l'on peut faire depuis l'écran. */
@@ -111,7 +114,12 @@ private fun TodayViewModel.gestures(navigator: AppNavigator): TodayGestures {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun TodayContent(state: TodayUiState, refreshing: Boolean, gestures: TodayGestures) {
+internal fun TodayContent(
+    state: TodayUiState,
+    refreshing: Boolean,
+    gestures: TodayGestures,
+    focusEntry: @Composable () -> Unit = {},
+) {
     val board = state.board
     val listState = rememberLazyListState()
     KeepScrollOnReorder(listState, order = (board.remaining + board.achieved).map { it.goal })
@@ -134,7 +142,7 @@ internal fun TodayContent(state: TodayUiState, refreshing: Boolean, gestures: To
                 ),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                item(key = "mascot") { MascotRow(state.day.mascot, state.line.text) }
+                item(key = "mascot") { MascotRow(state.day.mascot, state.line.text, focusEntry) }
                 if (state.day.today.paused) {
                     item(key = "pause") {
                         PauseCard(state.settings.pause?.until, gestures.endPause, Modifier.animatedIn(this))
@@ -257,8 +265,9 @@ private fun TodayHeader(day: RefreshResult, dayValidated: Boolean) {
     }
 }
 
+/** Le minuteur prend la place libre sous la bulle : les cartes d'objectifs ne descendent pas. */
 @Composable
-private fun MascotRow(mascot: MascotState, line: String) {
+private fun MascotRow(mascot: MascotState, line: String, focusEntry: @Composable () -> Unit) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
@@ -266,7 +275,10 @@ private fun MascotRow(mascot: MascotState, line: String) {
         Box(if (mascot.situation == MascotSituation.PERFECT) Modifier.perfectHalo() else Modifier) {
             Mascot(mascot.stage, mascot.mood, Modifier.size(Dimens.mascot))
         }
-        MascotBubble(line, Modifier.weight(1f, fill = false))
+        Column(Modifier.weight(1f), Arrangement.spacedBy(Spacing.sm), Alignment.End) {
+            MascotBubble(line, Modifier.align(Alignment.Start))
+            focusEntry()
+        }
     }
 }
 

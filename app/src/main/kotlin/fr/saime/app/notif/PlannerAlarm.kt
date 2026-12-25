@@ -24,26 +24,31 @@ class PlannerAlarm @Inject constructor(
         private set
 
     /** Remplace l'alarme précédente ; `null` la retire. */
-    @SuppressLint("MissingPermission") // Lint ne connaît que SCHEDULE_EXACT_ALARM ; USE_EXACT_ALARM suffit.
     fun schedule(at: Instant?) {
-        val manager = context.getSystemService(AlarmManager::class.java)
         val operation = PendingIntent.getBroadcast(
             context,
             0,
             Intent(context, WakeUpReceiver::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        if (at == null) {
-            manager.cancel(operation)
-        } else {
-            // Arrondi vers le haut : une milliseconde trop tôt, le créneau ne serait pas encore ouvert.
-            val millis = clock.toSystemTime(at).plusNanos(999_999).toEpochMilli()
-            if (access.canScheduleExactAlarms()) {
-                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, operation)
-            } else {
-                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, operation)
-            }
-        }
+        context.getSystemService(AlarmManager::class.java)
+            .wakeUp(operation, at?.let(clock::toSystemTime), exact = access.canScheduleExactAlarms())
         next = at
+    }
+}
+
+/** Remplace l'alarme de [operation], même téléphone en veille ; [at] est une heure du système, `null` la retire. */
+@SuppressLint("MissingPermission") // Lint ne connaît que SCHEDULE_EXACT_ALARM ; USE_EXACT_ALARM suffit.
+internal fun AlarmManager.wakeUp(operation: PendingIntent, at: Instant?, exact: Boolean) {
+    if (at == null) {
+        cancel(operation)
+        return
+    }
+    // Arrondi vers le haut : une milliseconde trop tôt, l'échéance ne serait pas encore passée.
+    val millis = at.plusNanos(999_999).toEpochMilli()
+    if (exact) {
+        setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, operation)
+    } else {
+        setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, operation)
     }
 }

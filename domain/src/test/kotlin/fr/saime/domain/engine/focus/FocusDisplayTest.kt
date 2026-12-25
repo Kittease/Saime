@@ -68,6 +68,17 @@ class FocusDisplayTest {
         assertFalse(status(kind = SHORT_BREAK).inFocus)
     }
 
+    @Test
+    fun `quand le suivant attend, on sait ce qui vient de finir`() {
+        fun ended(kind: FocusSegmentKind, number: Int) =
+            status(FocusPhase.WAITING).copy(step = FocusStep(kind, number)).justEnded
+        assertEquals(FocusStep(FOCUS, 2), ended(SHORT_BREAK, 2))
+        assertEquals(FocusStep(FOCUS, 4), ended(LONG_BREAK, 4))
+        assertEquals(FocusStep(SHORT_BREAK, 2), ended(FOCUS, 3))
+        assertEquals(FocusStep(LONG_BREAK, 4), ended(FOCUS, 1))
+        assertNull(status().justEnded)
+    }
+
     private fun end(kind: FocusSegmentKind, minutesAgo: Long): EndedSegment {
         val at = now.minus(Duration.ofMinutes(minutesAgo))
         val segment = FocusSegment(FocusStep(kind, 1), 1_500, startedAt = at.minusSeconds(1_500), LocalDate.of(2026, 12, 25))

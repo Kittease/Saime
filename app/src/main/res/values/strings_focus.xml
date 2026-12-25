@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Minuteur Pomodoro : page, vue de focus, notifications et réglages (ui.focus, focus, ui.settings.focus).
+     « Pause » ne s'écrit jamais seul : ce mot désigne le mode pause de la série (docs/ton.md, lexique). -->
+<resources>
+    <string name="focus_title">Pomodoro</string>
+
+    <!-- Segments -->
+    <string name="focus_kind_focus">Focus</string>
+    <string name="focus_kind_short_break">Pause courte</string>
+    <string name="focus_kind_long_break">Pause longue</string>
+    <string name="focus_step">Focus %1$d sur %2$d</string>
+
+    <!-- Avant de démarrer -->
+    <string name="focus_start_focus">Démarrer le focus</string>
+    <string name="focus_start_short_break">Démarrer la pause courte</string>
+    <string name="focus_start_long_break">Démarrer la pause longue</string>
+    <string name="focus_durations_title">Durées</string>
+    <string name="focus_durations_change">Changer</string>
+    <string name="focus_durations_change_description">Changer les durées</string>
+    <!-- Lecteur d'écran : « Focus : 25 min » -->
+    <string name="focus_duration_description">%1$s\u00A0: %2$s</string>
+    <plurals name="focus_completed_today">
+        <item quantity="one">%1$d focus terminé aujourd\'hui</item>
+        <item quantity="many">%1$d focus terminés aujourd\'hui</item>
+        <item quantity="other">%1$d focus terminés aujourd\'hui</item>
+    </plurals>
+    <string name="focus_none_today">Aucun focus terminé aujourd\'hui</string>
+    <string name="focus_no_notification_title">Notifications coupées</string>
+    <string name="focus_no_notification">Hors de cette page, rien ne te dira qu\'un focus est fini.</string>
+    <string name="focus_no_notification_allow">Autoriser</string>
+
+    <!-- Pendant un segment. Le paramètre de « Fin à » est une heure : « 14 h 25 ». -->
+    <string name="focus_ends_at">Fin à %1$s</string>
+    <string name="focus_remaining">Reste %1$s</string>
+    <!-- Lecteur d'écran : « Reste 24 minutes et 59 secondes » -->
+    <string name="focus_remaining_description">Reste %1$d\u00A0min\u00A0%2$d\u00A0s</string>
+    <string name="focus_suspend">Suspendre</string>
+    <string name="focus_resume">Reprendre</string>
+    <string name="focus_skip">Passer</string>
+    <string name="focus_skip_short_break">Passer la pause courte</string>
+    <string name="focus_skip_long_break">Passer la pause longue</string>
+    <string name="focus_stop">Arrêter</string>
+    <string name="focus_suspended">Suspendu</string>
+    <string name="focus_suspended_focus">Focus suspendu</string>
+    <string name="focus_suspended_short_break">Pause courte suspendue</string>
+    <string name="focus_suspended_long_break">Pause longue suspendue</string>
+
+    <!-- Confirmations, dans la page -->
+    <string name="focus_confirm_stop">Arrêter le minuteur\u00A0? Ce focus ne sera pas compté.</string>
+    <string name="focus_confirm_stop_break">Arrêter le minuteur\u00A0? Tu repartiras du premier focus.</string>
+    <string name="focus_confirm_skip">Passer ce focus\u00A0? Il ne sera pas compté.</string>
+    <string name="focus_confirm_cancel">Continuer</string>
+
+    <!-- Fin d'un segment -->
+    <string name="focus_ended_focus">Focus %1$d terminé</string>
+    <string name="focus_ended_short_break">Pause courte terminée</string>
+    <string name="focus_ended_long_break">Pause longue terminée</string>
+    <!-- « En cours : pause courte, 5 min » -->
+    <string name="focus_next_started">En cours\u00A0: %1$s, %2$s</string>
+    <string name="focus_next_waiting">À démarrer\u00A0: %1$s, %2$s</string>
+
+    <!-- Bouton d'Aujourd'hui. Le second paramètre est le temps restant : « 24:59 ». -->
+    <string name="focus_entry_running">%1$s %2$s</string>
+    <string name="focus_entry_suspended">Suspendu %1$s</string>
+    <string name="focus_entry_waiting_focus">Focus à démarrer</string>
+    <string name="focus_entry_waiting_short_break">Pause courte à démarrer</string>
+    <string name="focus_entry_waiting_long_break">Pause longue à démarrer</string>
+
+    <!-- Réglages -->
+    <string name="focus_settings_summary">Durées, enchaînement, son, écran allumé</string>
+    <string name="focus_settings_explanation">Ce qui est déjà commencé garde sa durée. Un changement vaut pour la suite.</string>
+    <string name="focus_settings_long_break_every">Pause longue après</string>
+    <string name="focus_settings_long_break_every_subject">Nombre de focus avant la pause longue</string>
+    <string name="focus_settings_focuses">%1$d focus</string>
+    <string name="focus_settings_chain_title">Enchaînement</string>
+    <string name="focus_settings_chain_break">Pause courte ou longue</string>
+    <string name="focus_settings_chain_break_explanation">Elle démarre dès que le focus est fini. Sinon, elle attend ton appui.</string>
+    <string name="focus_settings_chain_focus">Focus suivant</string>
+    <string name="focus_settings_chain_focus_explanation">Il démarre dès que la pause courte ou longue est finie. Sinon, il attend ton appui.</string>
+    <string name="focus_settings_end_title">Quand le temps est écoulé</string>
+    <string name="focus_settings_end_sound">Son</string>
+    <string name="focus_settings_end_vibration">Vibration</string>
+    <string name="focus_settings_end_explanation">Le volume et la sonnerie sont ceux des notifications du téléphone.</string>
+    <string name="focus_settings_screen_title">Écran</string>
+    <string name="focus_settings_screen_on">Garder l\'écran allumé</string>
+    <string name="focus_settings_screen_on_explanation">Pendant un focus, tant que le minuteur est à l\'écran.</string>
+</resources>

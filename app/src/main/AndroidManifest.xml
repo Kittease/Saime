@@ -115,6 +115,21 @@
             android:name=".notif.NotificationActionReceiver"
             android:exported="false" />
 
+        <!-- Minuteur Pomodoro (focus) : fin de segment, et alarme à reposer dans les mêmes cas que ci-dessus. -->
+        <receiver
+            android:name=".focus.FocusWakeUpReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".focus.FocusActionReceiver"
+            android:exported="false" />
+
         <!-- Veille en direct. `specialUse` : aucun autre type ne convient, et celui-ci n'a pas de durée maximale. -->
         <service
             android:name=".screentime.WatchService"

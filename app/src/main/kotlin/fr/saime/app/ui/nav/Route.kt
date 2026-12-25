@@ -21,6 +21,11 @@ sealed interface Route {
     @SerialName("goal")
     data class Goal(val goalId: GoalId) : Route
 
+    /** Le minuteur Pomodoro. */
+    @Serializable
+    @SerialName("focus")
+    data object Focus : Route
+
     @Serializable
     @SerialName("journey")
     data object Journey : Route
@@ -52,6 +57,10 @@ sealed interface Route {
     @Serializable
     @SerialName("settings/apps")
     data object AppsSettings : Route
+
+    @Serializable
+    @SerialName("settings/focus")
+    data object FocusSettings : Route
 
     @Serializable
     @SerialName("settings/notifications")

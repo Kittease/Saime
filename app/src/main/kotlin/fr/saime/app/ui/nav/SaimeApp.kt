@@ -45,8 +45,9 @@ private fun AppContent(viewModel: AppViewModel, goalDetails: GoalDetailRegistry,
     val pendingLink by viewModel.pendingLink.collectAsStateWithLifecycle()
     val currentEntry by controller.currentBackStackEntryAsState()
     val currentTab = remember(currentEntry) { currentEntry?.let { navigator.currentTab } }
-    // Au-dessus du clavier, la barre prendrait la place du champ en cours de saisie.
-    val barTab = currentTab.takeUnless { WindowInsets.isImeVisible }
+    val onFocus = remember(currentEntry) { currentEntry != null && navigator.isOnFocus }
+    // Au-dessus du clavier, la barre prendrait la place du champ en cours de saisie. Le minuteur, lui, prend tout l'écran.
+    val barTab = currentTab.takeUnless { WindowInsets.isImeVisible || onFocus }
 
     Column(Modifier.fillMaxSize()) {
         SaimeNavHost(
@@ -67,7 +68,8 @@ private fun AppContent(viewModel: AppViewModel, goalDetails: GoalDetailRegistry,
         )
         if (barTab != null) AppTabBar(barTab, navigator::selectTab)
     }
-    if (onboardingDone) CelebrationHost()
+    // Rien n'interrompt le minuteur : les célébrations restent dans leur file jusqu'à ce qu'on le quitte.
+    if (onboardingDone && !onFocus) CelebrationHost()
 
     LaunchedEffect(onboardingDone) { navigator.enforceOnboarding(onboardingDone) }
     LaunchedEffect(pendingLink) {

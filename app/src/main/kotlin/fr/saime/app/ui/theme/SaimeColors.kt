@@ -61,6 +61,20 @@ val DarkSaimeColors = SaimeColors(
     isDark = true,
 )
 
+/**
+ * La vue de focus, dans les deux thèmes : elle reste affichée longtemps sur un écran OLED. Fond presque noir, couleurs
+ * plus sourdes que [DarkSaimeColors], rien de vraiment blanc.
+ */
+val FocusSaimeColors = DarkSaimeColors.copy(
+    background = Color(0xFF060A08),
+    surface = Color(0xFF0F1712),
+    text = Color(0xFFCBD3C7),
+    textMuted = Color(0xFF8A968B),
+    sprout = Color(0xFF55B071),
+    sproutDeep = Color(0xFF2F7F4A),
+    outline = Color(0xFF1A251E),
+)
+
 /** Fond teinté discret, assez pâle pour que le texte courant y reste lisible. */
 fun Color.soft(): Color = copy(alpha = 0.18f)
 

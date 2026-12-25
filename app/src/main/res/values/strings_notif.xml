@@ -12,4 +12,8 @@
     <string name="notif_channel_screen_live_description">Quand une application suivie approche de sa limite</string>
     <string name="notif_channel_watch">Veille en direct</string>
     <string name="notif_channel_watch_description">Notification permanente et silencieuse qui résume ta journée</string>
+    <string name="notif_channel_focus">Pomodoro</string>
+    <string name="notif_channel_focus_description">Temps restant, et fin de chaque focus ou pause courte ou longue</string>
+    <string name="notif_channel_focus_sound">Pomodoro, son seul</string>
+    <string name="notif_channel_focus_vibration">Pomodoro, vibration seule</string>
 </resources>

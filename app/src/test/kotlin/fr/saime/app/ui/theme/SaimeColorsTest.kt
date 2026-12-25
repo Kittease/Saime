@@ -59,8 +59,8 @@ class SaimeColorsTest {
 
     @Test
     fun `les textes sont lisibles sur tous leurs fonds`() {
-        listOf(LightSaimeColors, DarkSaimeColors).forEach { colors ->
-            val theme = if (colors.isDark) "sombre" else "clair"
+        val themes = mapOf("clair" to LightSaimeColors, "sombre" to DarkSaimeColors, "focus" to FocusSaimeColors)
+        themes.forEach { (theme, colors) ->
             listOf("fond" to colors.background, "surface" to colors.surface, "contour" to colors.outline)
                 .forEach { (name, background) ->
                     assertReadable(colors.text, background, "texte sur $name, $theme")

@@ -44,7 +44,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
 /** Le système tue un récepteur trop long à rendre la main (10 s) : le travail continue alors sans sa protection. */
 private val RECEIVER_LIMIT = 9.seconds
 
-private fun BroadcastReceiver.runInBackground(work: suspend () -> Unit) {
+internal fun BroadcastReceiver.runInBackground(work: suspend () -> Unit) {
     // `null` si le récepteur est appelé directement, sans passer par le système.
     val pending: BroadcastReceiver.PendingResult? = goAsync()
     val scope = CoroutineScope(Dispatchers.Default)

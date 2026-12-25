@@ -13,8 +13,15 @@ fun SaimeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     reducedMotion: Boolean = rememberSystemReducedMotion(),
     content: @Composable () -> Unit,
-) {
-    val colors = if (darkTheme) DarkSaimeColors else LightSaimeColors
+) = ProvideTheme(if (darkTheme) DarkSaimeColors else LightSaimeColors, reducedMotion, content)
+
+/** Le thème de la vue de focus, le même que le téléphone soit en clair ou en sombre. À placer dans un [SaimeTheme]. */
+@Composable
+fun SaimeFocusTheme(content: @Composable () -> Unit) =
+    ProvideTheme(FocusSaimeColors, SaimeTheme.motion.reduced, content)
+
+@Composable
+private fun ProvideTheme(colors: SaimeColors, reducedMotion: Boolean, content: @Composable () -> Unit) {
     val colorScheme = remember(colors) { colors.toColorScheme() }
     val motion = remember(reducedMotion) { SaimeMotion(reducedMotion) }
     CompositionLocalProvider(

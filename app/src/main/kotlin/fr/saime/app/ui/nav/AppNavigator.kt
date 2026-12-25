@@ -22,6 +22,8 @@ internal class NavControllerNavigator(private val controller: NavController) : A
     val currentTab: AppTab?
         get() = AppTab.entries.firstOrNull { it.isActive() }
 
+    val isOnFocus: Boolean get() = controller.currentDestination?.hasRoute<Route.Focus>() == true
+
     override fun open(route: Route) {
         val tab = AppTab.entries.firstOrNull { it.route == route }
         if (tab != null) selectTab(tab) else controller.navigate(route) { launchSingleTop = true }
@@ -47,6 +49,8 @@ internal class NavControllerNavigator(private val controller: NavController) : A
 
     /** Ouvre un lien interne au-dessus de la racine d'Aujourd'hui, où ramène le retour. */
     fun openLink(route: Route) {
+        // Le minuteur déjà à l'écran : le rouvrir le ferait clignoter.
+        if (route == Route.Focus && isOnFocus) return
         if (!AppTab.TODAY.isActive()) selectTab(AppTab.TODAY)
         showRoot(AppTab.TODAY)
         if (route != Route.Today) controller.navigate(route)

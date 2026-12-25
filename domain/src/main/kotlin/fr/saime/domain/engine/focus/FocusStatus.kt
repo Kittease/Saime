@@ -48,6 +48,16 @@ data class FocusStatus(
     val inFocus: Boolean
         get() = step?.kind == FocusSegmentKind.FOCUS && (phase == FocusPhase.RUNNING || phase == FocusPhase.PAUSED)
 
+    /** Le segment qui vient de finir, quand le suivant attend un geste ; `null` sinon. */
+    val justEnded: FocusStep?
+        get() = step?.takeIf { phase == FocusPhase.WAITING }?.let {
+            when {
+                it.kind != FocusSegmentKind.FOCUS -> it.copy(kind = FocusSegmentKind.FOCUS)
+                it.focusNumber > 1 -> FocusStep(FocusSegmentKind.SHORT_BREAK, it.focusNumber - 1)
+                else -> FocusStep(FocusSegmentKind.LONG_BREAK, cycleLength)
+            }
+        }
+
     /** L'écran reste allumé pendant un focus qui tourne, jamais pendant une pause ni une suspension. */
     fun keepsScreenOn(settings: FocusSettings): Boolean =
         settings.keepScreenOn && inFocus && phase == FocusPhase.RUNNING

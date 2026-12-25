@@ -30,6 +30,7 @@ private enum class SettingsSection(
     GOALS(Route.GoalsSettings, R.string.settings_goals_title, R.string.settings_goals_summary),
     SPORT(Route.SportSettings, R.string.settings_sport_title, R.string.settings_sport_summary),
     APPS(Route.AppsSettings, R.string.settings_apps_title, R.string.settings_apps_summary),
+    FOCUS(Route.FocusSettings, R.string.focus_title, R.string.focus_settings_summary),
     NOTIFICATIONS(
         Route.NotificationsSettings,
         R.string.settings_notifications_title,

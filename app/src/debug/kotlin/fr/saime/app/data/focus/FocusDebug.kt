@@ -11,6 +11,7 @@ import fr.saime.app.debug.DebugAction
 import fr.saime.app.debug.DumpSection
 import fr.saime.app.debug.optional
 import fr.saime.app.debug.required
+import fr.saime.app.focus.FocusCenter
 import fr.saime.domain.engine.focus.FocusAction
 import fr.saime.domain.engine.focus.FocusChange
 import fr.saime.domain.engine.focus.FocusEngine
@@ -19,7 +20,6 @@ import fr.saime.domain.model.FocusTimer
 import fr.saime.domain.repo.FocusRepository
 import fr.saime.domain.repo.SettingsRepository
 import fr.saime.domain.time.Clock
-import fr.saime.domain.usecase.FocusActions
 import javax.inject.Inject
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.buildJsonObject
@@ -31,7 +31,7 @@ import kotlinx.serialization.json.put
  */
 class FocusDebugAction @Inject constructor(
     private val clock: Clock,
-    private val actions: FocusActions,
+    private val center: FocusCenter,
     private val focus: FocusRepository,
 ) : DebugAction {
     override suspend fun run(extras: Bundle): String {
@@ -41,8 +41,8 @@ class FocusDebugAction @Inject constructor(
         }
         val action = FocusAction.entries.find { it.name.lowercase() == name }
         val change = when {
-            action != null -> actions.perform(action)
-            name == SYNC -> actions.sync()
+            action != null -> center.perform(action)
+            name == SYNC -> center.sync()
             else -> throw IllegalArgumentException(
                 "geste inconnu « $name », au choix : ${FocusAction.entries.map { it.name.lowercase() } + SYNC}",
             )
@@ -58,6 +58,8 @@ class FocusDebugAction @Inject constructor(
             val segment = timer.segment.copy(plannedSeconds = seconds, startedAt = now)
             FocusChange(FocusTimer.Running(segment, endsAt = now.plusSeconds(seconds.toLong())))
         }
+        // L'alarme et la notification suivent la nouvelle heure de fin.
+        center.sync()
     }
 
     private companion object {

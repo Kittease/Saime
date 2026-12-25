@@ -14,6 +14,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import fr.saime.app.ui.focus.FocusScreen
 import fr.saime.app.ui.goal.GoalDetailRegistry
 import fr.saime.app.ui.goal.screentime.TrackedAppsScreen
 import fr.saime.app.ui.journey.JourneyScreen
@@ -21,6 +22,7 @@ import fr.saime.app.ui.onboarding.OnboardingScreen
 import fr.saime.app.ui.recap.RecapScreen
 import fr.saime.app.ui.settings.SettingsScreen
 import fr.saime.app.ui.settings.data.DataSettingsScreen
+import fr.saime.app.ui.settings.focus.FocusSettingsScreen
 import fr.saime.app.ui.settings.goals.GoalsSettingsScreen
 import fr.saime.app.ui.settings.notifications.NotificationsSettingsScreen
 import fr.saime.app.ui.settings.sources.SourcesSettingsScreen
@@ -65,6 +67,8 @@ internal fun SaimeNavHost(
             goalDetails.screenFor(goal).Content(goal, navigator)
         }
 
+        page<Route.Focus> { FocusScreen(navigator) }
+
         page<Route.Journey> { JourneyScreen(navigator) }
         page<Route.Recap> { entry ->
             RecapScreen(entry.toRoute<Route.Recap>().weekStart, navigator)
@@ -74,6 +78,7 @@ internal fun SaimeNavHost(
         page<Route.GoalsSettings> { GoalsSettingsScreen(navigator) }
         page<Route.SportSettings> { SportSettingsScreen(navigator) }
         page<Route.AppsSettings> { TrackedAppsScreen(navigator) }
+        page<Route.FocusSettings> { FocusSettingsScreen(navigator) }
         page<Route.NotificationsSettings> { NotificationsSettingsScreen(navigator) }
         page<Route.SourcesSettings> { SourcesSettingsScreen(navigator) }
         page<Route.DataSettings> { DataSettingsScreen(navigator) }
