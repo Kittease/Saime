@@ -1,6 +1,7 @@
 package fr.saime.domain.engine.recap
 
 import fr.saime.domain.engine.day.DayEvaluation
+import fr.saime.domain.engine.day.measured
 import fr.saime.domain.model.DaySummary
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.GoalProgress
@@ -140,15 +141,4 @@ object WeeklyRecapEngine {
             GoalStatus.UNKNOWN -> if (closed) false else null
         }
     }
-
-    /**
-     * Une donnée automatique jamais reçue vaut 0 et devient `MISSED` à la clôture : ce n'est pas une mesure, et elle
-     * fausserait la moyenne. Pour une saisie manuelle, 0 veut bien dire « rien fait ».
-     */
-    private val GoalProgress.measured: Boolean
-        get() = when (goal) {
-            GoalId.READING, GoalId.SPORT, GoalId.WATER -> true
-            GoalId.STEPS, GoalId.SCREEN_TIME, GoalId.SLEEP_DURATION, GoalId.BEDTIME ->
-                value > 0 || status == GoalStatus.MET || status == GoalStatus.ON_TRACK
-        }
 }
