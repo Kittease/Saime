@@ -156,6 +156,10 @@ Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
 - Affichage flottant et sur écran verrouillé pour une application installée à la main : réglages par
   défaut inconnus [?]. À vérifier après installation :
   `adb shell am start -a android.settings.APP_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE fr.saime.app`.
+- **Icône en cache** : le tiroir d'applications garde l'ancienne icône après une mise à jour par ADB, même si
+  `versionCode`, `versionName` ou le nom de la ressource change, ou si le paquet est désactivé puis réactivé.
+  La fiche système de l'application montre, elle, la bonne icône [T]. Un redémarrage du téléphone devrait
+  suffire [?].
 
 ## 7. Widgets Glance 1.2
 
