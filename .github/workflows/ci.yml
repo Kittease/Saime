@@ -82,10 +82,12 @@ jobs:
           mkdir dist
           cp app/build/outputs/apk/debug/app-debug.apk "dist/saime-$VERSION.apk"
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
+          certificat="$("$apksigner" verify --print-certs "dist/saime-$VERSION.apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)"
+          [ -n "$certificat" ] || { echo "::error::Empreinte du certificat introuvable"; exit 1; }
           {
             echo "stable=$STABLE"
             echo "sha256=$(sha256sum "dist/saime-$VERSION.apk" | cut -d' ' -f1)"
-            echo "certificat=$("$apksigner" verify --print-certs "dist/saime-$VERSION.apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+            echo "certificat=$certificat"
           } > dist/signature.txt
           cat dist/signature.txt
           echo "name=saime-$VERSION.apk" >> "$GITHUB_OUTPUT"
