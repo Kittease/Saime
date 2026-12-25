@@ -121,7 +121,7 @@ private val CHESTS =
 private val PLAYER_LISTS = listOf(FREEZES, XP_BONUSES, BADGES, CHESTS)
 
 /** `null` pour une ligne illisible (badge inconnu d'une autre version…) : elle est ignorée, le reste se lit. */
-private fun <T> decodeOrNull(serializer: KSerializer<T>, json: String): T? = try {
+internal fun <T> decodeOrNull(serializer: KSerializer<T>, json: String): T? = try {
     SaimeJson.decodeFromString(serializer, json)
 } catch (e: RuntimeException) {
     Log.w("SaimeData", "Ligne ignorée : $json", e)

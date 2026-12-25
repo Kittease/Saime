@@ -30,6 +30,7 @@ abstract class SaimeDatabase : RoomDatabase() {
     abstract fun playerDao(): PlayerDao
     abstract fun suggestionDao(): SuggestionDao
     abstract fun notificationLogDao(): NotificationLogDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         const val FILE_NAME = "saime.db"
