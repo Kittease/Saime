@@ -161,7 +161,7 @@ data class PlayerState(
     val chests: List<Chest>,                  // earnedOn, openedOn?, reward? : ChestReward.Xp / Freeze
     val pendingCelebrations: List<Celebration>,
     val lastOpenedAt: Instant?,               // dernière interaction : application, widget, notification
-    val lastClosure: DayClosure?,             // dernière clôture : date, réglages d'alors, cycle de sport avant / après
+    val lastClosure: DayClosure?,             // dernière clôture : date, réglages d'alors, cycle de sport avant / après, étapes déplacées depuis
     val weeklyPlans: List<ChosenPlan>,        // plan choisi dans chaque bilan : recapWeek (lundi du bilan), planId
 )
 ```
@@ -186,7 +186,8 @@ avoir une valeur par défaut.
 
 Le cycle se change avec `SportActions.editCycle(CycleEdit)` : ajouter, retirer, déplacer une étape, ou reprendre à l'une
 d'elles. Il est dans `Settings` et sa position dans `PlayerState` : ne pas modifier l'un sans l'autre, sinon l'étape due
-change. `SportCycleEngine.preview(…)` donne les étapes des deux prochaines semaines.
+change. `DayClosure.stepsNow` suit chaque étape du cycle d'hier à travers ces changements : une séance notée après coup pour
+hier avance ainsi dans le cycle d'aujourd'hui. `SportCycleEngine.preview(…)` donne les étapes des deux prochaines semaines.
 
 ### Horloge
 
@@ -380,8 +381,10 @@ de chaque élément et la raison d'un mauvais état. Ce que l'application ne peu
 silencieuse depuis plus de 2 h est `LATE`, sans compter parmi les points à corriger. `PhoneScreens` ouvre les écrans de réglage
 de HyperOS, avec la fiche système de l'application en secours ; `MiFitnessGuideSheet` est le guide Mi Fitness.
 
-`Checkup.unfedGoals(items, settings)` donne les objectifs actifs qu'un accès manquant laisse vides. Sur Aujourd'hui, une carte
-qui attend une mesure sans accès à sa source affiche « Accès à rétablir » (`usageAccessLost`, `healthAccessLost`).
+`Checkup.unfedGoals(items, settings)` donne les objectifs actifs qu'un accès manquant laisse vides. Hors de cette page et de
+l'accueil, le signal vient du dernier rafraîchissement : `RefreshResult.goalsWithoutAccess` (paquet `sync`) donne les objectifs
+qui attendent une mesure que leur source n'a plus le droit de lire. Les cartes d'Aujourd'hui, les pages de détail et le widget
+Aujourd'hui y affichent « Accès à rétablir ».
 
 ### État du jour
 
@@ -460,10 +463,8 @@ Plusieurs tickets avancent en même temps. Pour éviter les conflits :
 - **Un ticket = ses paquets.** Le ticket dit lesquels. On n'édite pas les fichiers d'un autre paquet.
 - **Injection** : chaque fonctionnalité a son propre module Hilt dans son paquet. Pas de fichier
   d'injection central.
-- **Navigation** : toutes les routes (`ui.nav.Route`) et tous les écrans existent dès le ticket
-  « Squelette », sous forme de fichiers provisoires placés dans le paquet de leur futur propriétaire
-  (`ui/journey/JourneyScreen.kt`…). Le ticket propriétaire remplace le contenu de son fichier et garde la
-  signature du composable. Chaque écran reçoit un `AppNavigator` : `open(Route.Goal(WATER))`, `back()`.
+- **Navigation** : toutes les routes sont dans `ui.nav.Route`, et chaque écran dans le paquet de sa fonctionnalité
+  (`ui/journey/JourneyScreen.kt`…). Il reçoit un `AppNavigator` : `open(Route.Goal(WATER))`, `back()`.
 - **Onglets** : chaque onglet garde sa pile et son état ; le retour à la racine d'un onglet quitte
   l'application. La barre reste affichée partout, sauf pendant l'accueil et au-dessus du clavier.
   `PageScaffold` donne la barre de titre avec retour.
@@ -475,10 +476,11 @@ Plusieurs tickets avancent en même temps. Pour éviter les conflits :
   une notification ou un widget (`saime://today`, `saime://goal/WATER`, `saime://recap/2026-12-21`). Le
   retour ramène à Aujourd'hui. Un lien invalide, ou reçu pendant l'accueil, n'ouvre rien de plus.
 - **Détail des objectifs** : chaque objectif fournit son `GoalDetailScreen` par multibinding
-  (`@IntoMap @GoalKey(GoalId.WATER)`), sans toucher à l'écran Aujourd'hui ; exemple dans la KDoc.
+  (`@IntoMap @GoalKey(GoalId.WATER)`), sans toucher à l'écran Aujourd'hui ; exemple dans la KDoc. Un objectif sans écran
+  fait échouer `GoalDetailRegistryTest`.
 - **Gabarit de détail** (`ui.goal.common`) : `GoalDetailScaffold(goalId, onBack, input = { state -> … }, extra = { state -> … })`
   fournit barre de titre, choix Aujourd'hui / Hier, anneau, statistiques et courbe. Un objectif n'écrit que sa saisie et
-  passe `state.date` aux actions. `accessLost` remplace la puce d'état par « Accès à rétablir ». `Resources.goalValue(goal, value)` écrit une valeur avec son unité (« 1,25 L »).
+  passe `state.date` aux actions. `state.sourceLost` dit que l'accès à la mesure manque ; la puce d'état l'affiche seule, `NoticeCard` l'explique. `Resources.goalValue(goal, value)` écrit une valeur avec son unité (« 1,25 L »).
 - **Textes** : un fichier de ressources par fonctionnalité (`res/values/strings_water.xml`,
   `strings_journey.xml`…). `strings.xml` ne contient que le nom de l'application.
 - **Dépendances Gradle** : toutes déclarées par le ticket d'amorçage dans `gradle/libs.versions.toml`.
@@ -618,6 +620,10 @@ La clé `steps` de `DUMP` liste les mesures de pas d'hier et d'aujourd'hui, avec
 - `:domain` : tests unitaires obligatoires pour chaque règle de la conception (JUnit, `kotlin.test`).
 - `:app` : tests unitaires là où ils ont du sens (dépôts Room avec Robolectric, correspondances de
   données). Les écrans sont vérifiés sur le téléphone, captures à l'appui.
+- L'agent de MockK se charge au lancement de la JVM de test (`MockKAgent`, `app/build.gradle.kts`) : l'attacher en cours de
+  route échouait par moments et faisait tomber une cinquantaine de tests.
+- Un test ne doit rien laisser tourner : un travail WorkManager encore actif échoue dans le test suivant, sa base fermée
+  (`WaterWidgetTest.place`).
 - Commandes : `./gradlew :domain:test`, `./gradlew :app:testDebugUnitTest`,
   `./gradlew :app:assembleDebug`, `./gradlew :app:lintDebug`, `./gradlew :app:installDebug`.
 

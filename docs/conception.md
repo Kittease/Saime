@@ -190,6 +190,8 @@ rétrécit jamais.
 | `RADIANT` | Journée validée (encore plus démonstrative si parfaite) |
 | `WILTING` | Après 18 h, journée non validée et série en danger ; ou lendemain d'une série perdue |
 
+En mode pause, elle se repose : ses répliques ne réclament rien, elle ne fane pas et n'est jamais radieuse.
+
 Elle parle dans une bulle sur l'écran Aujourd'hui et signe les notifications.
 
 ## 6. Notifications
@@ -254,7 +256,7 @@ Quand une application suivie est ouverte :
 Navigation par trois onglets : **Aujourd'hui**, **Parcours**, **Réglages**.
 
 **Aujourd'hui.** En-tête : flamme et série, gels, niveau et barre d'XP. Mascotte et bulle. Jauge de
-journée (« 3/5 pour valider »). Sept cartes d'objectif : anneau de progression, valeur, cible, série de
+journée (« 3/5 pour valider »), remplacée par une carte en mode pause. Sept cartes d'objectif : anneau de progression, valeur, cible, série de
 l'objectif, bouton d'action rapide. Un tap sur une carte ouvre le détail de l'objectif.
 
 **Détail d'un objectif.** Saisie complète du jour (et d'hier), courbe des 7 et 30 derniers jours, série,
@@ -285,7 +287,8 @@ le plus faible, et un plan « si… alors… » à choisir pour la semaine suiva
 ## 8. Widgets
 
 **Aujourd'hui (4×2).** Mascotte (humeur du moment), série, « n/7 », un anneau par objectif, et trois
-boutons : +1 verre, +1 chapitre, séance faite. Un tap ailleurs ouvre l'application.
+boutons : +1 verre, +1 chapitre, séance faite. Un tap ailleurs ouvre l'application. En mode pause, « En pause »
+remplace le compte.
 
 **Verre d'eau (2×1).** Jauge du jour et gros bouton « +25 cL ».
 

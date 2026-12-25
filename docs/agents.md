@@ -42,8 +42,6 @@ Chaque critère du ticket doit être vérifié pour de vrai, pas supposé.
   ou l'écran système que tu viens d'ouvrir (`dumpsys window | grep mCurrentFocus`). Sinon ne lis rien, n'appuie
   sur rien, attends 30 s et revérifie : ce qui est à l'écran est privé. N'ouvre jamais le volet de notifications
   et ne capture jamais l'écran verrouillé.
-  Si `:app:testDebugUnitTest` échoue en masse avec « Could not self-attach to current VM » (MockK), ce n'est pas
-  ton code : relance cette tâche seule, sans `:domain:test` dans la même commande (correction prévue dans SAIME-50).
   Lance `lintDebug` seul, pas en même temps que les tests : il a planté deux fois sur une erreur interne
   quand les deux tournaient ensemble, et passe une fois relancé.
 - **Sur le téléphone** (critères marqués 📱) : prends le verrou, fais court, rends-le.
