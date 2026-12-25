@@ -83,6 +83,8 @@ data class CheckFacts(
     val lastData: Map<CheckItem, Instant> = emptyMap(),
     /** La dernière fois que la montre a transmis quelque chose, quel que soit le moment mesuré. */
     val watchReceivedAt: Instant? = null,
+    /** Faux si aucune mesure de la montre n'a pu être lue : son silence ne veut alors rien dire. */
+    val watchReadable: Boolean = true,
     val channelMuted: Boolean = false,
     val liveWatchOn: Boolean = true,
     val liveWatchRunning: Boolean = false,
@@ -106,6 +108,7 @@ data class Checkup(val results: List<CheckResult>) {
                 item == CheckItem.AUTOSTART -> CheckState.UNVERIFIABLE
                 item == CheckItem.LIVE_WATCH && !liveWatchOn -> CheckState.OFF
                 issue != null -> CheckState.TO_FIX
+                item == CheckItem.MI_FITNESS && !watchReadable -> CheckState.UNVERIFIABLE
                 item == CheckItem.MI_FITNESS && isLate(now) -> CheckState.LATE
                 else -> CheckState.OK
             }

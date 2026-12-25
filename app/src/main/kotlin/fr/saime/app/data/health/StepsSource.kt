@@ -52,9 +52,7 @@ class StepsSource @Inject constructor(
             val date = bucket.startTime.toLocalDate().takeIf { it in days } ?: return@mapNotNull null
             val lastDataAt = lastDataAt(date) ?: return@mapNotNull null
             // Santé Connect n'additionne que les applications de sa liste « Sources de données et priorité ».
-            val count = checkNotNull(bucket.result[StepsRecord.COUNT_TOTAL]) {
-                "des pas existent le $date, mais leur application n'est pas une source d'activité dans Santé Connect"
-            }
+            val count = bucket.result[StepsRecord.COUNT_TOTAL] ?: throw StepsNotCountedException(date)
             Entry(
                 goal = GoalId.STEPS,
                 date = date,
@@ -86,3 +84,8 @@ class StepsSource @Inject constructor(
         const val ID = "steps"
     }
 }
+
+/** À corriger dans Santé Connect : relire n'y changera rien. */
+class StepsNotCountedException(date: LocalDate) : IllegalStateException(
+    "des pas existent le $date, mais leur application n'est pas une source d'activité dans Santé Connect",
+)

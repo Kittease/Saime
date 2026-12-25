@@ -105,6 +105,12 @@ class CheckupTest {
     }
 
     @Test
+    fun `sans rien pouvoir lire, le silence de la montre n'est ni bon ni en retard`() {
+        val facts = healthy.copy(watchReadable = false, watchReceivedAt = null)
+        assertEquals(CheckState.UNVERIFIABLE, check(CheckItem.MI_FITNESS, facts).state)
+    }
+
+    @Test
     fun `Mi Fitness absent ou non relié est à corriger, même si ses mesures sont récentes`() {
         assertToFix(
             CheckIssue.NOT_INSTALLED,
