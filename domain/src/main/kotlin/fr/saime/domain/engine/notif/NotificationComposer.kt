@@ -13,7 +13,6 @@ import java.time.LocalTime
 import kotlin.math.pow
 
 private const val RECENCY_HALF_LIFE_DAYS = 15.0
-private val ACTION_WINDOW: Duration = Duration.ofHours(2)
 
 /** Une variante tout juste utilisée reste possible s'il n'y a rien d'autre. */
 private const val MIN_FRESHNESS = 0.01
