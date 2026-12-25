@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Détail du sport (ui.goal.sport). -->
+<resources>
+    <string name="sport_cycle_title">Ton cycle</string>
+    <string name="sport_cycle_edit">Modifier</string>
+
+    <!-- Étapes, dans une phrase ; avec une majuscule quand elles sont seules -->
+    <string name="sport_step_cardio">cardio</string>
+    <string name="sport_step_strength">renfo</string>
+    <string name="sport_step_rest">repos</string>
+    <string name="sport_step_unknown">séance</string>
+    <string name="sport_state_passed">étape faite</string>
+    <string name="sport_state_due">étape du jour, à faire</string>
+    <string name="sport_state_due_done">étape du jour, faite</string>
+    <string name="sport_state_upcoming">à venir</string>
+
+    <!-- « Aujourd'hui : cardio » -->
+    <string name="sport_due">%1$s\u00A0: %2$s</string>
+    <string name="sport_due_rest">%1$s\u00A0: repos, c\'est mérité</string>
+
+    <!-- Sous l'étape du jour. %1$s : cardio ou renfo -->
+    <string name="sport_hint_due">S\'il n\'est pas fait ce soir, il restera dû demain.</string>
+    <string name="sport_hint_forgotten">Séance oubliée\u00A0? Note-la ici.</string>
+    <string name="sport_hint_other_done">Objectif atteint, mais ton %1$s reste à faire.</string>
+    <string name="sport_hint_done">C\'est fait\u00A0! Prochaine étape\u00A0: %1$s.</string>
+    <string name="sport_hint_rest">Prochaine étape\u00A0: %1$s.</string>
+    <string name="sport_hint_bonus">Séance en bonus, ton cycle ne change pas.</string>
+
+    <!-- Boutons -->
+    <string name="sport_done">Séance faite</string>
+    <string name="sport_choose">Préciser le type et la durée</string>
+    <string name="sport_add_other">Ajouter une autre séance</string>
+    <string name="sport_add_bonus">Ajouter une séance bonus</string>
+
+    <!-- Séances de la journée -->
+    <string name="sport_session">%1$s, %2$s</string>
+    <string name="sport_session_watch">%1$s, vue par ta montre</string>
+    <string name="sport_session_later">Notée aujourd\'hui à %1$s</string>
+    <string name="sport_session_bonus">Bonus</string>
+    <string name="sport_session_delete">Supprimer la séance</string>
+
+    <!-- Saisie d'une séance -->
+    <string name="sport_editor_title">Ta séance</string>
+    <string name="sport_editor_duration">Durée</string>
+    <string name="sport_editor_no_duration">Non précisée</string>
+    <string name="sport_editor_shorter">−%1$d min</string>
+    <string name="sport_editor_longer">+%1$d min</string>
+    <string name="sport_editor_save">Enregistrer</string>
+</resources>
