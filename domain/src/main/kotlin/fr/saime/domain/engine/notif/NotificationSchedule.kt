@@ -176,8 +176,8 @@ internal class NotificationSchedule(private val input: PlannerInput) {
     private fun Instant.localDate(): LocalDate = atZone(zone).toLocalDate()
 }
 
-/** Objectif sans lequel la notification n'a pas lieu d'être. */
-private val NotificationKind.goal: GoalId?
+/** Objectif sans lequel la notification n'a pas lieu d'être ; `null` si elle n'en vise aucun. */
+val NotificationKind.goal: GoalId?
     get() = when (this) {
         NotificationKind.ANCHOR_READING -> GoalId.READING
         NotificationKind.ANCHOR_SPORT -> GoalId.SPORT
