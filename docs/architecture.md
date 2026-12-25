@@ -197,7 +197,8 @@ cachée. Ils reçoivent l'heure en paramètre.
 | `DayEvaluator` | réglages + entrées du jour + étape de sport due + journée clôturée ou non → `DayEvaluation` : `List<GoalProgress>`, `metCount`, seuil, journée validée / parfaite |
 | `SportCycleEngine` | cycle + position + séances du jour → étape due, objectif atteint, nouvelle position à la clôture |
 | `StreakEngine` | journées clôturées (ordre chronologique) + journée en cours → résultat de chaque journée, série en cours, record, gels en stock, gels gagnés / consommés, réparation, séries par objectif |
-| `XpEngine` | journée + contexte (retour gagnant) → XP du jour ; XP total → niveau, stade, XP restant ; date → contenu du coffre |
+| `XpEngine` | journée + contexte (retour gagnant) → XP du jour ; XP total → niveau, stade, XP restant |
+| `ChestEngine` | journée clôturée → coffre gagné ; date + stock de gels plein ou non → contenu du coffre |
 | `BadgeEngine` | historique + état du joueur → badges obtenus, nouveaux badges |
 | `MascotEngine` | journée + heure + état de la série → humeur, stade, réplique |
 | `NotificationPlanner` | état du jour + heure + journal des notifications + réglages → notification à envoyer maintenant (ou aucune), prochaine échéance |
