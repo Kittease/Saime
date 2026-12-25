@@ -23,7 +23,7 @@ internal object RecapLines {
         ),
         WeekTrend.BETTER to listOf(
             "Mieux que la semaine d'avant.",
-            "Plus de journées réussies que la semaine précédente. Bien joué.",
+            "Plus de journées validées que la semaine précédente. Bien joué.",
             "Un cran au-dessus de la semaine précédente.",
         ),
         WeekTrend.SAME to listOf(
@@ -33,7 +33,7 @@ internal object RecapLines {
         ),
         WeekTrend.WORSE to listOf(
             "Moins bien que la semaine d'avant. Ça arrive.",
-            "Moins de journées réussies que la semaine précédente. Un plan peut aider pour la suivante.",
+            "Moins de journées validées que la semaine précédente. Un plan peut aider pour la suivante.",
             "Semaine en dessous de la précédente. Commence par remonter un seul objectif.",
         ),
     )

@@ -282,7 +282,7 @@ notification permanente, silencieuse, résume la journée : « Aujourd'hui 3/7 �
 Quand une application suivie est ouverte :
 - la notification devient un compte à rebours (« Instagram : 6 min restantes ») ;
 - alerte aux deux tiers de la limite (« plus que 5 min ») ;
-- alerte à la limite (« Limite atteinte. L'objectif est perdu, mais la journée reste gagnable à 5/7. ») ;
+- alerte à la limite (« Limite atteinte. Objectif raté. Tu peux encore valider la journée à 5/7. ») ;
 - puis une relance toutes les 5 min passées dans l'application, trois au maximum.
 
 Chaque alerte part une fois par jour et par limite, et disparaît quand on quitte l'application.

@@ -40,7 +40,7 @@ object LiveWatchTexts {
         )
     }
 
-    /** @param today la journée rafraîchie : à partir de [LimitAlert.LIMIT], l'objectif y est déjà perdu. */
+    /** @param today la journée rafraîchie : à partir de [LimitAlert.LIMIT], l'objectif y est déjà raté. */
     fun alert(alert: LimitAlert, usage: LiveUsage, today: DaySummary): LiveText {
         val app = usage.app.label
         val over = usage.minutesOver()
@@ -69,9 +69,9 @@ object LiveWatchTexts {
         val score = "${today.threshold}/${today.activeCount}"
         val reachable = today.goals.count { it.status != GoalStatus.MISSED }
         return when {
-            today.metCount >= today.threshold -> "L'objectif est perdu, mais la journée reste validée."
-            reachable >= today.threshold -> "L'objectif est perdu, mais la journée reste gagnable à $score."
-            else -> "L'objectif est perdu pour aujourd'hui. Le compteur repart à zéro demain."
+            today.metCount >= today.threshold -> "Objectif raté, mais la journée reste validée."
+            reachable >= today.threshold -> "Objectif raté. Tu peux encore valider la journée à $score."
+            else -> "Objectif raté pour aujourd'hui. Le compteur repart à zéro demain."
         }
     }
 

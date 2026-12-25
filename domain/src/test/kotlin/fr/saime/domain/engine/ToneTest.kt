@@ -107,6 +107,12 @@ class ToneTest {
     }
 
     @Test
+    fun `une même chose garde le nom que lui donne le lexique`() {
+        val faulty = texts().associateWith(OutdatedWords::termsMissedBy).filterValues { it.isNotEmpty() }
+        assertTrue(faulty.isEmpty(), faulty.entries.joinToString("\n", prefix = "\n") { (text, terms) -> "$terms $text" })
+    }
+
+    @Test
     fun `une notification reste courte, et son titre ne s'exclame pas`() {
         for (kind in NotificationKind.entries - NotificationKind.MORNING_BRIEF) {
             for (text in NotificationTexts.all.filter { it.kind == kind }) {
@@ -114,6 +120,30 @@ class ToneTest {
                 assertTrue('!' !in text.title, text.title)
             }
         }
+    }
+
+    @Test
+    fun `le lexique refuse les anciens mots, sans gêner les phrases voisines`() {
+        val refused = mapOf(
+            "Plus de journées réussies que la semaine précédente." to "atteint, raté",
+            "Combien de jours réussis pour chaque objectif." to "atteint, raté",
+            "L'objectif est perdu, mais la journée reste validée." to "atteint, raté",
+            "La journée reste gagnable à 5/7." to "journée validée",
+            "Le point du matin" to "résumé du matin",
+            "Tu as 1 gel en réserve." to "gel, en stock",
+            "En réserve\u00A0: 1 gel." to "gel, en stock",
+            "Objectif\u00A0: dormir avant 23\u00A0h." to "coucher visé",
+            "Dormir avant 23\u00A0h. Le prochain épisode peut attendre demain." to "coucher visé",
+            "Ferme l'appli." to "application",
+        )
+        for ((text, term) in refused) assertEquals(listOf(term), OutdatedWords.termsMissedBy(text), text)
+
+        val accepted = listOf(
+            "Pour dormir avant 23\u00A0h, c'est le moment de ralentir.",
+            "Rien à rattraper ce soir. Un gel protège ta série de 6 jours.",
+            "Un passage dans l'application les relance.",
+        )
+        for (text in accepted) assertEquals(emptyList(), OutdatedWords.termsMissedBy(text), text)
     }
 
     @Test

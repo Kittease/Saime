@@ -126,6 +126,7 @@ Un seul mot par chose, dans les écrans, les widgets et les notifications.
 ## Vérifier
 
 - Lis chaque texte modifié à voix haute.
+- Un mot ajouté au lexique s'ajoute aussi à `OutdatedWords` : les tests de `:domain` y cherchent les mots à ne pas écrire.
 - Cherche dans les fichiers les tournures du tableau (`grep`) : « Avoue », « je dis ça », « pot », « compost », « arros »,
   « soif », « au chaud », « frétill », « ! » en fin de deux phrases de suite.
 - Fais relire la liste complète, avant et après, dans le compte rendu du ticket : l'utilisateur la lira.

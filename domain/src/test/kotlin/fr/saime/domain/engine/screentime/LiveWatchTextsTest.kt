@@ -11,7 +11,6 @@ import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class LiveWatchTextsTest {
@@ -101,12 +100,12 @@ class LiveWatchTextsTest {
                 ),
             )
         assertEquals("Instagram : limite atteinte", limit().title)
-        assertEquals("L'objectif est perdu, mais la journée reste gagnable à 5/7.", limit().text)
-        assertEquals("L'objectif est perdu, mais la journée reste validée.", limit(chapters = 1, waterMl = 2_000).text)
+        assertEquals("Objectif raté. Tu peux encore valider la journée à 5/7.", limit().text)
+        assertEquals("Objectif raté, mais la journée reste validée.", limit(chapters = 1, waterMl = 2_000).text)
 
         val strict = READY.copy(validationThreshold = 7)
         val lost = LiveWatchTexts.alert(LimitAlert.LIMIT, usage(16), day(settings = strict, screenMinutes = 16))
-        assertFalse("gagnable" in lost.text, lost.text)
+        assertEquals("Objectif raté pour aujourd'hui. Le compteur repart à zéro demain.", lost.text)
     }
 
     @Test
