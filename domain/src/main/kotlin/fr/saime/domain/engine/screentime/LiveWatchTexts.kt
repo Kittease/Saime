@@ -1,12 +1,11 @@
 package fr.saime.domain.engine.screentime
 
+import fr.saime.domain.engine.day.volumeText
 import fr.saime.domain.model.DaySummary
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.GoalProgress
 import fr.saime.domain.model.GoalStatus
-import fr.saime.domain.model.Settings
 import java.time.Duration
-import kotlin.math.ceil
 
 /** Titre et texte d'une notification de la veille en direct ; [text] est vide s'il n'y a rien à ajouter. */
 data class LiveText(val title: String, val text: String = "")
@@ -15,18 +14,17 @@ data class LiveText(val title: String, val text: String = "")
 object LiveWatchTexts {
 
     /**
-     * « Aujourd'hui 3/7 · 💧 5/8 · 👟 6 200 ». L'eau se compte en verres pleins. Un objectif désactivé ou une mesure pas
-     * encore reçue n'apparaît pas, plutôt qu'un faux zéro.
+     * « Aujourd'hui 3/7 », et dessous « 💧 1,25 L / 2 L · 👟 6 200 » : sur une seule ligne, le titre serait coupé. Un
+     * objectif désactivé ou une mesure pas encore reçue n'apparaît pas, plutôt qu'un faux zéro.
      */
-    fun summary(today: DaySummary, settings: Settings): LiveText {
+    fun summary(today: DaySummary): LiveText {
         if (today.paused) return LiveText("Journée en pause")
-        val parts = listOfNotNull(
-            "Aujourd'hui ${today.metCount}/${today.activeCount}",
-            today.goal(GoalId.WATER)?.let { "💧 ${glasses(it, settings.glassSizeMl)}" },
+        val measures = listOfNotNull(
+            today.goal(GoalId.WATER)?.let { "💧 ${water(it)}" },
             today.goal(GoalId.STEPS)?.takeIf { it.status != GoalStatus.UNKNOWN }
                 ?.let { "👟 ${grouped(it.value.toInt())}" },
         )
-        return LiveText(parts.joinToString(" · "))
+        return LiveText("Aujourd'hui ${today.metCount}/${today.activeCount}", measures.joinToString(" · "))
     }
 
     /** « Instagram : 6 min restantes ». */
@@ -82,9 +80,10 @@ object LiveWatchTexts {
 
     private fun LiveUsage.minutesOver(): Long = remaining.negated().toMinutes().coerceAtLeast(0)
 
-    private fun glasses(water: GoalProgress, glassSizeMl: Int): String {
-        val size = glassSizeMl.coerceAtLeast(1)
-        return "${(water.value / size).toInt()}/${ceil(water.target / size).toInt()}"
+    /** Comme sur la carte d'Aujourd'hui : « 75 cL / 2 L », et « 0 / 2 L » tant que rien n'est bu. */
+    private fun water(water: GoalProgress): String {
+        val drunk = if (water.value > 0) volumeText(water.value) else "0"
+        return "$drunk / ${volumeText(water.target)}".replace(' ', '\u00A0')
     }
 
     private fun DaySummary.goal(goal: GoalId): GoalProgress? = goals.find { it.goal == goal }

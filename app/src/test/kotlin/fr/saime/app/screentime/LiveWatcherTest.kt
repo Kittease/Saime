@@ -116,6 +116,9 @@ class LiveWatcherTest {
     private fun shown(id: Int): Notification? = manager.activeNotifications.find { it.id == id }?.notification
     private val Notification.title get() = extras.getCharSequence(Notification.EXTRA_TITLE).toString()
     private fun status() = assertNotNull(shown(WatchNotifications.STATUS_ID)).title
+    private fun statusText() =
+        assertNotNull(shown(WatchNotifications.STATUS_ID)).extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+            ?.replace('\u00A0', ' ')
     private fun alert() = shown(WatchNotifications.ALERT_ID)?.title
 
     @Test
@@ -123,7 +126,8 @@ class LiveWatcherTest {
         val phone = Phone(this, "2026-12-25T18:00")
         phone.watch()
         phone.send(ScreenEvent.ON)
-        assertEquals("Aujourd'hui 1/7 · 💧 0/8", status())
+        assertEquals("Aujourd'hui 1/7", status())
+        assertEquals("💧 0 / 2 L", statusText())
 
         phone.open(INSTA)
         phone.wait(2.seconds)
@@ -169,7 +173,7 @@ class LiveWatcherTest {
         phone.close(INSTA)
         phone.open(CHROME)
         phone.wait(2.seconds)
-        assertEquals("Aujourd'hui 1/7 · 💧 0/8", status())
+        assertEquals("Aujourd'hui 1/7", status())
         assertNull(alert())
 
         phone.wait(30.minutes)
@@ -193,7 +197,7 @@ class LiveWatcherTest {
 
         phone.log.events = phone.log.events!! + UsageEvent(phone.clock.now(), UsageEventType.SCREEN_LEFT)
         phone.send(ScreenEvent.OFF)
-        assertEquals("Aujourd'hui 1/7 · 💧 0/8", status())
+        assertEquals("Aujourd'hui 1/7", status())
         val reads = phone.log.reads.size
         val probes = phone.stats[WatchEvent.PROBE]
         assertTrue(probes.count in 30..32, "$probes")

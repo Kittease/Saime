@@ -2,6 +2,7 @@ package fr.saime.app.ui.goal.common
 
 import android.content.res.Resources
 import fr.saime.app.R
+import fr.saime.domain.engine.day.volumeText
 import fr.saime.domain.engine.history.GoalDay
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.time.minutesToBedtime
@@ -12,8 +13,6 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 private const val MINUTES_PER_HOUR = 60
-private const val ML_PER_LITRE = 1_000
-private const val ML_PER_CL = 10.0
 
 private val Resources.locale: Locale get() = configuration.locales[0]
 
@@ -41,16 +40,8 @@ fun Resources.duration(minutes: Int): String =
     }
 
 /** « 75 cL », « 1,25 L ». */
-fun Resources.volume(ml: Double): String {
-    val format = NumberFormat.getNumberInstance(locale)
-    return if (ml < ML_PER_LITRE) {
-        format.maximumFractionDigits = 0
-        getString(R.string.goal_value_centilitres, format.format(ml / ML_PER_CL))
-    } else {
-        format.maximumFractionDigits = 2
-        getString(R.string.goal_value_litres, format.format(ml / ML_PER_LITRE))
-    }
-}
+@Suppress("UnusedReceiverParameter")
+fun Resources.volume(ml: Double): String = volumeText(ml)
 
 /** Valeur au centre de l'anneau. L'unité est dans [ringTarget] quand elle prendrait trop de place. */
 internal fun Resources.ringValue(goal: GoalId, day: GoalDay): String {

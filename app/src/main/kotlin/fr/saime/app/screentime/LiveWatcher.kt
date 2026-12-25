@@ -97,9 +97,9 @@ class LiveWatcher @Inject constructor(
     }
 
     private fun status(): Flow<WatchStatus> =
-        combine(today.state.filterNotNull(), settings.settings, live) { state, rules, live ->
+        combine(today.state.filterNotNull(), live) { state, live ->
             if (live == null) {
-                WatchStatus(LiveWatchTexts.summary(state.today, rules))
+                WatchStatus(LiveWatchTexts.summary(state.today))
             } else {
                 WatchStatus(LiveWatchTexts.countdown(live.usage), live = true, live.limitAt)
             }

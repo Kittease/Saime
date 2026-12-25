@@ -20,8 +20,6 @@
     <string name="goal_value_minutes">%1$d min</string>
     <!-- Insécable : une heure ne se coupe pas en fin de ligne. -->
     <string name="goal_value_time">%1$d\u00A0h\u00A0%2$02d</string>
-    <string name="goal_value_centilitres">%1$s cL</string>
-    <string name="goal_value_litres">%1$s L</string>
     <string name="goal_no_value">–</string>
     <string name="goal_target_of">sur %1$s</string>
     <string name="goal_target_limit">limite %1$s</string>

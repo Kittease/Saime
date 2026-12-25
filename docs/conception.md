@@ -263,7 +263,8 @@ avant le silence s'ils y tombent de peu. `FAREWELL` est le seul type qui ne se c
 ### 6.5 Temps d'écran en direct
 
 Un service de premier plan surveille l'application au premier plan quand l'écran est allumé. Sa
-notification permanente, silencieuse, résume la journée : « Aujourd'hui 3/7 · 💧 5/8 · 👟 6 200 ».
+notification permanente, silencieuse, résume la journée : « Aujourd'hui 3/7 » en titre,
+« 💧 1,25 L / 2 L · 👟 6 200 » dessous.
 
 Quand une application suivie est ouverte :
 - la notification devient un compte à rebours (« Instagram : 6 min restantes ») ;

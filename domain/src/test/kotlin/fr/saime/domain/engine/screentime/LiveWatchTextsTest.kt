@@ -12,10 +12,13 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class LiveWatchTextsTest {
+    /** Les espaces insécables du volume sont lus comme des espaces ordinaires. */
     private fun summary(settings: Settings = READY, waterMl: Int = 1_250, steps: Int? = 6_200) =
-        LiveWatchTexts.summary(day(settings = settings, waterMl = waterMl, steps = steps), settings).title
+        LiveWatchTexts.summary(day(settings = settings, waterMl = waterMl, steps = steps))
+            .let { it.copy(text = it.text.replace('\u00A0', ' ')) }
 
     private fun usage(minutes: Long, seconds: Long = 0) = LiveUsage(
         TrackedApp("com.instagram.android", "Instagram", limitMinutes = 15),
@@ -23,26 +26,50 @@ class LiveWatchTextsTest {
     )
 
     @Test
-    fun `le résumé donne les objectifs, les verres et les pas`() {
-        assertEquals("Aujourd'hui 3/7 · 💧 5/8 · 👟 6\u202F200", summary())
+    fun `le résumé donne les objectifs en titre, l'eau et les pas dessous`() {
+        assertEquals(LiveText("Aujourd'hui 3/7", "💧 1,25 L / 2 L · 👟 6\u202F200"), summary())
     }
 
     @Test
-    fun `les verres suivent leur taille, et un verre entamé ne compte pas`() {
-        assertContains(summary(READY.copy(glassSizeMl = 300), waterMl = 1_250), "💧 4/7")
+    fun `l'eau s'écrit en volume, sous un litre comme au-dessus`() {
+        assertEquals("💧 0 / 2 L", summary(waterMl = 0, steps = null).text)
+        assertEquals("💧 75 cL / 2 L", summary(waterMl = 750, steps = null).text)
+        assertEquals("💧 1 L / 2 L", summary(waterMl = 1_000, steps = null).text)
+        assertEquals("💧 1,5 L / 2 L", summary(waterMl = 1_500, steps = null).text)
+    }
+
+    @Test
+    fun `cible d'eau atteinte ou dépassée, le volume bu reste affiché`() {
+        assertEquals(LiveText("Aujourd'hui 4/7", "💧 2 L / 2 L"), summary(waterMl = 2_000, steps = null))
+        assertEquals("💧 2,25 L / 2 L", summary(waterMl = 2_250, steps = null).text)
+    }
+
+    @Test
+    fun `la taille du verre ne change que le volume bu`() {
+        assertEquals("💧 99 cL / 2 L", summary(READY.copy(glassSizeMl = 330), waterMl = 3 * 330, steps = null).text)
+        assertEquals("💧 1,32 L / 2 L", summary(READY.copy(glassSizeMl = 330), waterMl = 4 * 330, steps = null).text)
     }
 
     @Test
     fun `une mesure absente ou un objectif désactivé n'apparaît pas`() {
-        assertEquals("Aujourd'hui 3/7 · 💧 5/8", summary(steps = null))
-        assertContains(summary(steps = 0), "👟 0")
+        assertEquals("💧 1,25 L / 2 L", summary(steps = null).text)
+        assertContains(summary(steps = 0).text, "👟 0")
         val dry = READY.copy(enabledGoals = GoalId.entries.toSet() - GoalId.WATER)
-        assertEquals("Aujourd'hui 3/6 · 👟 6\u202F200", summary(dry))
+        assertEquals(LiveText("Aujourd'hui 3/6", "👟 6\u202F200"), summary(dry))
+        assertEquals(LiveText("Aujourd'hui 3/6"), summary(dry, steps = null))
+    }
+
+    @Test
+    fun `le titre et le texte tiennent en 36 caractères dans le pire cas`() {
+        val thirsty = READY.copy(targets = READY.targets.copy(waterMl = 2_250))
+        val longest = summary(thirsty, waterMl = 1_250, steps = 12_000)
+        assertEquals("💧 1,25 L / 2,25 L · 👟 12\u202F000", longest.text)
+        assertTrue(longest.title.length <= 36 && longest.text.length <= 36)
     }
 
     @Test
     fun `une journée en pause ne compte rien`() {
-        assertEquals("Journée en pause", summary(READY.copy(pause = PausePeriod(LocalDate.of(2026, 12, 1)))))
+        assertEquals(LiveText("Journée en pause"), summary(READY.copy(pause = PausePeriod(LocalDate.of(2026, 12, 1)))))
     }
 
     @Test
