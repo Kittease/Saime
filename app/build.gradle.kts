@@ -10,6 +10,16 @@ plugins {
     alias(libs.plugins.room)
 }
 
+/**
+ * Charge l'agent de MockK au lancement de la JVM de test. Sinon MockK l'attache en cours de route en lançant un second
+ * processus Java, ce qui échoue par moments (« Could not self-attach to current VM ») et fait tomber tous les tests qui
+ * s'en servent. L'agent vient du classpath des tests : sa version suit celle de MockK.
+ */
+class MockKAgent(@get:Classpath val testClasspath: FileCollection) : CommandLineArgumentProvider {
+    override fun asArguments(): Iterable<String> =
+        listOf("-javaagent:${testClasspath.first { it.name.startsWith("byte-buddy-agent-") }.path}")
+}
+
 android {
     namespace = "fr.saime.app"
     compileSdk = libs.versions.compileSdk.get().toInt()
@@ -42,6 +52,7 @@ android {
         unitTests {
             // Nécessaire à Robolectric (ressources et manifeste dans les tests unitaires).
             isIncludeAndroidResources = true
+            all { it.jvmArgumentProviders += MockKAgent(it.classpath) }
         }
     }
 
