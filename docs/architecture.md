@@ -483,7 +483,7 @@ la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi da
 | `DUMP` | Écrit l'état du jour (objectifs, série, XP, mascotte, coffres, célébrations, statistiques par objectif) en JSON |
 | `PIN_WIDGET --es which water` | Demande au lanceur d'ajouter un widget, application ouverte ; à confirmer sur le téléphone ([plateforme.md](plateforme.md) §7) |
 | `USAGE` | Relit le temps d'écran : accès, application au premier plan, minutes d'aujourd'hui et d'hier par application suivie, durée des lectures |
-| `RECAP` | Ouvre le bilan de la semaine en cours, à l'heure de l'application |
+| `RECAP` | Ouvre le bilan de la semaine en cours, à l'heure de l'application ; elle doit être à l'écran |
 | `CELEBRATE --es kind day_validated` | Montre cette célébration, sans toucher à la file (un `kind` inconnu affiche la liste). Options : `--ei streak`, `--ei level`, `--ei count`, `--es badge READER`, `--es goal WATER`. `chest_available` ajoute un vrai coffre, avec `--es reward xp` ou `freeze` |
 
 Pour lire le JSON : `… -a fr.saime.app.debug.DUMP | sed -n 's/.*data="\(.*\)"$/\1/p' | jq .streak`. Dans logcat, un JSON
