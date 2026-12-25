@@ -11,6 +11,8 @@ import fr.saime.domain.model.GoalId
 import java.time.Instant
 import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,7 +47,7 @@ class SaimeDatabaseTest {
     }
 
     @Test
-    fun `en debug, une base d'un autre schéma est recréée vide`() = runTest {
+    fun `sans migration, une base d'un autre schéma refuse de s'ouvrir et garde ses données`() = runTest {
         val file = context.getDatabasePath(SaimeDatabase.FILE_NAME)
         file.parentFile!!.mkdirs()
         SQLiteDatabase.openOrCreateDatabase(file, null).use {
@@ -54,10 +56,13 @@ class SaimeDatabaseTest {
             it.version = 99
         }
 
-        withRepository { repository ->
-            assertEquals(emptyList(), repository.getDay(glass.date))
-            val id = repository.put(glass)
-            assertEquals(listOf(glass.copy(id = id)), repository.getDay(glass.date))
+        assertFailsWith<IllegalStateException> { withRepository { it.getDay(glass.date) } }
+
+        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { database ->
+            database.rawQuery("SELECT ancien FROM entries", null).use {
+                assertTrue(it.moveToFirst())
+                assertEquals("x", it.getString(0))
+            }
         }
     }
 }

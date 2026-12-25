@@ -271,9 +271,9 @@ Une valeur JSON illisible (énumération inconnue…) est ignorée seule, sans p
 réglages corrompu est remplacé par les valeurs par défaut. Les instants sont stockés en nanosecondes et les
 jours en `epochDay`.
 
-En debug, la base se recrée si `version` change dans `SaimeDatabase` (`fallbackToDestructiveMigration`) : pas
-de migrations avant la première version livrée. Toute modification de table impose d'augmenter `version`,
-sinon Room refuse d'ouvrir la base. Les schémas exportés sont dans `app/schemas`.
+La version 1 du schéma est celle livrée sur le téléphone : ses données ne s'effacent plus. Toute modification de table
+impose d'augmenter `version` dans `SaimeDatabase` **et** de fournir la migration, sinon la base refuse de s'ouvrir, sans rien
+effacer. Les schémas exportés sont dans `app/schemas`.
 
 ### Export et import
 
