@@ -88,7 +88,7 @@ internal object NotificationTexts {
             add("count", INSISTENT, "{steps} sur {stepsTarget}", "Il reste {stepsLeft} d'ici minuit.")
             add("under_half", INSISTENT, "Moins de la moitié des pas du jour", "Encore {stepsLeft}. Dix minutes de marche en font environ mille.")
             add("behind", INSISTENT, "Les pas sont en retard", "Tu en es à {steps}. Il manque {stepsLeft}.")
-            add("bakery", INSISTENT, "Un tour dehors", "Il reste {stepsLeft}. Même un aller-retour à la boulangerie compte.")
+            add("bakery", INSISTENT, "Pas du jour\u00A0: un tour dehors", "Il reste {stepsLeft}. Même un aller-retour à la boulangerie compte.")
             add("bus_stop", INSISTENT, "Encore {stepsLeft}", "Descends un arrêt plus tôt en rentrant, ça aide.")
             add("tonight", ENCOURAGING, "Une marche ce soir", "{steps} depuis ce matin, encore {stepsLeft} à faire.")
             add("whole_evening", ENCOURAGING, "Marche\u00A0: {steps}", "Il reste {stepsLeft}, et toute la soirée pour les faire.")
@@ -119,7 +119,7 @@ internal object NotificationTexts {
         texts(NotificationKind.WIND_DOWN) {
             add("sleep_soon", ENCOURAGING, "Bientôt l'heure de dormir", "Objectif\u00A0: dormir avant {bedtime}.")
             add("put_away", ENCOURAGING, "Coucher à {bedtime}", "Tu peux commencer à ranger le téléphone.")
-            add("slow_down", ENCOURAGING, "Fin de journée", "Pour dormir avant {bedtime}, c'est le moment de ralentir.")
+            add("slow_down", ENCOURAGING, "L'heure du coucher approche", "Pour dormir avant {bedtime}, c'est le moment de ralentir.")
             add("teeth", ENCOURAGING, "Préparer la nuit", "Brosse-toi les dents maintenant et tu seras à l'heure pour {bedtime}.")
             add("counts_tomorrow", ENCOURAGING, "Le coucher compte pour demain", "Si tu dors avant {bedtime}, demain commence avec un objectif atteint.")
             add("next_episode", INSISTENT, "Dormir avant {bedtime}", "Le prochain épisode peut attendre demain.")
@@ -130,11 +130,11 @@ internal object NotificationTexts {
             add("week", ENCOURAGING, "Bilan de la semaine", "Tes journées validées et le détail de chaque objectif.")
             add("numbers", ENCOURAGING, "Ta semaine en chiffres", "Combien de jours réussis pour chaque objectif.")
             add("sunday_ready", ENCOURAGING, "Le bilan du dimanche est prêt", "Il se lit en une minute.")
-            add("week_ends", ENCOURAGING, "La semaine se termine", "Regarde ce qui a bien marché et ce qui a moins suivi.")
+            add("week_ends", ENCOURAGING, "Ton bilan est prêt", "Ce qui a bien marché cette semaine, et ce qui a moins suivi.")
             add("plan", ENCOURAGING, "Bilan et plan de la semaine", "Si un objectif a moins suivi, un plan t'est proposé pour lundi.")
             add("still_counting", ENCOURAGING, "Où en est ta semaine", "Objectif par objectif. Le dimanche compte encore jusqu'à minuit.")
-            add("monday", INSISTENT, "Avant lundi", "Lis ton bilan de la semaine et vois sur quoi insister.")
-            add("tonight", INSISTENT, "Bilan à lire ce soir", "Une minute pour voir la semaine et préparer la suivante.")
+            add("monday", INSISTENT, "Ton bilan avant lundi", "Une minute pour voir sur quoi insister la semaine prochaine.")
+            add("tonight", INSISTENT, "Bilan à lire ce soir", "La semaine objectif par objectif, et de quoi préparer la suivante.")
         }
         texts(NotificationKind.FRESH_START) {
             add("one_goal", ENCOURAGING, "Nouvelle semaine", "Choisis un objectif pour aujourd'hui, un seul suffit pour reprendre.")
