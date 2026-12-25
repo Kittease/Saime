@@ -65,6 +65,10 @@ Règles sur le téléphone :
   bien celle que tu vises (`adb shell dumpsys window | grep mCurrentFocus`), et après un tap, vérifie que
   l'écran a changé avant d'enchaîner. Un tap peut se perdre : un script qui continue à l'aveugle envoie
   ses touches dans une autre application du téléphone.
+- Juste après un lancement à froid, attends 0,6 s après la prise du focus avant le premier tap : avant, il peut se perdre
+  (SAIME-50 : 2 perdus sur 31 entre 0 et 0,3 s, aucun sur 35 à partir de 0,6 s).
+- N'enchaîne pas les installations : après sept en une dizaine de minutes, Play Protect a ouvert un dialogue qui bloque
+  `adb install`. N'y réponds pas, arrête l'installation et signale-le dans le ticket.
 - Juste après `installDebug`, une diffusion `am broadcast` peut se perdre : attends quelques secondes et
   vérifie `result=-1` avant de continuer.
 - Dans un script de recette, un `acquire` qui expire renvoie le code 1 : écris
