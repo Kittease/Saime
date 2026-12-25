@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Onde d'appui gardée dans les coins d'une tuile du widget Aujourd'hui (TileCorner). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#4014201A">
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <solid android:color="#000000" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+</ripple>

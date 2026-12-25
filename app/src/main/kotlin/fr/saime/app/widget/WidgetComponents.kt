@@ -29,9 +29,12 @@ import fr.saime.app.ui.theme.Dimens
 /** Le lanceur de HyperOS laisse 144 × 77 dp à un widget 2×1 : chaque dp compte. */
 private val WidgetPadding = 10.dp
 
-/** Fond d'un widget, aux coins du lanceur. Un tap hors d'un bouton lance [onClick]. */
+/**
+ * Fond d'un widget, aux coins du lanceur. Un tap hors d'un bouton lance [onClick]. Un contenu qui touche les bords prend un
+ * [padding] nul.
+ */
 @Composable
-fun WidgetCard(onClick: Action, content: @Composable () -> Unit) {
+fun WidgetCard(onClick: Action, padding: Dp = WidgetPadding, content: @Composable () -> Unit) {
     Box(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -40,7 +43,7 @@ fun WidgetCard(onClick: Action, content: @Composable () -> Unit) {
             .cornerRadius(AndroidR.dimen.system_app_widget_background_radius)
             // Son onde d'appui se verrait aussi en touchant un bouton.
             .clickable(onClick, rippleOverride = AndroidR.color.transparent)
-            .padding(WidgetPadding),
+            .padding(padding),
         content = content,
     )
 }

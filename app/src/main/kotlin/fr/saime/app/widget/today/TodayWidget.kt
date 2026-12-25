@@ -1,11 +1,10 @@
 package fr.saime.app.widget.today
 
 import android.content.Context
-import android.content.res.Resources
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -14,12 +13,10 @@ import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
-import androidx.glance.action.actionParametersOf
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
@@ -35,9 +32,8 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
-import androidx.glance.semantics.contentDescription
-import androidx.glance.semantics.semantics
 import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -46,53 +42,42 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import fr.saime.app.R
 import fr.saime.app.sync.goalsWithoutAccess
-import fr.saime.app.ui.goal.common.volume
-import fr.saime.app.ui.mascot.MascotBitmapRenderer
-import fr.saime.app.ui.mascot.description
 import fr.saime.app.ui.nav.AppLinks
-import fr.saime.app.ui.theme.Dimens
-import fr.saime.app.ui.theme.Spacing
-import fr.saime.app.ui.theme.visuals
-import fr.saime.app.ui.today.quickActionLabel
 import fr.saime.app.widget.SaimeWidget
-import fr.saime.app.widget.WidgetButton
 import fr.saime.app.widget.WidgetCard
 import fr.saime.app.widget.WidgetColors
 import fr.saime.app.widget.WidgetSource
-import fr.saime.app.widget.described
-import fr.saime.app.widget.widgetText
+import fr.saime.domain.engine.day.DayNotice
 import fr.saime.domain.engine.day.DayStage
 import fr.saime.domain.engine.day.QuickAction
 import fr.saime.domain.engine.day.TodayBoard
-import fr.saime.domain.engine.day.customGlassMl
-import fr.saime.domain.engine.day.quickAction
-import fr.saime.domain.engine.mascot.MascotState
-import fr.saime.domain.model.DaySummary
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.GoalProgress
-import fr.saime.domain.model.ProgressDetail
 import fr.saime.domain.model.Settings
-import fr.saime.domain.model.SportStepType
+import fr.saime.domain.time.Clock
 import fr.saime.domain.usecase.ReadingActions
 import fr.saime.domain.usecase.RefreshResult
 import fr.saime.domain.usecase.SportActions
 import fr.saime.domain.usecase.WaterActions
 import javax.inject.Inject
 
-/** Les trois mises en page. [minHeight] est la hauteur à partir de laquelle chacune tient, marges comprises. */
-internal enum class TodayLayout(val minHeight: Dp, val ring: Dp, val mascot: Dp) {
-    /** 4×1 : sans mascotte, boutons réduits à leur icône. */
-    COMPACT(0.dp, ring = 22.dp, mascot = 0.dp),
+/** Les trois mises en page. [minHeight] est la hauteur à partir de laquelle chacune tient. */
+internal enum class TodayLayout(val minHeight: Dp) {
+    /** 4×1 : ni mesures, ni jours passés. */
+    COMPACT(0.dp),
 
     /** 4×2. */
-    STANDARD(130.dp, ring = 28.dp, mascot = 72.dp),
+    STANDARD(130.dp),
 
     /** 4×3. */
-    TALL(216.dp, ring = 36.dp, mascot = 100.dp),
+    TALL(216.dp),
 }
 
-/** La journée entière et ses trois gestes les plus fréquents (conception §8). Un tap ailleurs ouvre Aujourd'hui. */
-class TodayWidget @Inject constructor(source: WidgetSource) : SaimeWidget(source) {
+/**
+ * La journée entière et ses trois gestes les plus fréquents (conception §8). Un tap ailleurs ouvre Aujourd'hui. Les places
+ * et les tailles sont celles du prototype, `prototypes/widget-aujourdhui`, entrée « Le cercle ».
+ */
+class TodayWidget @Inject constructor(source: WidgetSource, private val clock: Clock) : SaimeWidget(source) {
     override val name = "today"
     override val receiver = TodayWidgetReceiver::class.java
 
@@ -104,13 +89,17 @@ class TodayWidget @Inject constructor(source: WidgetSource) : SaimeWidget(source
         val context = LocalContext.current
         val height = LocalSize.current.height
         val layout = TodayLayout.entries.last { height >= it.minHeight }
-        WidgetCard(onClick = actionStartActivity(AppLinks.intent(context, AppLinks.today()))) {
-            when {
-                day == null -> Message(R.string.widget_today_unavailable)
-                day.today.goals.isEmpty() -> Message(R.string.today_no_goal)
-                layout == TodayLayout.COMPACT -> Compact(day, settings, layout)
-                layout == TodayLayout.STANDARD -> Standard(day, settings, layout)
-                else -> Tall(day, settings, layout)
+        // Le panneau de gauche touche les bords.
+        WidgetCard(onClick = actionStartActivity(AppLinks.intent(context, AppLinks.today())), padding = 0.dp) {
+            if (day == null || day.today.goals.isEmpty()) {
+                Message(if (day == null) R.string.widget_today_unavailable else R.string.today_no_goal)
+                return@WidgetCard
+            }
+            val notice = DayNotice.of(day.today, day.streak, clock.now().atZone(clock.zone()).toLocalTime())
+            when (layout) {
+                TodayLayout.COMPACT -> Compact(day, notice, settings, height)
+                TodayLayout.STANDARD -> Standard(day, notice, settings, height)
+                TodayLayout.TALL -> Tall(day, notice, settings, height)
             }
         }
     }
@@ -118,228 +107,110 @@ class TodayWidget @Inject constructor(source: WidgetSource) : SaimeWidget(source
 
 @Composable
 private fun Message(text: Int) {
-    Box(GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(LocalContext.current.getString(text), style = widgetText(WidgetColors.textMuted, 14))
+    Box(GlanceModifier.fillMaxSize().padding(10.dp), contentAlignment = Alignment.Center) {
+        Text(LocalContext.current.getString(text), style = todayText(WidgetColors.textMuted, 14))
     }
 }
 
 @Composable
-private fun Compact(day: RefreshResult, settings: Settings, layout: TodayLayout) {
+private fun Compact(day: RefreshResult, notice: DayNotice, settings: Settings, height: Dp) {
     Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-        Column(GlanceModifier.defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
-            Header(day, textSize = 14, flame = Dimens.iconSmall)
-            Spacer(GlanceModifier.height(Spacing.xs))
-            Rings(day, layout.ring)
+        CompactPanel(day, notice, height)
+        Column(GlanceModifier.width(72.dp).padding(start = 6.dp)) {
+            Streak(day, textSize = 16, flame = 20.dp, color = WidgetColors.textMuted, heart = WidgetColors.outline)
+            Spacer(GlanceModifier.height(4.dp))
+            CompactNotice(notice, accessLost = day.goalsWithoutAccess.isNotEmpty())
         }
-        Buttons(day.today) { goal ->
-            Spacer(GlanceModifier.width(Spacing.xs))
-            GoalButton(goal, settings, GlanceModifier.width(CompactButtonWidth).fillMaxHeight(), compact = true)
-        }
-    }
-}
-
-@Composable
-private fun Standard(day: RefreshResult, settings: Settings, layout: TodayLayout) {
-    Column(GlanceModifier.fillMaxSize()) {
-        Row(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
-            MascotImage(day.mascot, layout.mascot)
-            Spacer(GlanceModifier.width(Spacing.sm))
-            Column(GlanceModifier.defaultWeight()) {
-                Header(day, textSize = 18, flame = Dimens.icon)
-                Spacer(GlanceModifier.height(Spacing.sm))
-                Rings(day, layout.ring)
+        Row(GlanceModifier.defaultWeight().fillMaxHeight().padding(top = 8.dp, end = 8.dp, bottom = 8.dp)) {
+            day.today.tiles.forEachIndexed { index, goal ->
+                if (index > 0) Spacer(GlanceModifier.width(5.dp))
+                // « chapitres » demande plus de place que les deux autres légendes.
+                val width = if (goal.goal == GoalId.READING) GlanceModifier.width(57.dp) else GlanceModifier.defaultWeight()
+                NarrowTile(goal, settings, width.fillMaxHeight())
             }
         }
-        Spacer(GlanceModifier.height(Spacing.xs))
-        ButtonBar(day.today, settings, height = 40.dp)
     }
 }
 
+/** L'étiquette du cercle, en texte. Les mesures ne sont pas montrées : un accès manquant se signale ici. */
 @Composable
-private fun Tall(day: RefreshResult, settings: Settings, layout: TodayLayout) {
-    Column(GlanceModifier.fillMaxSize()) {
-        Row(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
-            MascotImage(day.mascot, layout.mascot)
-            Spacer(GlanceModifier.width(Spacing.lg))
-            Column(GlanceModifier.defaultWeight()) {
-                Streak(day, textSize = 24, flame = Dimens.iconLarge)
-                Spacer(GlanceModifier.height(Spacing.xs))
-                Count(day, textSize = 18, R.string.widget_today_count)
-            }
-        }
-        Rings(day, layout.ring)
-        Spacer(GlanceModifier.height(Spacing.sm))
-        ButtonBar(day.today, settings, height = 44.dp)
-    }
-}
-
-@Composable
-private fun MascotImage(mascot: MascotState, size: Dp) {
-    val context = LocalContext.current
-    val sizePx = context.resources.px(size)
-    val image = remember(mascot.stage, mascot.mood, sizePx) {
-        ImageProvider(MascotBitmapRenderer.render(mascot.stage, mascot.mood, sizePx))
-    }
-    Image(image, context.getString(mascot.mood.description), GlanceModifier.size(size))
-}
-
-/** La série à gauche, le compte des objectifs à droite. */
-@Composable
-private fun Header(day: RefreshResult, textSize: Int, flame: Dp) {
-    Row(
-        modifier = GlanceModifier.fillMaxWidth().padding(horizontal = Spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Streak(day, textSize, flame)
-        Spacer(GlanceModifier.defaultWeight())
-        Count(day, textSize, R.string.today_gauge_count)
-    }
-}
-
-/** La flamme est grise tant que la journée n'est pas validée, comme dans l'application. */
-@Composable
-private fun Streak(day: RefreshResult, textSize: Int, flame: Dp) {
-    val days = day.streak.current
-    val lit = day.validated
-    val description = LocalContext.current.resources.getQuantityString(R.plurals.streak_badge_description, days, days)
-    Row(
-        modifier = GlanceModifier.semantics { contentDescription = description },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box {
-            Icon(R.drawable.ic_flame_outer, flame, if (lit) WidgetColors.coral else WidgetColors.textMuted)
-            Icon(R.drawable.ic_flame_inner, flame, if (lit) WidgetColors.sun else WidgetColors.outline)
-        }
-        Spacer(GlanceModifier.width(Spacing.xs))
-        Text(
-            text = days.toString(),
-            maxLines = 1,
-            style = widgetText(if (lit) WidgetColors.text else WidgetColors.textMuted, textSize),
-        )
-    }
-}
-
-/** « 3/7 », avec une coche une fois la journée validée ; « En pause » quand elle ne compte pas. */
-@Composable
-private fun Count(day: RefreshResult, textSize: Int, format: Int) {
-    val today = day.today
+private fun CompactNotice(notice: DayNotice, accessLost: Boolean) {
     val resources = LocalContext.current.resources
-    if (today.paused) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(R.drawable.ic_pause, textSize.dp, WidgetColors.textMuted)
-            Spacer(GlanceModifier.width(Spacing.xs))
-            Text(
-                text = resources.getString(R.string.widget_today_paused),
-                maxLines = 1,
-                style = widgetText(WidgetColors.text, textSize),
-            )
-        }
-        return
-    }
-    val description = resources.getQuantityString(
-        R.plurals.day_gauge_description, today.metCount, today.metCount, today.activeCount, today.threshold,
-    )
-    Row(
-        modifier = GlanceModifier.semantics { contentDescription = description },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (day.validated) {
-            Icon(R.drawable.ic_widget_check, textSize.dp, WidgetColors.sprout)
-            Spacer(GlanceModifier.width(Spacing.xs))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (accessLost) {
+            WidgetIcon(R.drawable.ic_widget_alert, 12.dp, WidgetColors.coral, resources.getString(R.string.today_status_no_access))
+        } else if ((notice as? DayNotice.Remaining)?.urgent == true) {
+            Box(GlanceModifier.size(8.dp).background(WidgetColors.coral).cornerRadius(4.dp)) {}
+            Spacer(GlanceModifier.width(4.dp))
         }
         Text(
-            text = resources.getString(format, today.metCount, today.activeCount),
-            maxLines = 1,
-            style = widgetText(WidgetColors.text, textSize),
+            text = resources.text(notice),
+            // « Hors de portée » est la seule à passer sur deux lignes.
+            maxLines = if (notice == DayNotice.OutOfReach) 2 else 1,
+            style = todayText(WidgetColors.text, 12),
         )
     }
 }
 
-/** Un anneau par objectif actif, répartis sur la largeur. */
 @Composable
-private fun Rings(day: RefreshResult, diameter: Dp) {
-    val withoutAccess = day.goalsWithoutAccess
-    Row(GlanceModifier.fillMaxWidth()) {
-        day.today.goals.sortedBy { it.goal }.forEach { progress ->
-            Box(GlanceModifier.defaultWeight(), contentAlignment = Alignment.Center) {
-                WidgetRing(progress, diameter, accessLost = progress.goal in withoutAccess)
+private fun Standard(day: RefreshResult, notice: DayNotice, settings: Settings, height: Dp) {
+    val tiles = day.today.tiles
+    val measures = day.today.measures
+    Row(GlanceModifier.fillMaxSize()) {
+        DayPanel(day, notice, PanelLook.STANDARD, height)
+        Spacer(GlanceModifier.width(9.dp))
+        if (tiles.isNotEmpty()) {
+            Tiles(tiles, settings, TileLook.STANDARD, 5.dp, GlanceModifier.defaultWeight().fillMaxHeight().padding(vertical = 10.dp))
+            Spacer(GlanceModifier.width(8.dp))
+        }
+        if (measures.isNotEmpty()) {
+            val width = if (tiles.isEmpty()) GlanceModifier.defaultWeight() else GlanceModifier.width(57.dp)
+            Column(width.fillMaxHeight().padding(vertical = 11.dp)) {
+                measures.forEachIndexed { index, goal ->
+                    if (index > 0) Spacer(GlanceModifier.defaultWeight())
+                    Measure(goal, goal.goal in day.goalsWithoutAccess, 11, 12.dp, GlanceModifier.fillMaxWidth())
+                }
+            }
+            Spacer(GlanceModifier.width(10.dp))
+        }
+    }
+}
+
+@Composable
+private fun Tall(day: RefreshResult, notice: DayNotice, settings: Settings, height: Dp) {
+    val tiles = day.today.tiles
+    val measures = day.today.measures
+    Row(GlanceModifier.fillMaxSize()) {
+        DayPanel(day, notice, PanelLook.TALL, height)
+        Column(GlanceModifier.defaultWeight().fillMaxHeight().padding(10.dp)) {
+            if (tiles.isNotEmpty()) {
+                Tiles(tiles, settings, TileLook.TALL, 6.dp, GlanceModifier.defaultWeight().fillMaxWidth())
+            }
+            measures.chunked(2).forEachIndexed { index, pair ->
+                if (tiles.isNotEmpty() || index > 0) Spacer(GlanceModifier.height(10.dp))
+                Row(GlanceModifier.fillMaxWidth().padding(horizontal = 2.dp)) {
+                    pair.forEachIndexed { column, goal ->
+                        if (column > 0) Spacer(GlanceModifier.width(12.dp))
+                        Measure(goal, goal.goal in day.goalsWithoutAccess, 13, 14.dp, GlanceModifier.defaultWeight())
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ButtonBar(today: DaySummary, settings: Settings, height: Dp) {
-    Row(GlanceModifier.fillMaxWidth().height(height)) {
-        var first = true
-        Buttons(today) { goal ->
-            if (!first) Spacer(GlanceModifier.width(Spacing.sm))
-            first = false
-            GoalButton(goal, settings, GlanceModifier.defaultWeight().fillMaxHeight(), compact = false)
-        }
-    }
-}
-
-/** Les objectifs qui se saisissent d'un tap, s'ils sont actifs. */
-@Composable
-private inline fun Buttons(today: DaySummary, button: @Composable (GoalProgress) -> Unit) {
-    ButtonOrder.mapNotNull { id -> today.goals.find { it.goal == id } }.forEach { button(it) }
-}
-
-private val ButtonOrder = listOf(GoalId.WATER, GoalId.READING, GoalId.SPORT)
-
-/** Le bouton d'un objectif. Séance faite ou jour de repos : une case cochée, qui ne s'appuie pas. */
-@Composable
-private fun GoalButton(progress: GoalProgress, settings: Settings, modifier: GlanceModifier, compact: Boolean) {
-    val context = LocalContext.current
-    val action = progress.quickAction
-    if (action == null) {
-        val rest = progress.detail[ProgressDetail.DUE_STEP] == SportStepType.REST.name
-        val text = if (rest) R.string.widget_today_rest else R.string.widget_today_session_done
-        Done(context.getString(text), modifier, compact)
-        return
-    }
-    val onClick = actionRunCallback<RunQuickAction>(actionParametersOf(RunQuickAction.Action to action.name))
-    val description = context.resources.description(action, settings)
-    if (!compact) {
-        WidgetButton(context.resources.label(action, settings), description, onClick, modifier, textSize = 13)
-        return
-    }
-    WidgetButton(onClick, modifier) {
-        val session = action == QuickAction.COMPLETE_SESSION
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (!session) {
-                Text(
-                    text = context.getString(R.string.widget_today_plus),
-                    modifier = GlanceModifier.described(description),
-                    style = widgetText(WidgetColors.onAccent, 14),
-                )
-            }
-            Icon(progress.goal.visuals.icon, Dimens.iconSmall, WidgetColors.onAccent, description.takeIf { session })
+private fun Tiles(goals: List<GoalProgress>, settings: Settings, look: TileLook, gap: Dp, modifier: GlanceModifier) {
+    Column(modifier) {
+        goals.forEachIndexed { index, goal ->
+            if (index > 0) Spacer(GlanceModifier.height(gap))
+            WideTile(goal, settings, look, GlanceModifier.fillMaxWidth().defaultWeight())
         }
     }
 }
 
 @Composable
-private fun Done(text: String, modifier: GlanceModifier, compact: Boolean) {
-    // Alignée sur la face des boutons voisins, qui ont une tranche dessous.
-    Box(modifier.padding(bottom = Dimens.edge)) {
-        Row(
-            modifier = GlanceModifier.fillMaxSize().background(WidgetColors.outline).cornerRadius(Dimens.buttonCorner),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(R.drawable.ic_widget_check, Dimens.iconSmall, WidgetColors.sprout, text.takeIf { compact })
-            if (!compact) {
-                Spacer(GlanceModifier.width(Spacing.xs))
-                Text(text, maxLines = 1, style = widgetText(WidgetColors.text, 13))
-            }
-        }
-    }
-}
-
-@Composable
-private fun Icon(icon: Int, size: Dp, color: ColorProvider, description: String? = null) {
+internal fun WidgetIcon(icon: Int, size: Dp, color: ColorProvider, description: String? = null) {
     Image(
         provider = ImageProvider(icon),
         contentDescription = description,
@@ -348,26 +219,20 @@ private fun Icon(icon: Int, size: Dp, color: ColorProvider, description: String?
     )
 }
 
-private val RefreshResult.validated: Boolean
+/**
+ * Texte du widget, en graisse normale : c'est ce que HyperOS affiche même quand on demande du gras. Il suit la taille de police
+ * du téléphone jusqu'à [MAX_FONT_SCALE] ; au-delà, il serait coupé.
+ */
+@Composable
+internal fun todayText(color: ColorProvider, size: Int): TextStyle {
+    val scale = LocalContext.current.resources.configuration.fontScale
+    return TextStyle(color = color, fontSize = (size * minOf(1f, MAX_FONT_SCALE / scale)).sp)
+}
+
+internal val RefreshResult.validated: Boolean
     get() = TodayBoard.of(today, player.chests).stage != DayStage.IN_PROGRESS
 
-/** « +33 cL » si le verre n'a pas la taille habituelle : le bouton est trop étroit pour « +1 verre (33 cL) ». */
-private fun Resources.label(action: QuickAction, settings: Settings): String {
-    val glass = settings.customGlassMl
-    return if (action == QuickAction.ADD_GLASS && glass != null) {
-        getString(R.string.widget_water_add, volume(glass.toDouble()))
-    } else {
-        quickActionLabel(action, settings)
-    }
-}
-
-private fun Resources.description(action: QuickAction, settings: Settings): String = when (action) {
-    QuickAction.ADD_GLASS -> getString(R.string.widget_water_add_description, volume(settings.glassSizeMl.toDouble()))
-    QuickAction.ADD_CHAPTER -> getString(R.string.widget_today_add_chapter)
-    QuickAction.COMPLETE_SESSION -> getString(R.string.widget_today_complete_session)
-}
-
-private val CompactButtonWidth = 38.dp
+private const val MAX_FONT_SCALE = 1.1f
 
 @AndroidEntryPoint
 class TodayWidgetReceiver : GlanceAppWidgetReceiver() {

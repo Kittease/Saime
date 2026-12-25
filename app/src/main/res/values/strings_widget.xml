@@ -10,15 +10,27 @@
 
     <string name="widget_today_label">Aujourd\'hui</string>
     <string name="widget_today_description">Série, objectifs du jour, et boutons pour noter un verre, un chapitre ou une séance</string>
-    <string name="widget_today_count">%1$d/%2$d objectifs</string>
-    <string name="widget_today_ring">%1$s\u00A0: %2$s</string>
-    <string name="widget_today_ring_percent">%1$d\u00A0%%</string>
-    <string name="widget_today_plus">+</string>
+    <!-- Étiquette du cercle : ce qu'il manque pour valider, ou ce que la journée est devenue. -->
+    <string name="widget_today_remaining">Encore %1$d</string>
+    <string name="widget_today_validated">Validée</string>
+    <string name="widget_today_perfect">Parfaite</string>
+    <string name="widget_today_out_of_reach">Hors de portée</string>
+    <string name="widget_today_paused">En pause</string>
+    <!-- Boutons : le nombre est sur la ligne du dessus. -->
+    <plurals name="widget_today_chapters">
+        <item quantity="one">chapitre</item>
+        <item quantity="many">chapitres</item>
+        <item quantity="other">chapitres</item>
+    </plurals>
+    <string name="widget_today_cardio">Cardio</string>
+    <string name="widget_today_strength">Renfo</string>
+    <string name="widget_today_rest">Repos</string>
+    <string name="widget_today_no_water">0\u00A0L</string>
     <string name="widget_today_add_chapter">Ajouter un chapitre</string>
     <string name="widget_today_complete_session">Marquer la séance comme faite</string>
-    <!-- Remplace le compte des objectifs pendant le mode pause. -->
-    <string name="widget_today_paused">En pause</string>
-    <string name="widget_today_session_done">Séance</string>
-    <string name="widget_today_rest">Repos</string>
+    <!-- Mesures. « Accès » : l'autorisation de les lire manque. -->
+    <string name="widget_today_access">Accès</string>
+    <string name="widget_today_unknown">\?</string>
+    <string name="widget_today_measure">%1$s\u00A0: %2$s</string>
     <string name="widget_today_unavailable">Touche pour ouvrir Saime</string>
 </resources>
