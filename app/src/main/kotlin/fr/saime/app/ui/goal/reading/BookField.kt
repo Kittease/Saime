@@ -1,5 +1,9 @@
 package fr.saime.app.ui.goal.reading
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -24,6 +28,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -55,12 +60,21 @@ internal fun BookField(
     }
     LifecycleResumeEffect(Unit) { onPauseOrDispose { save() } }
 
+    // De lui-même, le champ ne garde que sa ligne de texte au-dessus du clavier : son bord serait coupé.
+    val wholeField = remember { BringIntoViewRequester() }
+    val keyboardHeight = WindowInsets.ime.getBottom(LocalDensity.current)
+    LaunchedEffect(focused, keyboardHeight) {
+        if (focused && keyboardHeight > 0) wholeField.bringIntoView()
+    }
+
     OutlinedTextField(
         state = title,
-        modifier = modifier.onFocusChanged {
-            if (focused && !it.isFocused) save()
-            focused = it.isFocused
-        },
+        modifier = modifier
+            .bringIntoViewRequester(wholeField)
+            .onFocusChanged {
+                if (focused && !it.isFocused) save()
+                focused = it.isFocused
+            },
         label = { Text(stringResource(R.string.reading_book_label)) },
         placeholder = { Text(stringResource(R.string.reading_book_placeholder)) },
         trailingIcon = if (title.text.isEmpty()) {
@@ -88,8 +102,6 @@ internal fun BookField(
         lineLimits = TextFieldLineLimits.SingleLine,
         shape = MaterialTheme.shapes.medium,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = SaimeTheme.colors.surface,
-            unfocusedContainerColor = SaimeTheme.colors.surface,
             unfocusedBorderColor = SaimeTheme.colors.outline,
             focusedLabelColor = SaimeTheme.colors.text,
         ),
