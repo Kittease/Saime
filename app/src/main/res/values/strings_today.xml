@@ -50,6 +50,8 @@
 
     <!-- Actions rapides -->
     <string name="today_action_glass">+1\u00A0verre</string>
+    <!-- Le paramètre est un volume : « 33 cL ». -->
+    <string name="today_action_glass_size">+1\u00A0verre (%1$s)</string>
     <string name="today_action_chapter">+1\u00A0chapitre</string>
     <string name="today_action_session">Séance\u00A0faite</string>
 

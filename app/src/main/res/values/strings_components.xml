@@ -8,5 +8,9 @@
         <item quantity="many">Série de %1$d jours</item>
         <item quantity="other">Série de %1$d jours</item>
     </plurals>
-    <string name="day_gauge_description">%1$d objectifs atteints sur %2$d, %3$d pour valider</string>
+    <plurals name="day_gauge_description">
+        <item quantity="one">%1$d objectif atteint sur %2$d, %3$d pour valider</item>
+        <item quantity="many">%1$d objectifs atteints sur %2$d, %3$d pour valider</item>
+        <item quantity="other">%1$d objectifs atteints sur %2$d, %3$d pour valider</item>
+    </plurals>
 </resources>

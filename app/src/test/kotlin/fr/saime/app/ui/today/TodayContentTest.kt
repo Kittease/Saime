@@ -5,12 +5,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.hasText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.saime.app.ui.nav.Route
 import fr.saime.app.ui.theme.SaimeTheme
@@ -27,12 +28,12 @@ import fr.saime.domain.repo.InMemoryPlayerRepository
 import fr.saime.domain.repo.InMemorySettingsRepository
 import fr.saime.domain.time.FixedClock
 import fr.saime.domain.usecase.RefreshDay
-import kotlin.test.assertEquals
-import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
+import kotlinx.coroutines.runBlocking
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "fr-rFR-w384dp-h500dp")
@@ -120,13 +121,34 @@ class TodayContentTest {
     fun `une journee en pause le dit et propose de reprendre`() {
         show()
         compose.onNodeWithText("Mode pause").assertDoesNotExist()
+        compose.onNodeWithText("pour valider", substring = true).assertIsDisplayed()
 
         val day = state.day.copy(today = state.day.today.copy(paused = true))
         val pause = PausePeriod(clock.today(), until = clock.today().plusDays(9))
         state = state.copy(day = day, settings = Settings(pause = pause))
         compose.onNodeWithText("Ta série est protégée jusqu'au 3 janvier inclus.").assertIsDisplayed()
+        compose.onNodeWithText("pour valider", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Reprendre").performClick()
         assertEquals(1, resumed)
+    }
+
+    @Test
+    fun `le bouton du verre dit sa taille quand elle n'est pas celle d'habitude`() {
+        show()
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Hydratation"))
+        compose.onNodeWithText("+1\u00A0verre").assertExists()
+        state = state.copy(settings = Settings(glassSizeMl = 330))
+        compose.onNodeWithText("+1\u00A0verre (33 cL)").performClick()
+        assertEquals(listOf(QuickAction.ADD_GLASS), actions)
+    }
+
+    @Test
+    fun `la jauge s'accorde avec le nombre d'objectifs atteints`() {
+        state = read(GoalId.READING)
+        show()
+        compose.onNodeWithContentDescription("1 objectif atteint sur 7, 5 pour valider").assertExists()
+        state = read(GoalId.SPORT)
+        compose.onNodeWithContentDescription("2 objectifs atteints sur 7, 5 pour valider").assertExists()
     }
 
     @Test

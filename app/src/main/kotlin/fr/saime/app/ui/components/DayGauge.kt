@@ -10,7 +10,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import fr.saime.app.R
@@ -30,7 +30,8 @@ fun DayGauge(
 ) {
     val colors = SaimeTheme.colors
     val shown by animatedProgress(metCount.toFloat())
-    val description = stringResource(R.string.day_gauge_description, metCount, activeCount, threshold)
+    val description = 
+        pluralStringResource(R.plurals.day_gauge_description, metCount, metCount, activeCount, threshold)
     Canvas(
         modifier
             .fillMaxWidth()

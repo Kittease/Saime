@@ -20,9 +20,11 @@ import fr.saime.app.widget.today.RunQuickAction
 import fr.saime.app.widget.today.TodayWidget
 import fr.saime.domain.engine.day.QuickAction
 import fr.saime.domain.model.GoalId
+import fr.saime.domain.model.PausePeriod
 import fr.saime.domain.model.SportStepType
 import fr.saime.domain.repo.PlayerRepository
 import fr.saime.domain.repo.SettingsRepository
+import fr.saime.domain.time.Clock
 import fr.saime.domain.usecase.RefreshDay
 import javax.inject.Inject
 import kotlin.test.assertContains
@@ -49,6 +51,7 @@ class TodayWidgetTest {
     @Inject lateinit var settings: SettingsRepository
     @Inject lateinit var player: PlayerRepository
     @Inject lateinit var refreshDay: RefreshDay
+    @Inject lateinit var clock: Clock
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
@@ -115,6 +118,43 @@ class TodayWidgetTest {
             assertContains(texts(), "Séance")
             assertFalse("Séance\u00A0faite" in texts())
         }
+    }
+
+    @Test
+    fun `un verre d'une autre taille que d'habitude dit la sienne`() = runTest {
+        assertContains(view().descriptions(), "Ajouter un verre de 25 cL")
+        settings.update { it.copy(glassSizeMl = 330) }
+        view().run {
+            assertContains(texts(), "+33 cL")
+            assertFalse("+1\u00A0verre" in texts())
+            assertContains(descriptions(), "Ajouter un verre de 33 cL")
+        }
+    }
+
+    @Test
+    fun `en pause, la mention remplace le compte des objectifs dans chaque taille`() = runTest {
+        settings.update { it.copy(pause = PausePeriod(clock.today(), until = null)) }
+        refreshDay()
+        for (height in listOf(77, 168, 260)) {
+            val view = view(height)
+            assertContains(view.texts(), "En pause")
+            assertFalse(view.texts().any { "/7" in it }, "$height")
+            assertFalse(view.descriptions().any { "pour valider" in it }, "$height")
+        }
+    }
+
+    @Test
+    fun `une mesure que Saime ne peut plus lire est signalee`() = runTest {
+        // Sans Santé Connect dans l'environnement de test, ni les pas ni la nuit ne sont lisibles.
+        val rings = view().rings()
+        for (goal in listOf("Pas", "Sommeil", "Coucher")) assertContains(rings, "$goal\u00A0: Accès à rétablir")
+        assertContains(rings, "Hydratation\u00A0: 0\u00A0%")
+    }
+
+    @Test
+    fun `le compte s'accorde avec le nombre d'objectifs atteints`() = runTest {
+        tap(QuickAction.ADD_CHAPTER)
+        assertContains(view().descriptions(), "1 objectif atteint sur 7, 5 pour valider")
     }
 
     @Test

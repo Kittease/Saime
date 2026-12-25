@@ -51,7 +51,7 @@ internal fun WatchSessionCard(
     val colors = SaimeTheme.colors
     SaimeCard(Modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            GoalIcon(GoalId.SPORT)
+            GoalIcon(GoalId.SPORT, icon = type.icon)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(stringResource(title), color = colors.text, style = MaterialTheme.typography.titleMedium)
                 Text("$session $question", color = colors.text, style = MaterialTheme.typography.bodyMedium)

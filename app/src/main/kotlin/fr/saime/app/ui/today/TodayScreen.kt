@@ -133,10 +133,11 @@ internal fun TodayContent(state: TodayUiState, refreshing: Boolean, gestures: To
                         PauseCard(state.settings.pause?.until, gestures.endPause, Modifier.animatedIn(this))
                     }
                 }
-                if (state.day.today.activeCount > 0) {
-                    item(key = "gauge") { DaySection(state.day.today, board.stage) }
-                } else {
+                if (state.day.today.activeCount == 0) {
                     item(key = "empty") { NoGoal(onChoose = { gestures.open(Route.GoalsSettings) }) }
+                } else if (!state.day.today.paused) {
+                    // En pause, il n'y a rien à valider : la carte de pause la remplace.
+                    item(key = "gauge") { DaySection(state.day.today, board.stage) }
                 }
                 state.plan?.let { plan ->
                     item(key = "plan") { PlanCard(plan, Modifier.animatedIn(this)) }

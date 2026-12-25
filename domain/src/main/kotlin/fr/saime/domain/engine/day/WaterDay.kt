@@ -3,6 +3,7 @@ package fr.saime.domain.engine.day
 import fr.saime.domain.model.Entry
 import fr.saime.domain.model.EntrySource
 import fr.saime.domain.model.GoalId
+import fr.saime.domain.model.Settings
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -53,6 +54,11 @@ data class WaterDay(
         private fun glassesFor(ml: Double, glassSizeMl: Int): Int = ceil(ml / glassSizeMl).toInt().coerceAtLeast(0)
     }
 }
+
+/** La taille du verre quand elle n'est pas celle par défaut : « +1 verre » ne suffit plus à la dire. */
+val Settings.customGlassMl: Int? get() = glassSizeMl.takeIf { it != DEFAULT_GLASS_ML }
+
+private val DEFAULT_GLASS_ML = Settings().glassSizeMl
 
 data class Drink(
     val id: Long,

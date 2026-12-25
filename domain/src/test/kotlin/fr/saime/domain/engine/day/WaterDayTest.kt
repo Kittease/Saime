@@ -3,6 +3,7 @@ package fr.saime.domain.engine.day
 import fr.saime.domain.model.Entry
 import fr.saime.domain.model.EntrySource
 import fr.saime.domain.model.GoalId
+import fr.saime.domain.model.Settings
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -12,6 +13,12 @@ import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test
 
 class WaterDayTest {
+    @Test
+    fun `la taille du verre ne se précise que si elle n'est pas celle par défaut`() {
+        assertEquals(null, Settings().customGlassMl)
+        assertEquals(330, Settings(glassSizeMl = 330).customGlassMl)
+    }
+
 
     private val date = LocalDate.of(2026, 12, 25)
     private val zone = ZoneId.of("Europe/Paris")

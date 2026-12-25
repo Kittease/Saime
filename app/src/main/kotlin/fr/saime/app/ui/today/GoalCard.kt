@@ -77,7 +77,7 @@ internal fun GoalCard(
                 GoalText(progress, streak, settings, accessLost = onRestoreAccess != null, Modifier.weight(1f))
                 progress.quickAction?.let { action ->
                     SaimeButton(
-                        text = stringResource(action.label),
+                        text = LocalResources.current.quickActionLabel(action, settings),
                         onClick = { onQuickAction(action) },
                         style = if (progress.isAchieved) ButtonStyle.SECONDARY else ButtonStyle.PRIMARY,
                     )
@@ -89,13 +89,6 @@ internal fun GoalCard(
         }
     }
 }
-
-private val QuickAction.label: Int
-    get() = when (this) {
-        QuickAction.ADD_GLASS -> R.string.today_action_glass
-        QuickAction.ADD_CHAPTER -> R.string.today_action_chapter
-        QuickAction.COMPLETE_SESSION -> R.string.today_action_session
-    }
 
 /** Raté, il est plein et gris. */
 @Composable

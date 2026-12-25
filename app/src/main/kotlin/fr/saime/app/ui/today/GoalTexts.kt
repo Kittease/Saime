@@ -3,6 +3,9 @@ package fr.saime.app.ui.today
 import android.content.res.Resources
 import fr.saime.app.R
 import fr.saime.app.ui.goal.common.goalValue
+import fr.saime.app.ui.goal.common.volume
+import fr.saime.domain.engine.day.QuickAction
+import fr.saime.domain.engine.day.customGlassMl
 import fr.saime.domain.engine.day.measured
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.GoalProgress
@@ -47,6 +50,15 @@ internal fun Resources.goalAmount(progress: GoalProgress, settings: Settings): S
             }
         }
     }
+}
+
+/** Le bouton d'une action rapide. Un verre d'une autre taille que d'habitude la dit : « +1 verre (33 cL) ». */
+internal fun Resources.quickActionLabel(action: QuickAction, settings: Settings): String = when (action) {
+    QuickAction.ADD_GLASS -> settings.customGlassMl
+        ?.let { getString(R.string.today_action_glass_size, volume(it.toDouble())) }
+        ?: getString(R.string.today_action_glass)
+    QuickAction.ADD_CHAPTER -> getString(R.string.today_action_chapter)
+    QuickAction.COMPLETE_SESSION -> getString(R.string.today_action_session)
 }
 
 /** La valeur et son unité restent sur la même ligne. */

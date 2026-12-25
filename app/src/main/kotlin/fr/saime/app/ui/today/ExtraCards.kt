@@ -24,6 +24,7 @@ import fr.saime.app.ui.components.GoalIcon
 import fr.saime.app.ui.components.SaimeButton
 import fr.saime.app.ui.components.SaimeCard
 import fr.saime.app.ui.goal.common.duration
+import fr.saime.app.ui.goal.sport.icon
 import fr.saime.app.ui.theme.Dimens
 import fr.saime.app.ui.theme.PillShape
 import fr.saime.app.ui.theme.SaimeTheme
@@ -140,7 +141,7 @@ internal fun SuggestionCard(
             if (suggestion.date < today) R.string.today_suggestion_title_yesterday else R.string.today_suggestion_title,
         ),
         text = "$session $question",
-        icon = { GoalIcon(GoalId.SPORT) },
+        icon = { GoalIcon(GoalId.SPORT, icon = suggestion.type.icon) },
         modifier = modifier,
     ) {
         SaimeButton(stringResource(R.string.today_suggestion_accept), onAccept)

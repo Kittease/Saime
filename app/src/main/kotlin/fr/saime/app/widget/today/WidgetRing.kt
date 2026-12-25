@@ -30,14 +30,17 @@ import fr.saime.domain.model.GoalProgress
 import fr.saime.domain.model.GoalStatus
 import kotlin.math.roundToInt
 
-/** L'anneau d'un objectif, à sa couleur ; raté, il est plein et gris, comme sur l'écran Aujourd'hui. */
+/**
+ * L'anneau d'un objectif, à sa couleur ; raté, il est plein et gris, comme sur l'écran Aujourd'hui. [accessLost] : la
+ * mesure n'arrivera pas, faute d'autorisation, et un point d'exclamation remplace l'icône.
+ */
 @Composable
-internal fun WidgetRing(progress: GoalProgress, diameter: Dp) {
+internal fun WidgetRing(progress: GoalProgress, diameter: Dp, accessLost: Boolean) {
     val resources = LocalContext.current.resources
     val sizePx = resources.px(diameter)
     val visuals = progress.goal.visuals
     val color = if (progress.status == GoalStatus.MISSED) WidgetColors.textMuted else ColorProvider(visuals.color)
-    val description = resources.ringDescription(progress)
+    val description = resources.ringDescription(progress, accessLost)
     Box(
         modifier = GlanceModifier.size(diameter).semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
@@ -45,10 +48,10 @@ internal fun WidgetRing(progress: GoalProgress, diameter: Dp) {
         RingImage(fill = 1f, sizePx, diameter, WidgetColors.outline)
         if (progress.ringFill > 0f) RingImage(progress.ringFill, sizePx, diameter, color)
         Image(
-            provider = ImageProvider(visuals.icon),
+            provider = ImageProvider(if (accessLost) R.drawable.ic_widget_alert else visuals.icon),
             contentDescription = null,
             modifier = GlanceModifier.size(diameter * ICON_SHARE),
-            colorFilter = ColorFilter.tint(color),
+            colorFilter = ColorFilter.tint(if (accessLost) WidgetColors.coral else color),
         )
     }
 }
@@ -80,13 +83,14 @@ internal fun ringBitmap(fill: Float, @Px sizePx: Int): Bitmap {
 @Px
 internal fun Resources.px(size: Dp): Int = (size.value * displayMetrics.density).roundToInt()
 
-private fun Resources.ringDescription(progress: GoalProgress): String {
-    val state = when (progress.status) {
-        GoalStatus.MET -> getString(R.string.today_status_met)
-        GoalStatus.ON_TRACK -> getString(R.string.today_status_on_track)
-        GoalStatus.MISSED -> getString(progress.missedLabel)
-        GoalStatus.UNKNOWN -> getString(R.string.today_status_not_measured)
-        GoalStatus.PENDING ->
+private fun Resources.ringDescription(progress: GoalProgress, accessLost: Boolean): String {
+    val state = when {
+        accessLost -> getString(R.string.today_status_no_access)
+        progress.status == GoalStatus.MET -> getString(R.string.today_status_met)
+        progress.status == GoalStatus.ON_TRACK -> getString(R.string.today_status_on_track)
+        progress.status == GoalStatus.MISSED -> getString(progress.missedLabel)
+        progress.status == GoalStatus.UNKNOWN -> getString(R.string.today_status_not_measured)
+        else ->
             getString(R.string.widget_today_ring_percent, (progress.ringFill * PERCENT).toInt())
     }
     return getString(R.string.widget_today_ring, getString(progress.goal.visuals.label), state)

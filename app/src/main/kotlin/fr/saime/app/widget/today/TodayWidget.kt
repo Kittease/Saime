@@ -1,6 +1,7 @@
 package fr.saime.app.widget.today
 
 import android.content.Context
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.Dp
@@ -44,12 +45,15 @@ import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import fr.saime.app.R
+import fr.saime.app.sync.goalsWithoutAccess
+import fr.saime.app.ui.goal.common.volume
 import fr.saime.app.ui.mascot.MascotBitmapRenderer
 import fr.saime.app.ui.mascot.description
 import fr.saime.app.ui.nav.AppLinks
 import fr.saime.app.ui.theme.Dimens
 import fr.saime.app.ui.theme.Spacing
 import fr.saime.app.ui.theme.visuals
+import fr.saime.app.ui.today.quickActionLabel
 import fr.saime.app.widget.SaimeWidget
 import fr.saime.app.widget.WidgetButton
 import fr.saime.app.widget.WidgetCard
@@ -59,6 +63,7 @@ import fr.saime.app.widget.widgetText
 import fr.saime.domain.engine.day.DayStage
 import fr.saime.domain.engine.day.QuickAction
 import fr.saime.domain.engine.day.TodayBoard
+import fr.saime.domain.engine.day.customGlassMl
 import fr.saime.domain.engine.day.quickAction
 import fr.saime.domain.engine.mascot.MascotState
 import fr.saime.domain.model.DaySummary
@@ -102,9 +107,9 @@ class TodayWidget @Inject constructor(source: WidgetSource) : SaimeWidget(source
             when {
                 day == null -> Message(R.string.widget_today_unavailable)
                 day.today.goals.isEmpty() -> Message(R.string.today_no_goal)
-                layout == TodayLayout.COMPACT -> Compact(day, layout)
-                layout == TodayLayout.STANDARD -> Standard(day, layout)
-                else -> Tall(day, layout)
+                layout == TodayLayout.COMPACT -> Compact(day, settings, layout)
+                layout == TodayLayout.STANDARD -> Standard(day, settings, layout)
+                else -> Tall(day, settings, layout)
             }
         }
     }
@@ -118,22 +123,22 @@ private fun Message(text: Int) {
 }
 
 @Composable
-private fun Compact(day: RefreshResult, layout: TodayLayout) {
+private fun Compact(day: RefreshResult, settings: Settings, layout: TodayLayout) {
     Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         Column(GlanceModifier.defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
             Header(day, textSize = 14, flame = Dimens.iconSmall)
             Spacer(GlanceModifier.height(Spacing.xs))
-            Rings(day.today, layout.ring)
+            Rings(day, layout.ring)
         }
         Buttons(day.today) { goal ->
             Spacer(GlanceModifier.width(Spacing.xs))
-            GoalButton(goal, GlanceModifier.width(CompactButtonWidth).fillMaxHeight(), compact = true)
+            GoalButton(goal, settings, GlanceModifier.width(CompactButtonWidth).fillMaxHeight(), compact = true)
         }
     }
 }
 
 @Composable
-private fun Standard(day: RefreshResult, layout: TodayLayout) {
+private fun Standard(day: RefreshResult, settings: Settings, layout: TodayLayout) {
     Column(GlanceModifier.fillMaxSize()) {
         Row(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
             MascotImage(day.mascot, layout.mascot)
@@ -141,16 +146,16 @@ private fun Standard(day: RefreshResult, layout: TodayLayout) {
             Column(GlanceModifier.defaultWeight()) {
                 Header(day, textSize = 18, flame = Dimens.icon)
                 Spacer(GlanceModifier.height(Spacing.sm))
-                Rings(day.today, layout.ring)
+                Rings(day, layout.ring)
             }
         }
         Spacer(GlanceModifier.height(Spacing.xs))
-        ButtonBar(day.today, height = 40.dp)
+        ButtonBar(day.today, settings, height = 40.dp)
     }
 }
 
 @Composable
-private fun Tall(day: RefreshResult, layout: TodayLayout) {
+private fun Tall(day: RefreshResult, settings: Settings, layout: TodayLayout) {
     Column(GlanceModifier.fillMaxSize()) {
         Row(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
             MascotImage(day.mascot, layout.mascot)
@@ -161,9 +166,9 @@ private fun Tall(day: RefreshResult, layout: TodayLayout) {
                 Count(day, textSize = 18, R.string.widget_today_count)
             }
         }
-        Rings(day.today, layout.ring)
+        Rings(day, layout.ring)
         Spacer(GlanceModifier.height(Spacing.sm))
-        ButtonBar(day.today, height = 44.dp)
+        ButtonBar(day.today, settings, height = 44.dp)
     }
 }
 
@@ -213,13 +218,26 @@ private fun Streak(day: RefreshResult, textSize: Int, flame: Dp) {
     }
 }
 
-/** « 3/7 », avec une coche une fois la journée validée. */
+/** « 3/7 », avec une coche une fois la journée validée ; « En pause » quand elle ne compte pas. */
 @Composable
 private fun Count(day: RefreshResult, textSize: Int, format: Int) {
     val today = day.today
     val resources = LocalContext.current.resources
-    val description =
-        resources.getString(R.string.day_gauge_description, today.metCount, today.activeCount, today.threshold)
+    if (today.paused) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(R.drawable.ic_pause, textSize.dp, WidgetColors.textMuted)
+            Spacer(GlanceModifier.width(Spacing.xs))
+            Text(
+                text = resources.getString(R.string.widget_today_paused),
+                maxLines = 1,
+                style = widgetText(WidgetColors.text, textSize),
+            )
+        }
+        return
+    }
+    val description = resources.getQuantityString(
+        R.plurals.day_gauge_description, today.metCount, today.metCount, today.activeCount, today.threshold,
+    )
     Row(
         modifier = GlanceModifier.semantics { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically,
@@ -238,22 +256,25 @@ private fun Count(day: RefreshResult, textSize: Int, format: Int) {
 
 /** Un anneau par objectif actif, répartis sur la largeur. */
 @Composable
-private fun Rings(today: DaySummary, diameter: Dp) {
+private fun Rings(day: RefreshResult, diameter: Dp) {
+    val withoutAccess = day.goalsWithoutAccess
     Row(GlanceModifier.fillMaxWidth()) {
-        today.goals.sortedBy { it.goal }.forEach { progress ->
-            Box(GlanceModifier.defaultWeight(), contentAlignment = Alignment.Center) { WidgetRing(progress, diameter) }
+        day.today.goals.sortedBy { it.goal }.forEach { progress ->
+            Box(GlanceModifier.defaultWeight(), contentAlignment = Alignment.Center) {
+                WidgetRing(progress, diameter, accessLost = progress.goal in withoutAccess)
+            }
         }
     }
 }
 
 @Composable
-private fun ButtonBar(today: DaySummary, height: Dp) {
+private fun ButtonBar(today: DaySummary, settings: Settings, height: Dp) {
     Row(GlanceModifier.fillMaxWidth().height(height)) {
         var first = true
         Buttons(today) { goal ->
             if (!first) Spacer(GlanceModifier.width(Spacing.sm))
             first = false
-            GoalButton(goal, GlanceModifier.defaultWeight().fillMaxHeight(), compact = false)
+            GoalButton(goal, settings, GlanceModifier.defaultWeight().fillMaxHeight(), compact = false)
         }
     }
 }
@@ -268,7 +289,7 @@ private val ButtonOrder = listOf(GoalId.WATER, GoalId.READING, GoalId.SPORT)
 
 /** Le bouton d'un objectif. Séance faite ou jour de repos : une case cochée, qui ne s'appuie pas. */
 @Composable
-private fun GoalButton(progress: GoalProgress, modifier: GlanceModifier, compact: Boolean) {
+private fun GoalButton(progress: GoalProgress, settings: Settings, modifier: GlanceModifier, compact: Boolean) {
     val context = LocalContext.current
     val action = progress.quickAction
     if (action == null) {
@@ -278,7 +299,7 @@ private fun GoalButton(progress: GoalProgress, modifier: GlanceModifier, compact
         return
     }
     val onClick = actionRunCallback<RunQuickAction>(actionParametersOf(RunQuickAction.Action to action.name))
-    WidgetButton(context.getString(action.description), onClick, modifier) {
+    WidgetButton(context.resources.description(action, settings), onClick, modifier) {
         if (compact) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (action != QuickAction.COMPLETE_SESSION) {
@@ -287,7 +308,7 @@ private fun GoalButton(progress: GoalProgress, modifier: GlanceModifier, compact
                 Icon(progress.goal.visuals.icon, Dimens.iconSmall, WidgetColors.onAccent)
             }
         } else {
-            Text(context.getString(action.label), maxLines = 1, style = widgetText(WidgetColors.onAccent, 13))
+            Text(context.resources.label(action, settings), maxLines = 1, style = widgetText(WidgetColors.onAccent, 13))
         }
     }
 }
@@ -323,19 +344,21 @@ private fun Icon(icon: Int, size: Dp, color: ColorProvider) {
 private val RefreshResult.validated: Boolean
     get() = TodayBoard.of(today, player.chests).stage != DayStage.IN_PROGRESS
 
-private val QuickAction.label: Int
-    get() = when (this) {
-        QuickAction.ADD_GLASS -> R.string.today_action_glass
-        QuickAction.ADD_CHAPTER -> R.string.today_action_chapter
-        QuickAction.COMPLETE_SESSION -> R.string.today_action_session
+/** « +33 cL » si le verre n'a pas la taille habituelle : le bouton est trop étroit pour « +1 verre (33 cL) ». */
+private fun Resources.label(action: QuickAction, settings: Settings): String {
+    val glass = settings.customGlassMl
+    return if (action == QuickAction.ADD_GLASS && glass != null) {
+        getString(R.string.widget_water_add, volume(glass.toDouble()))
+    } else {
+        quickActionLabel(action, settings)
     }
+}
 
-private val QuickAction.description: Int
-    get() = when (this) {
-        QuickAction.ADD_GLASS -> R.string.widget_today_add_glass
-        QuickAction.ADD_CHAPTER -> R.string.widget_today_add_chapter
-        QuickAction.COMPLETE_SESSION -> R.string.widget_today_complete_session
-    }
+private fun Resources.description(action: QuickAction, settings: Settings): String = when (action) {
+    QuickAction.ADD_GLASS -> getString(R.string.widget_water_add_description, volume(settings.glassSizeMl.toDouble()))
+    QuickAction.ADD_CHAPTER -> getString(R.string.widget_today_add_chapter)
+    QuickAction.COMPLETE_SESSION -> getString(R.string.widget_today_complete_session)
+}
 
 private val CompactButtonWidth = 38.dp
 
