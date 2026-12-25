@@ -28,9 +28,13 @@ android {
         applicationId = "fr.saime.app"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
-        // Une release construite par le CI porte la version de son tag (propriété Gradle saimeVersionName).
-        versionName = providers.gradleProperty("saimeVersionName").getOrElse("0.1.0")
+        // La version vient du tag pour une release du CI (propriété Gradle saimeVersionName), sinon de la valeur ci-dessous,
+        // à monter à chaque release. Le code de version en découle (0.2.0 → 200) : Android refuse d'installer un code plus
+        // petit que celui en place, donc une release plus récente remplace toujours une plus ancienne.
+        val saimeVersion = providers.gradleProperty("saimeVersionName").getOrElse("0.2.0")
+        val (major, minor, patch) = saimeVersion.split(".").map { it.toInt() }
+        versionName = saimeVersion
+        versionCode = major * 10_000 + minor * 100 + patch
     }
 
     compileOptions {

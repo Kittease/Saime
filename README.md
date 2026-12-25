@@ -166,12 +166,22 @@ Repousser le même tag, ou relancer l'exécution, remplace le fichier de la rele
 | Présent | Celle du secret, la même à chaque fois | Une release s'installe par-dessus la précédente, données conservées |
 | Absent | Une clé neuve à chaque exécution | Il faut désinstaller Saime avant chaque installation, donc perdre ses données |
 
-Le secret contient le fichier de clés encodé en base64. Pour que les releases s'installent aussi par-dessus les constructions
-faites sur ce Mac, c'est `~/.android/debug.keystore` qu'il faut y mettre :
+Le secret est en place depuis le 25 décembre 2026 : il contient `~/.android/debug.keystore` de ce Mac, encodé en base64. Les
+releases s'installent donc les unes par-dessus les autres, et par-dessus les constructions faites sur ce Mac. Empreinte SHA-256
+du certificat attendu : `19d2bf259e972e91cd33b41ef0acff88c48ef8ca664ccd7b2ba2a6742d880933`. Pour le reposer (autre dépôt, clé remplacée) :
 
 ```sh
 base64 -i ~/.android/debug.keystore | gh secret set DEBUG_KEYSTORE_BASE64 --repo Kittease/saime
 ```
+
+**Exception : la release 0.1.0** a été signée avec une clé jetable, avant la pose du secret. Aucune version ne peut la
+remplacer sur place. Pour passer de la 0.1.0 à une version suivante sans rien perdre : dans Saime, Réglages → Export et
+import → exporter ; désinstaller Saime ; installer la nouvelle release ; refaire l'accueil, puis Réglages → Export et import →
+importer le fichier. C'est à faire une seule fois.
+
+**Numéro de version.** Le tag fixe la version de la release. La valeur par défaut, pour une construction sur ce Mac, est dans
+`app/build.gradle.kts` (`saimeVersion`) : monte-la en même temps que tu poses le tag. Android refuse d'installer une version
+plus ancienne que celle en place.
 
 Chaque release indique dans sa description quelle clé a servi, avec l'empreinte du certificat.
 
