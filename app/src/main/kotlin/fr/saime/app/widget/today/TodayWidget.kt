@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
@@ -74,32 +73,31 @@ import fr.saime.domain.usecase.SportActions
 import fr.saime.domain.usecase.WaterActions
 import javax.inject.Inject
 
-/**
- * Les trois mises en page, une par hauteur. [size] est le plus petit espace où chacune tient : le lanceur choisit la
- * plus grande qui rentre dans la place réelle.
- */
-internal enum class TodayLayout(val size: DpSize, val ring: Dp, val mascot: Dp) {
+/** Les trois mises en page. [minHeight] est la hauteur à partir de laquelle chacune tient, marges comprises. */
+internal enum class TodayLayout(val minHeight: Dp, val ring: Dp, val mascot: Dp) {
     /** 4×1 : sans mascotte, boutons réduits à leur icône. */
-    COMPACT(DpSize(250.dp, 40.dp), ring = 22.dp, mascot = 0.dp),
+    COMPACT(0.dp, ring = 22.dp, mascot = 0.dp),
 
     /** 4×2. */
-    STANDARD(DpSize(250.dp, 130.dp), ring = 28.dp, mascot = 72.dp),
+    STANDARD(130.dp, ring = 28.dp, mascot = 72.dp),
 
     /** 4×3. */
-    TALL(DpSize(250.dp, 216.dp), ring = 36.dp, mascot = 100.dp),
+    TALL(216.dp, ring = 36.dp, mascot = 100.dp),
 }
 
 /** La journée entière et ses trois gestes les plus fréquents (conception §8). Un tap ailleurs ouvre Aujourd'hui. */
 class TodayWidget @Inject constructor(source: WidgetSource) : SaimeWidget(source) {
     override val name = "today"
     override val receiver = TodayWidgetReceiver::class.java
-    override val sizeMode = SizeMode.Responsive(TodayLayout.entries.map { it.size }.toSet())
+
+    // Pas Responsive : au redimensionnement, le lanceur de HyperOS passe seul d'une taille à l'autre et perd du contenu.
+    override val sizeMode = SizeMode.Exact
 
     @Composable
     override fun Content(day: RefreshResult?, settings: Settings) {
         val context = LocalContext.current
-        val size = LocalSize.current
-        val layout = TodayLayout.entries.last { it.size.height <= size.height || it == TodayLayout.COMPACT }
+        val height = LocalSize.current.height
+        val layout = TodayLayout.entries.last { height >= it.minHeight }
         WidgetCard(onClick = actionStartActivity(AppLinks.intent(context, AppLinks.today()))) {
             when {
                 day == null -> Message(R.string.widget_today_unavailable)

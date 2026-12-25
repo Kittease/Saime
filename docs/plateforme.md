@@ -190,15 +190,20 @@ Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
   `actionStartActivity` [O].
 - Mise à jour : `MonWidget().updateAll(context)` depuis l'application ou un travail.
   `updateAppWidgetState` seul ne redessine pas [O].
-- Tailles : `SizeMode.Exact` (préféré par la documentation) ou `Responsive`.
+- Tailles : `SizeMode.Exact` (préféré par la documentation) ou `Responsive`. Avec `Responsive`, le lanceur HyperOS passe
+  seul d'une taille à l'autre au redimensionnement et perd du contenu (widget vide jusqu'à la mise à jour suivante) :
+  prendre `Exact` [T].
 - Aperçus : le sélecteur de HyperOS ignore ceux de `setWidgetPreviews` et montre `previewImage`, ou l'icône de
   l'application à défaut [T].
+- Après une installation par ADB, le sélecteur peut montrer le nom et l'icône de l'application à la place de ceux du
+  widget, alors que l'APK est bon [T]. Il garde sans doute les anciennes ressources tant que son processus vit [?].
 - Épinglage : `GlanceAppWidgetManager(context).requestPinGlanceAppWidget(…)`. Le lanceur HyperOS
   (`com.miui.home`) le gère, avec une boîte de confirmation [T].
 - **La première demande d'épinglage** ouvre « Ajouter des raccourcis sur l'Écran d'accueil » (application Sécurité,
   opération MIUI 10017), qui refuse seule après quelques secondes. Le refus est mémorisé : les demandes suivantes
   n'affichent plus rien, alors que `requestPinAppWidget` renvoie toujours vrai [T].
-- Un widget 2×1 mesure 144 × 77 dp à l'écran [T].
+- Un widget 2×1 mesure 144 × 77 dp à l'écran ; un 4×1, 4×2 ou 4×3, 324 × 77, 168 ou 260 dp. `LocalSize` annonce un peu
+  plus : 332 × 79, 172 ou 266 dp [T].
 - Installer un build qui ne déclare pas un widget supprime ceux qui sont posés ; le lanceur en garde une image inerte, à
   retirer à la main [T].
 - **Aucun moyen de poser un widget en ADB** [T]. Pour la recette : une action de debug qui demande
