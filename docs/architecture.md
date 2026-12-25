@@ -32,6 +32,7 @@ Paquets de `:domain` (`fr.saime.domain`) :
 | `engine.mascot` | Humeur, stade, répliques |
 | `engine.notif` | Planificateur de notifications et textes |
 | `engine.recap` | Bilan hebdomadaire |
+| `engine.history` | Historique d'un objectif jour par jour, pour les courbes |
 | `usecase` | Actions de l'utilisateur et rafraîchissement de la journée |
 
 Paquets de `:app` (`fr.saime.app`) :
@@ -208,6 +209,7 @@ cachée. Ils reçoivent l'heure en paramètre.
 | `MascotEngine` | journée + heure + état de la série + niveau, réglages, coffres → humeur, stade, situation, réplique |
 | `NotificationPlanner` | `PlannerInput` (état du jour, série, heure, journal des notifications, réglages) → `plan` : notification à envoyer maintenant (ou aucune), prochaine échéance ; `compose` : texte et boutons d'un type donné ; `isRelevant` : faux si une notification affichée est à retirer ; `typicalDay` : créneaux d'une journée type |
 | `WeeklyRecapEngine` | date + journées de sa semaine et de la précédente → comparaison par objectif, objectif le plus faible et ses trois plans, meilleur progrès, tendance et phrase de synthèse |
+| `GoalHistoryEngine` | objectif + journées + premier jour suivi + date → 30 derniers jours (réussi, raté, en cours, en pause, sans donnée), cible et échelle de la courbe |
 
 ## 4. Dépôts et persistance
 
@@ -340,6 +342,9 @@ Plusieurs tickets avancent en même temps. Pour éviter les conflits :
   retour ramène à Aujourd'hui. Un lien invalide, ou reçu pendant l'accueil, n'ouvre rien de plus.
 - **Détail des objectifs** : chaque objectif fournit son `GoalDetailScreen` par multibinding
   (`@IntoMap @GoalKey(GoalId.WATER)`), sans toucher à l'écran Aujourd'hui ; exemple dans la KDoc.
+- **Gabarit de détail** (`ui.goal.common`) : `GoalDetailScaffold(goalId, onBack, input = { state -> … }, extra = { state -> … })`
+  fournit barre de titre, choix Aujourd'hui / Hier, anneau, statistiques et courbe. Un objectif n'écrit que sa saisie et
+  passe `state.date` aux actions. `Resources.goalValue(goal, value)` écrit une valeur avec son unité (« 1,25 L »).
 - **Textes** : un fichier de ressources par fonctionnalité (`res/values/strings_water.xml`,
   `strings_journey.xml`…). `strings.xml` ne contient que le nom de l'application.
 - **Dépendances Gradle** : toutes déclarées par le ticket d'amorçage dans `gradle/libs.versions.toml`.
@@ -377,7 +382,7 @@ la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi da
 | `REFRESH` | Lance `RefreshDay`, qui prévient ses abonnés, planificateur de notifications compris |
 | `FAKE --es goal STEPS --ef value 8200` | Force un objectif automatique (source `DEBUG`), puis rafraîchit |
 | `NOTIFY --es kind STREAK_SAVER` | Envoie tout de suite une notification de ce type (ajoutée par le ticket des notifications) |
-| `DUMP` | Écrit l'état du jour (objectifs, série, XP, mascotte, coffres, célébrations) en JSON |
+| `DUMP` | Écrit l'état du jour (objectifs, série, XP, mascotte, coffres, célébrations, statistiques par objectif) en JSON |
 
 Pour lire le JSON : `… -a fr.saime.app.debug.DUMP | sed -n 's/.*data="\(.*\)"$/\1/p' | jq .streak`. Dans logcat, un JSON
 de plus de 3 000 caractères s'étale sur plusieurs lignes, à recoller.
@@ -438,4 +443,5 @@ de `value` l'enlève. Lecture, eau et sport ne se forcent pas, ils additionnent 
   l'écran de lancement. Une activité a `Theme.Saime`, dont le fond de fenêtre suit le thème du système ; seule
   `MainActivity` a `Theme.Saime.Launch`, qui garde le logo affiché jusqu'à la lecture des réglages.
 - Galerie : `adb shell am start -S -n fr.saime.app/.debug.GalleryActivity --es page Boutons`. Une nouvelle
-  page est une ligne dans `galleryPages`, avec son contenu dans son propre fichier.
+  page est une ligne dans `galleryPages`, avec son contenu dans son propre fichier. `--ez dark false` impose un thème sans
+  toucher au réglage du téléphone. Page `Détail` : le gabarit de détail sur les vraies données, `--es goal STEPS` au choix.
