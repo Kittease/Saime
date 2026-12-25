@@ -72,6 +72,8 @@ fun GoalDetailScaffold(
     goalId: GoalId,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** La mesure est arrêtée, faute d'autorisation : la puce d'état le dit au lieu de rassurer. */
+    accessLost: Boolean = false,
     /** Sous l'anneau ; absent si l'objectif est désactivé. */
     input: GoalDetailSlot = {},
     /** En bas de la page, sous la courbe. */
@@ -104,6 +106,7 @@ fun GoalDetailScaffold(
                     onShowDay = viewModel::showDay,
                     input = input,
                     extra = extra,
+                    accessLost = accessLost,
                 )
             }
         }
@@ -144,10 +147,11 @@ internal fun ColumnScope.GoalDetailContent(
     onShowDay: (LocalDate) -> Unit,
     input: GoalDetailSlot,
     extra: GoalDetailSlot,
+    accessLost: Boolean = false,
 ) {
     if (state.history.yesterdayEditable) DayPicker(state.isToday, onEditYesterday)
     // Changer de journée montre une autre mesure : l'anneau repart de zéro au lieu de reculer.
-    key(state.date) { DayRing(state.goal, state.day) }
+    key(state.date) { DayRing(state.goal, state.day, accessLost) }
     if (state.day.progress != null) input(state)
 
     SectionHeader(stringResource(R.string.goal_stats_title))
@@ -183,7 +187,7 @@ private fun ColumnScope.DayPicker(today: Boolean, onEditYesterday: (Boolean) -> 
 }
 
 @Composable
-private fun ColumnScope.DayRing(goal: GoalId, day: GoalDay) {
+private fun ColumnScope.DayRing(goal: GoalId, day: GoalDay, accessLost: Boolean) {
     val resources = LocalResources.current
     val colors = SaimeTheme.colors
     val type = MaterialTheme.typography
@@ -209,7 +213,13 @@ private fun ColumnScope.DayRing(goal: GoalId, day: GoalDay) {
                 }
             }
         }
-        StatusChip(day.progress)
+        val status = day.progress?.status
+        // Une limite déjà dépassée le reste, accès ou non.
+        if (accessLost && status != null && status != GoalStatus.MISSED) {
+            SaimeChip(stringResource(R.string.today_status_no_access), tone = ChipTone.CORAL)
+        } else {
+            StatusChip(day.progress)
+        }
     }
 }
 

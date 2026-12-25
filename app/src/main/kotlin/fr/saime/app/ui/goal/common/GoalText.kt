@@ -22,7 +22,9 @@ fun Resources.goalValue(goal: GoalId, value: Double): String {
     val rounded = value.roundToInt()
     return when (goal) {
         GoalId.STEPS -> getQuantityString(R.plurals.goal_value_steps, rounded, rounded)
-        GoalId.SCREEN_TIME, GoalId.SLEEP_DURATION -> duration(rounded)
+        // Minutes entamées non comptées, comme dans le Bien-être numérique du téléphone.
+        GoalId.SCREEN_TIME -> duration(value.toInt())
+        GoalId.SLEEP_DURATION -> duration(rounded)
         GoalId.READING -> getQuantityString(R.plurals.goal_value_chapters, rounded, rounded)
         GoalId.SPORT -> getQuantityString(R.plurals.goal_value_sessions, rounded, rounded)
         GoalId.BEDTIME -> minutesToBedtime(rounded).let { getString(R.string.goal_value_time, it.hour, it.minute) }
