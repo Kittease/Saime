@@ -8,11 +8,12 @@ appareil : Xiaomi 15 Ultra, Android 17, HyperOS 4. Les données restent sur le t
 2. [Ce qu'il faut savoir](#ce-quil-faut-savoir)
 3. [Construire et installer](#construire-et-installer)
 4. [Lancer les tests](#lancer-les-tests)
-5. [Outils de debug](#outils-de-debug)
-6. [Organisation du code](#organisation-du-code)
-7. [Ajouter un objectif](#ajouter-un-objectif)
-8. [Si ça ne marche plus](#si-ça-ne-marche-plus)
-9. [Documents](#documents)
+5. [Publier une version](#publier-une-version)
+6. [Outils de debug](#outils-de-debug)
+7. [Organisation du code](#organisation-du-code)
+8. [Ajouter un objectif](#ajouter-un-objectif)
+9. [Si ça ne marche plus](#si-ça-ne-marche-plus)
+10. [Documents](#documents)
 
 ## Premier lancement
 
@@ -127,7 +128,8 @@ adb devices                  # le téléphone doit être listé, suivi de « dev
 
 - Si HyperOS demande « Installer cette application via USB ? », accepte dans les 10 secondes : passé ce délai, il refuse seul.
 - Construis toujours sur le même Mac. La signature vient de `~/.android/debug.keystore` : avec une autre clé, Android refuse la
-  mise à jour, et il faudrait désinstaller, donc tout perdre. Garde une copie de ce fichier.
+  mise à jour, et il faudrait désinstaller, donc tout perdre. Garde une copie de ce fichier. Les releases GitHub suivent la
+  même règle : voir [Publier une version](#publier-une-version).
 - Après une **première** installation, ou une désinstallation, refais les deux réglages HyperOS ci-dessus.
 
 ## Lancer les tests
@@ -140,6 +142,38 @@ adb devices                  # le téléphone doit être listé, suivi de « dev
 
 Les rapports sont dans `domain/build/reports/tests/test/index.html`, `app/build/reports/tests/testDebugUnitTest/index.html` et
 `app/build/reports/lint-results-debug.html`.
+
+## Publier une version
+
+Le dépôt est sur GitHub : <https://github.com/Kittease/saime>. Le workflow `.github/workflows/ci.yml` y lance, à chaque envoi
+sur `main`, les tests, la construction et le lint ; l'APK obtenu est téléchargeable depuis la page de l'exécution (onglet
+Actions, artefact `saime-apk`, gardé 90 jours).
+
+Pour publier une version dans l'onglet Releases, pousse un tag `vX.Y.Z` :
+
+```sh
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+Le workflow construit alors `saime-0.2.0.apk`, dont la page « À propos » affiche 0.2.0, et crée la release avec ce fichier.
+Repousser le même tag, ou relancer l'exécution, remplace le fichier de la release.
+
+**Signature.** Android n'installe une mise à jour que si elle est signée avec la même clé que la version en place.
+
+| Secret `DEBUG_KEYSTORE_BASE64` du dépôt | Clé utilisée par le CI | Conséquence |
+|---|---|---|
+| Présent | Celle du secret, la même à chaque fois | Une release s'installe par-dessus la précédente, données conservées |
+| Absent | Une clé neuve à chaque exécution | Il faut désinstaller Saime avant chaque installation, donc perdre ses données |
+
+Le secret contient le fichier de clés encodé en base64. Pour que les releases s'installent aussi par-dessus les constructions
+faites sur ce Mac, c'est `~/.android/debug.keystore` qu'il faut y mettre :
+
+```sh
+base64 -i ~/.android/debug.keystore | gh secret set DEBUG_KEYSTORE_BASE64 --repo Kittease/saime
+```
+
+Chaque release indique dans sa description quelle clé a servi, avec l'empreinte du certificat.
 
 ## Outils de debug
 

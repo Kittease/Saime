@@ -29,7 +29,8 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
-        versionName = "0.1.0"
+        // Une release construite par le CI porte la version de son tag (propriété Gradle saimeVersionName).
+        versionName = providers.gradleProperty("saimeVersionName").getOrElse("0.1.0")
     }
 
     compileOptions {
