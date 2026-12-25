@@ -33,7 +33,7 @@ Un objectif désactivé disparaît de l'écran et ne compte plus dans la journé
 | `GoalId` | Nom affiché | Cible par défaut | Source | Saisie rapide |
 |---|---|---|---|---|
 | `STEPS` | Pas | 10 000 pas | Health Connect (Mi Fitness) | aucune |
-| `SCREEN_TIME` | Temps d'écran | Instagram < 15 min ; autres applications au choix | Statistiques d'usage Android | aucune |
+| `SCREEN_TIME` | Temps d'écran | Instagram 15 min au plus ; autres applications au choix | Statistiques d'usage Android | aucune |
 | `READING` | Lecture | ≥ 1 chapitre | Manuelle | +1 chapitre |
 | `SPORT` | Sport | Cycle cardio → renfo → repos | Manuelle, suggestions de la montre | Séance faite |
 | `SLEEP_DURATION` | Sommeil | ≥ 7 h 30 | Health Connect, correction manuelle | aucune |
@@ -45,10 +45,10 @@ Un objectif désactivé disparaît de l'écran et ne compte plus dans la journé
 - `PENDING` : pas encore atteint.
 - `MET` : atteint.
 - `ON_TRACK` : propre au temps d'écran, « sous la limite pour l'instant ». Il compte comme atteint
-  pendant la journée et devient `MET` à minuit.
+  pendant la journée et devient `MET` à la clôture (section 3).
 - `MISSED` : raté. Immédiat pour le temps d'écran (limite dépassée), le coucher et le sommeil (la nuit
-  mesurée est finie, une sieste ne la rattrape pas) ; pour les autres, c'est ce que devient `PENDING` à la
-  clôture de la journée. Une nuit sous la cible s'affiche « Nuit trop courte » plutôt que « Raté ».
+  mesurée est finie, une sieste ne la rattrape pas) ; pour les autres, c'est ce que deviennent `PENDING` et
+  `UNKNOWN` à la clôture de la journée. Une nuit sous la cible s'affiche « Nuit trop courte » plutôt que « Raté ».
 - `UNKNOWN` : donnée automatique pas encore reçue (par exemple la nuit pas encore synchronisée).
   Compte comme non atteint tant que la donnée manque.
 
@@ -58,9 +58,10 @@ Un objectif désactivé disparaît de l'écran et ne compte plus dans la journé
 Pas de repli sur le capteur du téléphone.
 
 **Temps d'écran.** Une limite en minutes par application suivie (Instagram 15 min par défaut ; l'utilisateur
-ajoute d'autres applications installées). L'objectif est `ON_TRACK` tant que toutes les applications
-sont sous leur limite, `MISSED` dès qu'une seule la dépasse. La valeur affichée est celle de
-l'application la plus proche de sa limite.
+ajoute d'autres applications installées, de 5 min à 4 h chacune). L'objectif est `ON_TRACK` tant qu'aucune
+application n'a dépassé sa limite, `MISSED` dès qu'une seule la dépasse ; 15 min pile sont encore permises.
+La valeur affichée est celle de l'application la plus proche de sa limite, en proportion. Sans application
+suivie, l'objectif ne compte pas.
 
 **Lecture.** Compteur de chapitres du jour. Un titre de livre en cours, facultatif, est rappelé sur la carte.
 
@@ -69,16 +70,19 @@ l'application la plus proche de sa limite.
 - Étape `REST` : l'objectif est `MET` d'office. Une séance faite ce jour-là est un bonus, sans effet sur le cycle.
 - Étape de séance : l'objectif est `MET` dès qu'une séance est enregistrée ce jour-là, quel que soit son type.
 - À la clôture de la journée, la position avance si l'étape était `REST`, ou si une séance du type dû a été
-  faite. Sinon elle ne bouge pas : la séance reste due le lendemain.
-- Une séance d'exercice lue dans Health Connect crée une **suggestion** (« 32 min de course détectées,
-  je valide ton cardio ? ») que l'utilisateur accepte ou écarte en un tap.
+  faite. Sinon elle ne bouge pas : la séance reste due le lendemain. Elle ne bouge pas non plus un jour de pause,
+  ou si l'objectif est désactivé.
+- Une séance d'au moins 10 min lue dans Health Connect crée une **suggestion** (« Course, 32 min. Je valide ton
+  cardio ? ») que l'utilisateur accepte ou écarte en un tap. Acceptée, elle remplace la séance du même type déjà
+  notée à la main ce jour-là.
 
 **Sommeil et coucher.** La nuit qui se termine le matin du jour J compte pour J. La durée est le temps
-endormi total de la session principale. Le coucher est l'heure de début de la session ; il est réussi
-jusqu'à l'heure cible plus la tolérance. L'utilisateur peut saisir ou corriger les deux valeurs ; une
-saisie manuelle l'emporte sur la donnée automatique.
+endormi de la nuit principale, sans les éveils ; deux sessions séparées d'une heure au plus forment une même nuit,
+et les siestes ne comptent pas. Le coucher est l'heure de début de cette nuit ; il est réussi jusqu'à l'heure cible
+plus la tolérance. L'utilisateur peut saisir ou corriger l'heure du coucher et celle du réveil : la durée est alors
+tout l'écart entre les deux. Une saisie manuelle l'emporte sur la donnée automatique.
 
-**Hydratation.** Chaque tap ajoute un verre (25 cL, taille réglable). Le dernier verre peut être annulé.
+**Hydratation.** Chaque tap ajoute un verre (25 cL, réglable de 10 à 100 cL). Le dernier verre peut être annulé.
 
 ### 2.3 Corrections
 
@@ -91,7 +95,7 @@ peut encore valider la veille).
 La journée va de minuit à minuit. Elle se **clôture** au premier rafraîchissement après minuit.
 
 - **Journée validée** : nombre d'objectifs atteints (`MET` ou `ON_TRACK`) ≥ seuil. Seuil par défaut 5,
-  réglable, plafonné au nombre d'objectifs actifs.
+  réglable, plafonné au nombre d'objectifs actifs. Le dernier objectif actif ne se désactive pas.
 - **Journée parfaite** : tous les objectifs actifs atteints.
 
 ### 3.1 Série globale
@@ -110,35 +114,42 @@ Résultat d'une journée clôturée :
 | `MISSED` | la série retombe à 0 |
 
 La journée en cours ne casse jamais la série : on affiche la série acquise jusqu'à hier, plus 1 si
-aujourd'hui est déjà validée. Tant qu'elle ne l'est pas, la série est « en danger ».
+aujourd'hui est déjà validée. Tant qu'elle ne l'est pas, et hors pause, une série d'au moins 1 est « en danger ».
+Une journée validée grâce au temps d'écran « sous la limite » peut encore se perdre avant minuit : la série, le gel
+gagné et la réparation suivent.
 
 **Gels.** Deux en stock au maximum. Un offert au départ. Un gagné chaque fois que la série atteint un
-multiple de 7. Consommé automatiquement sur une journée ratée si la série valait au moins 1.
+multiple de 7, s'il reste de la place. Consommé automatiquement sur une journée ratée si la série valait au moins 1.
 
-**Réparation.** Après une rupture sans gel, si l'une des deux journées suivantes atteint le seuil + 1
-(6 sur 7 par défaut), la série est rétablie à sa valeur d'avant et les journées ratées deviennent
-`REPAIRED`. Une seule réparation par période de 30 jours.
+**Réparation.** Après une rupture sans gel, si l'une des deux journées suivantes (hors pause) atteint le seuil + 1
+(6 sur 7 par défaut, ou tous les objectifs actifs si le seuil les demande déjà), la série est rétablie à sa valeur
+d'avant et les journées ratées deviennent `REPAIRED`. La journée qui répare avance aussi la série. Une seule
+réparation par période de 30 jours.
 
-**Retour gagnant.** Le lendemain d'une journée ratée, l'XP gagné est doublé.
+**Retour gagnant.** Le lendemain d'une journée ratée, l'XP gagné est doublé, même si la journée ratée est ensuite
+réparée : réparer ne fait jamais baisser l'XP.
 
-**Mode pause.** Activable dans les réglages (maladie, voyage). Les journées en pause ne comptent pas.
+**Mode pause.** Activable dans les réglages (maladie, voyage). Les journées en pause ne comptent pas pour la
+série et n'envoient aucun rappel ; ce qui y est atteint rapporte quand même son XP.
 
 ### 3.2 Séries par objectif
 
-Nombre de jours consécutifs où l'objectif est atteint. Pas de gel ni de réparation. Elles sont toujours
-affichées à côté du record et du taux de réussite sur 30 jours, pour qu'une rupture ne montre jamais
-un zéro tout seul. Un objectif déjà raté dans la journée montre son record, plus sa série.
+Nombre de jours consécutifs où l'objectif est atteint. Pas de gel ni de réparation ; un jour en pause ou sans
+l'objectif est ignoré. Elles sont toujours
+affichées à côté du record et du taux de réussite sur les 30 jours d'avant aujourd'hui, pour qu'une rupture ne
+montre jamais un zéro tout seul. Un objectif déjà raté dans la journée montre son record, plus sa série.
 
 ## 4. XP, niveaux, coffres, badges
 
 **XP d'une journée**, recalculé avec elle :
 - 10 XP par objectif atteint ;
 - 5 XP pour un objectif raté mais à moitié fait (au moins 50 % de la cible ; pour le temps d'écran,
-  moins du double de la limite) ;
+  moins du double de la limite ; jamais pour le coucher) ;
 - +20 XP quand la journée est validée, +30 XP de plus quand elle est parfaite ;
 - le tout doublé un jour de « retour gagnant ».
 
-L'XP du temps d'écran et l'XP partiel ne sont comptés qu'à la clôture. L'XP ne baisse jamais par punition.
+L'XP du temps d'écran et l'XP partiel ne sont comptés qu'à la clôture. Les bonus +20 et +30 attendent aussi la
+clôture s'ils ne tiennent que grâce au temps d'écran. L'XP ne baisse jamais par punition.
 
 **Bonus ponctuels** : 20 XP à la fin de l'accueil (« graine plantée », pour ne pas démarrer à zéro),
 contenu des coffres.
@@ -156,7 +167,7 @@ L'écran montre toujours « plus que X XP ». Le niveau donne le stade de la pla
 | 16–24 | Jeune arbre |
 | 25 et plus | Arbre en fleurs |
 
-**Coffre.** Une journée parfaite donne un coffre, disponible le lendemain matin (la journée n'est
+**Coffre.** Une journée parfaite donne un coffre, disponible le lendemain (la journée n'est
 confirmée parfaite qu'à minuit). Contenu tiré d'un hasard reproductible (graine = la date) :
 70 % 10 à 30 XP, 20 % 31 à 50 XP, 10 % un gel (50 XP si le stock est plein).
 
@@ -165,16 +176,18 @@ confirmée parfaite qu'à minuit). Contenu tiré d'un hasard reproductible (grai
 | Badge | Condition |
 |---|---|
 | Première pousse, Une semaine, Deux semaines, Un mois, Cinquante, Centenaire, Un an | Série globale de 3, 7, 14, 30, 50, 100, 365 jours |
-| Journée parfaite | Première journée 7/7 |
+| Journée parfaite | Première journée où tous les objectifs actifs sont atteints |
 | Semaine en or | 7 journées validées du lundi au dimanche |
 | Phénix | Série réparée, ou série de 3 jours reconstruite après une rupture |
 | Bien hydraté | Hydratation atteinte 7 jours d'affilée |
 | Marcheur | 70 000 pas sur 7 jours glissants |
 | Lecteur, Rat de bibliothèque | 10 puis 50 chapitres lus au total |
 | Couche-tôt | 5 couchers à l'heure |
-| Marmotte | 7 nuits d'au moins 7 h 30 |
+| Marmotte | 7 nuits d'au moins 7 h 30, quelle que soit la cible réglée |
 | Détox | Temps d'écran respecté 7 jours d'affilée |
-| Athlète | 10 cycles de sport terminés |
+| Athlète | 10 cycles de sport terminés ; un cycle sans aucune séance ne compte pas |
+
+Un badge obtenu ne se reprend pas : le temps d'écran du jour n'aide donc à en gagner un qu'à la clôture.
 
 ## 5. La mascotte
 
@@ -187,8 +200,8 @@ rétrécit jamais.
 | `ASLEEP` | Pendant les heures de silence |
 | `NEUTRAL` | Début de journée, peu d'objectifs atteints |
 | `HAPPY` | Au moins la moitié du seuil atteinte |
-| `RADIANT` | Journée validée (encore plus démonstrative si parfaite) |
-| `WILTING` | Après 18 h, journée non validée et série en danger ; ou lendemain d'une série perdue |
+| `RADIANT` | Journée validée ; un halo l'entoure en plus si elle est parfaite |
+| `WILTING` | Après 18 h, journée non validée et série en danger ; ou lendemain d'une série perdue, jusqu'au premier objectif atteint |
 
 En mode pause, elle se repose : ses répliques ne réclament rien, elle ne fane pas et n'est jamais radieuse.
 
@@ -204,9 +217,13 @@ seule, textes variés, jamais de rappel pour un objectif déjà atteint, retrait
 - Trois intensités : Douce (2 par jour), Standard (4, par défaut), Intense (6). Un jour où la série est
   en danger, une de plus.
 - Silence de 22 h 30 à l'heure de lever (7 h 30 par défaut).
-- La notification permanente et les alertes de temps d'écran en direct ne comptent pas dans le budget.
-- Quand le budget est serré, priorité : série en danger > coucher > brief du matin > rappels d'habitude >
-  retard.
+- La notification permanente et les alertes de temps d'écran en direct ne comptent pas dans le budget, et ne
+  suivent pas les heures de silence.
+- Quand le budget est serré, priorité : série en danger > coucher > bilan du dimanche > brief du matin > rappels
+  d'habitude > retard. Une place est gardée pour chaque rappel plus prioritaire encore à venir : en Standard, les
+  rappels de retard ne partent donc que si une place se libère.
+- 15 min au moins entre deux rappels, sauf pour le coucher.
+- Aucun rappel avant la fin de l'accueil, ni en mode pause.
 
 ### 6.2 Déclencheurs
 
@@ -217,12 +234,15 @@ seule, textes variés, jamais de rappel pour un objectif déjà atteint, retrait
 | `ANCHOR_SPORT` | 30 min avant l'heure habituelle de sport (18 h 00 par défaut) | Séance due et non faite | Séance faite |
 | `BEHIND_WATER` | 15 h 00 | Eau < 50 % | +1 verre |
 | `BEHIND_STEPS` | 17 h 00 | Pas < 50 % (seulement si `BEHIND_WATER` n'est pas parti) | — |
-| `STREAK_SAVER` | 21 h 00 | Journée non validée mais encore validable ; cite le chemin le plus court (« 2 verres + 1 chapitre = série sauvée ») | Jusqu'à 3, selon le chemin |
+| `STREAK_SAVER` | 21 h 00 | Journée non validée mais encore validable, ou perdue mais couverte par un gel ; cite le chemin le plus court (« 2 verres + 1 chapitre = série sauvée ») | Jusqu'à 3, selon le chemin |
 | `WIND_DOWN` | 45 min avant l'heure de coucher visée | Objectif coucher actif | — |
 | `WEEKLY_RECAP` | Dimanche 19 h 00 | Toujours | — |
+| `FAREWELL` | 45 min après l'heure de lever | Après 7 jours sans interaction (6.4) | — |
 | `FRESH_START` | Lundi 9 h 00 | Après un retrait complet (6.4) | — |
 
-Les créneaux à heure fixe, sauf `WIND_DOWN`, bougent de ±10 min d'un jour à l'autre.
+L'eau, les pas, la série, le bilan et le nouveau départ bougent de ±10 min d'un jour à l'autre. L'heure habituelle
+demande au moins 3 jours d'historique, sinon c'est celle par défaut. `STREAK_SAVER` et `WIND_DOWN` sont avancés juste
+avant le silence s'ils y tombent de peu. `FAREWELL` est le seul type qui ne se coupe pas dans les réglages.
 
 ### 6.3 Textes
 
@@ -234,11 +254,11 @@ Les créneaux à heure fixe, sauf `WIND_DOWN`, bougent de ±10 min d'un jour à 
 
 ### 6.4 Retrait
 
-- 3 jours sans aucune interaction (ni notification ouverte, ni application ouverte) : une seule
+- 3 jours sans aucune interaction (application ou notification ouverte, geste sur un widget) : une seule
   notification par jour, `STREAK_SAVER`.
 - 7 jours : « Ces rappels n'ont pas l'air de marcher, j'arrête pour l'instant », puis silence jusqu'au
-  `FRESH_START` du lundi.
-- Toute ouverture de l'application remet le compteur à zéro.
+  `FRESH_START` du lundi, qui revient chaque semaine tant que l'utilisateur ne revient pas.
+- Toute interaction remet le compteur à zéro, la fin d'une pause aussi.
 
 ### 6.5 Temps d'écran en direct
 
@@ -249,15 +269,18 @@ Quand une application suivie est ouverte :
 - la notification devient un compte à rebours (« Instagram : 6 min restantes ») ;
 - alerte aux deux tiers de la limite (« plus que 5 min ») ;
 - alerte à la limite (« Limite atteinte. L'objectif est perdu, mais la journée reste gagnable à 5/7 ») ;
-- puis une relance toutes les 5 min tant que l'application reste ouverte, trois au maximum.
+- puis une relance toutes les 5 min passées dans l'application, trois au maximum.
+
+Chaque alerte part une fois par jour et par limite, et disparaît quand on quitte l'application.
 
 ## 7. Écrans
 
 Navigation par trois onglets : **Aujourd'hui**, **Parcours**, **Réglages**.
 
 **Aujourd'hui.** En-tête : flamme et série, gels, niveau et barre d'XP. Mascotte et bulle. Jauge de
-journée (« 3/5 pour valider »), remplacée par une carte en mode pause. Sept cartes d'objectif : anneau de progression, valeur, cible, série de
-l'objectif, bouton d'action rapide. Un tap sur une carte ouvre le détail de l'objectif.
+journée (« 3/5 pour valider »), remplacée par une carte en mode pause. Une carte par objectif actif : anneau de
+progression, valeur, cible, série de l'objectif, bouton d'action rapide. Selon le jour, une carte en plus : coffre à
+ouvrir, séance vue par la montre, plan de la semaine. Un tap sur une carte ouvre le détail de l'objectif.
 
 **Détail d'un objectif.** Saisie complète du jour (et d'hier), courbe des 7 et 30 derniers jours, série,
 record, taux de réussite sur 30 jours. Particularités : suggestions de la montre et étape due (sport),
@@ -265,32 +288,33 @@ saisie manuelle des heures (sommeil, coucher), liste des applications et de leur
 livre en cours (lecture), heure de dernière synchro (pas).
 
 **Parcours.** Niveau, stade de la plante et XP ; calendrier du mois coloré par résultat de journée ;
-série en cours, record, gels ; séries par objectif ; badges ; bilans hebdomadaires.
+série en cours, record, gels, engagement ; séries par objectif ; badges ; bilans hebdomadaires.
 
 **Réglages.** Objectifs (activation, cibles, seuil de validation), cycle de sport, applications suivies,
 notifications (intensité, heures de silence), rythme (lever, coucher visé), mode pause, état des
 autorisations et des sources, export / import, à propos.
 
 **Accueil au premier lancement.** Bienvenue et prénom → objectifs et cibles → rythme (lever, coucher) →
-engagement (« Je m'engage » sur une série de 7, 14 ou 30 jours) → autorisations (notifications,
-Health Connect, accès aux statistiques d'usage, alarmes exactes) → réglages HyperOS (démarrage
-automatique, batterie sans restriction) → activation de la synchro Health Connect dans Mi Fitness →
-proposition d'ajouter le widget → « graine plantée », +20 XP.
+engagement (« Je m'engage » sur une série de 7, 14 ou 30 jours, ou « Pas maintenant ») → autorisations
+(notifications, Health Connect, accès aux statistiques d'usage ; les alarmes exactes sont accordées d'office) →
+réglages HyperOS (batterie sans restriction, puis démarrage automatique) → activation de la synchro Health Connect
+dans Mi Fitness → proposition d'ajouter le widget → « graine plantée », +20 XP.
 
-**Célébrations.** Retour immédiat à chaque action (animation, vibration). Plein écran pour : journée
-validée (la flamme prend +1), journée parfaite, coffre, passage de niveau, badge, palier de série,
-série réparée.
+**Célébrations.** Retour immédiat à chaque action (animation, vibration). Un objectif atteint s'annonce dans un
+bandeau. Plein écran pour : journée validée (la flamme prend +1), journée parfaite, coffre, passage de niveau, badge,
+palier de série, série réparée, gel gagné, gel consommé, et lendemain d'une série perdue (sans reproche).
 
 **Bilan hebdomadaire.** Dimanche soir : semaine comparée à la précédente pour chaque objectif, objectif
-le plus faible, et un plan « si… alors… » à choisir pour la semaine suivante.
+le plus faible, et un plan « si… alors… » à choisir pour la semaine suivante, rappelé le lundi sur Aujourd'hui.
 
 ## 8. Widgets
 
 **Aujourd'hui (4×2).** Mascotte (humeur du moment), série, « n/7 », un anneau par objectif, et trois
-boutons : +1 verre, +1 chapitre, séance faite. Un tap ailleurs ouvre l'application. En mode pause, « En pause »
+boutons : +1 verre, +1 chapitre, séance faite (une case cochée un jour de repos ou une fois la séance notée). Sa
+hauteur se règle de une à trois cases. Un tap ailleurs ouvre l'application. En mode pause, « En pause »
 remplace le compte.
 
-**Verre d'eau (2×1).** Jauge du jour et gros bouton « +25 cL ».
+**Verre d'eau (2×1).** Jauge du jour et gros bouton « +25 cL ». Sa largeur se règle.
 
 Les deux se mettent à jour après chaque action, chaque synchro et au changement de jour.
 
@@ -310,9 +334,12 @@ Les deux se mettent à jour après chaque action, chaque synchro et au changemen
 Couleur par objectif : Pas `#4CAF6A`, Temps d'écran `#FF6B5E`, Lecture `#F2A541`, Sport `#FF8A3D`,
 Sommeil `#7B6CF6`, Coucher `#5567D8`, Hydratation `#4DB6F5`.
 
-Typographie Nunito (embarquée). Cartes à coins de 20 dp, boutons de 16 dp avec une tranche de 4 dp qui
-s'écrase à l'appui, anneaux épais à bouts ronds. Animations à ressort, courtes ; vibration à chaque
-validation. Respect du réglage système « réduire les animations ».
+S'y ajoutent un texte secondaire (`#5A665B` clair, `#A9B5A8` sombre) et une encre foncée (`#14201A`) pour les textes
+posés sur une couleur vive : le blanc y serait illisible.
+
+Typographie Nunito (embarquée) ; les widgets, eux, n'ont que la police du système. Cartes à coins de 20 dp, boutons
+de 16 dp avec une tranche de 4 dp qui s'écrase à l'appui, anneaux épais à bouts ronds. Animations à ressort,
+courtes ; vibration à chaque validation. Respect du réglage système « réduire les animations ».
 
 ## 10. Hors périmètre de la V1
 
