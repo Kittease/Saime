@@ -9,7 +9,7 @@
 
     <!-- Bienvenue -->
     <string name="onboarding_welcome_title">Bienvenue dans Saime</string>
-    <string name="onboarding_welcome_line">Salut, je suis Saime. Je note tes habitudes et je te les rappelle.</string>
+    <string name="onboarding_welcome_line">Salut, je suis Saime. Je note ce que tu fais et je te rappelle le reste.</string>
     <string name="onboarding_welcome_text">Tu choisis des objectifs, Saime les suit chaque jour. Tes données restent sur ton téléphone.</string>
 
     <!-- Objectifs -->
