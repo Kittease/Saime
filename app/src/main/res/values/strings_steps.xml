@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Détail des pas (ui.goal.steps). Les espaces insécables (\u00A0) gardent un nombre et son unité sur la même ligne. -->
+<resources>
+    <string name="steps_amount">%1$,d\u00A0/\u00A0%2$,d\u00A0pas</string>
+    <!-- Le second paramètre est une durée : « 35 min », « 1 h 05 ». -->
+    <plurals name="steps_remaining">
+        <item quantity="one">Encore %1$,d\u00A0pas, environ %2$s de marche</item>
+        <item quantity="many">Encore %1$,d\u00A0pas, environ %2$s de marche</item>
+        <item quantity="other">Encore %1$,d\u00A0pas, environ %2$s de marche</item>
+    </plurals>
+    <string name="steps_reached">Objectif atteint\u00A0!</string>
+    <string name="steps_none_today">Aucun pas reçu aujourd\'hui</string>
+    <string name="steps_last_data">Dernière donnée reçue à %1$s</string>
+    <string name="steps_last_data_yesterday">Dernière donnée reçue hier à %1$s</string>
+
+    <!-- Mesure ancienne ou absente -->
+    <string name="steps_sync_title">Ta montre a peut-être du retard</string>
+    <string name="steps_sync_advice">Elle n\'envoie souvent tes pas qu\'à l\'ouverture de Mi Fitness. Ouvre-le pour forcer la synchro, puis reviens ici.</string>
+    <string name="steps_sync_open">Ouvrir Mi Fitness</string>
+    <string name="steps_sync_not_installed">C\'est Mi Fitness qui transmet les pas de ta montre, et il n\'est pas installé sur ce téléphone.</string>
+
+    <!-- Accès à Santé Connect -->
+    <string name="steps_access_title">Je ne vois pas tes pas</string>
+    <string name="steps_access_explanation">Ta montre les range dans Santé Connect, et je n\'ai pas le droit de les lire. Autorise-moi, et ton total s\'affichera ici.</string>
+    <string name="steps_access_request">Autoriser</string>
+    <string name="steps_access_refused">Si la demande ne s\'affiche plus, ouvre Santé Connect, choisis Saime dans les applis, puis autorise les pas.</string>
+    <string name="steps_access_settings">Ouvrir Santé Connect</string>
+</resources>

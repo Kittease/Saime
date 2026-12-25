@@ -487,6 +487,7 @@ par `--ez clear true`. La clé `healthConnect` de `DUMP` donne l'accès, les aut
 source. `HEALTH_SLEEP` suit le même principe avec `WRITE_SLEEP`, que `pm grant` suffit à accorder : le sommeil n'est pas lu
 par agrégat. De même pour `HEALTH_EXERCISE` avec `WRITE_EXERCISE`. La clé `suggestions` de `DUMP` liste les séances en attente
 d'une réponse.
+La clé `steps` de `DUMP` liste les mesures de pas d'hier et d'aujourd'hui, avec l'heure de leur dernière donnée.
 
 | Scénario | État |
 |---|---|
