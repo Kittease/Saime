@@ -239,12 +239,30 @@ class DayEvaluatorTest {
         assertEquals(GoalStatus.UNKNOWN, goal(GoalId.SLEEP_DURATION).status)
 
     @Test
-    fun `sommeil - non atteint à 449 min, atteint à 450 min`() {
+    fun `sommeil - raté dès le matin à 449 min, atteint à 450 min`() {
         val short = goal(GoalId.SLEEP_DURATION, sleep(449))
-        assertEquals(GoalStatus.PENDING, short.status)
+        assertEquals(GoalStatus.MISSED, short.status)
         assertTrue(short.halfDone)
+        assertTrue(short.nightTooShort)
         assertEquals(GoalStatus.MISSED, goal(GoalId.SLEEP_DURATION, sleep(449), closed = true).status)
         assertEquals(GoalStatus.MET, goal(GoalId.SLEEP_DURATION, sleep(450)).status)
+    }
+
+    @Test
+    fun `sommeil - 6 h pour une cible de 7 h 30 sont ratées tout de suite, d'où que vienne la mesure`() {
+        for (source in listOf(EntrySource.HEALTH_CONNECT, EntrySource.MANUAL, EntrySource.DEBUG)) {
+            val progress = goal(GoalId.SLEEP_DURATION, sleep(360, source))
+            assertEquals(GoalStatus.MISSED, progress.status, "$source")
+            assertEquals(0.8f, progress.ratio, "$source")
+        }
+    }
+
+    @Test
+    fun `sommeil - une nuit jamais reçue est ratée à la clôture, sans être trop courte`() {
+        assertFalse(goal(GoalId.SLEEP_DURATION).nightTooShort)
+        assertFalse(goal(GoalId.SLEEP_DURATION, closed = true).nightTooShort)
+        assertFalse(goal(GoalId.SLEEP_DURATION, sleep(450)).nightTooShort)
+        assertFalse(goal(GoalId.BEDTIME, bedtime("23:16")).nightTooShort)
     }
 
     @Test

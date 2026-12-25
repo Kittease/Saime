@@ -136,9 +136,7 @@ object WeeklyRecapEngine {
         return when (progress.status) {
             GoalStatus.MET, GoalStatus.ON_TRACK -> true
             GoalStatus.MISSED -> false
-            // Une nuit trop courte reste `PENDING` jusqu'à la clôture, mais elle est passée.
-            GoalStatus.PENDING -> if (closed || goal == GoalId.SLEEP_DURATION) false else null
-            GoalStatus.UNKNOWN -> if (closed) false else null
+            GoalStatus.PENDING, GoalStatus.UNKNOWN -> if (closed) false else null
         }
     }
 }

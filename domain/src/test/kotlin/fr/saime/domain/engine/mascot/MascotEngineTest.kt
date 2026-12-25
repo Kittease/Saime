@@ -230,11 +230,11 @@ class MascotEngineTest {
     }
 
     @Test
-    fun `une nuit trop courte est perdue même si elle reste en attente`() {
+    fun `une nuit trop courte est perdue, le seuil peut devenir hors d'atteinte`() {
         val goals = listOf(
             goal(GoalId.SCREEN_TIME, MISSED),
             goal(GoalId.BEDTIME, MISSED),
-            goal(GoalId.SLEEP_DURATION, PENDING, ratio = 0.9f),
+            goal(GoalId.SLEEP_DURATION, MISSED, ratio = 0.9f),
         ) + listOf(GoalId.STEPS, GoalId.READING, GoalId.SPORT, GoalId.WATER).map { goal(it, PENDING) }
         assertEquals(MascotSituation.OUT_OF_REACH, state(day(goals), at(14)).situation)
         assertEquals(MascotSituation.SLOW_START, state(day(goals, threshold = 4), at(14)).situation)
@@ -258,7 +258,7 @@ class MascotEngineTest {
     @Test
     fun `elle propose l'objectif le plus avancé, à égalité le plus vite fait, jamais une nuit passée`() {
         fun idea(vararg goals: GoalProgress): String {
-            val today = day(goals.toList(), threshold = goals.size)
+            val today = day(goals.toList(), threshold = goals.count { it.status != MISSED })
             val states = (0L..7L).map { state(today.copy(date = date.plusDays(it)), at(14)) }
             return states.single { it.line.id == "slow_start_1" }.line.text
         }
@@ -267,6 +267,7 @@ class MascotEngineTest {
         val steps = goal(GoalId.STEPS, PENDING, ratio = 0.8f)
         assertContains(idea(screen, goal(GoalId.READING, PENDING), water), "un verre d'eau")
         assertContains(idea(screen, steps, water), "quelques pas")
+        assertContains(idea(screen, goal(GoalId.SLEEP_DURATION, MISSED, ratio = 0.9f), water), "un verre d'eau")
         assertContains(idea(screen, goal(GoalId.SLEEP_DURATION, UNKNOWN), goal(GoalId.SPORT, PENDING)), "la séance du jour")
         assertContains(idea(screen, goal(GoalId.SLEEP_DURATION, UNKNOWN)), "une synchro de la montre")
     }

@@ -238,7 +238,7 @@ class WeeklyRecapEngineTest {
                 SCREEN_TIME to ON_TRACK,
                 READING to MET,
                 SPORT to PENDING,
-                SLEEP_DURATION to PENDING,
+                SLEEP_DURATION to MISSED,
                 BEDTIME to MISSED,
                 WATER to PENDING,
             ),

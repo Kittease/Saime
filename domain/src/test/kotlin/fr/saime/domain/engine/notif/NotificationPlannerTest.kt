@@ -361,7 +361,7 @@ class NotificationPlannerTest {
 
     @Test
     fun `série en danger - une nuit trop courte, un coucher tardif ou une donnée absente ne se rattrapent pas`() {
-        // Nuit de 5 h (encore PENDING), coucher raté, limite d'écran dépassée : 4 objectifs possibles au mieux.
+        // Nuit de 5 h, coucher raté, limite d'écran dépassée : 4 objectifs possibles au mieux.
         val lost = day(waterMl = 1_750, sleepMinutes = 300, bedtimeMinutes = 800, screenMinutes = 40)
         assertNull(rescuePath(lost, READY, minutesLeft = 900))
         val unknown = day(waterMl = 1_750, steps = null, sleepMinutes = null, bedtimeMinutes = null)

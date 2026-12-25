@@ -177,6 +177,20 @@ class RefreshDayTest {
     // --- Clôture
 
     @Test
+    fun `une nuit trop courte est ratée le matin même, et son XP partiel arrive à la clôture`() = runTest {
+        entries.put(entry(GoalId.SLEEP_DURATION, day1, 360.0, EntrySource.HEALTH_CONNECT, EntryKeys.NIGHT))
+
+        val morning = refreshOn(day1, hour = 8)
+        assertEquals(GoalStatus.MISSED, morning.today.status(GoalId.SLEEP_DURATION))
+        assertEquals(0, morning.today.xp)
+
+        refreshOn(day2, hour = 8)
+        val closed = days.getRange(day1..day1).single()
+        assertEquals(GoalStatus.MISSED, closed.status(GoalId.SLEEP_DURATION))
+        assertEquals(5, closed.xp)
+    }
+
+    @Test
     fun `à minuit la veille est clôturée une fois, le cycle avance une fois, le temps d'écran devient atteint`() =
         runTest {
             meet(day1, GoalId.SCREEN_TIME, GoalId.WATER)

@@ -47,24 +47,30 @@ object DayEvaluator {
             GoalId.SCREEN_TIME -> screenTime(settings.trackedApps, entries)
             GoalId.READING -> atLeast(goal, entries.sumOf { it.value }, targets.readingChapters)
             GoalId.SPORT -> sport(sessions = entries.size, dueStep)
-            GoalId.SLEEP_DURATION -> atLeast(goal, entries.preferred()?.value, targets.sleepMinutes)
+            // La nuit est finie quand sa mesure arrive : trop courte, elle ne se rattrape plus.
+            GoalId.SLEEP_DURATION ->
+                atLeast(goal, entries.preferred()?.value, targets.sleepMinutes, below = GoalStatus.MISSED)
             GoalId.BEDTIME -> bedtime(settings, entries.preferred()?.value)
             GoalId.WATER -> atLeast(goal, entries.sumOf { it.value }, targets.waterMl)
         }
     }
 
-    /** Objectif à atteindre en montant ; [value] est `null` tant que la donnée automatique manque. */
+    /**
+     * Objectif à atteindre en montant ; [value] est `null` tant que la donnée automatique manque. [below] : état sous
+     * la cible, avant la clôture.
+     */
     private fun atLeast(
         goal: GoalId,
         value: Double?,
         target: Int,
         detail: Map<String, String> = emptyMap(),
+        below: GoalStatus = GoalStatus.PENDING,
     ) = GoalProgress(
         goal = goal,
         status = when {
             value == null -> GoalStatus.UNKNOWN
             value >= target -> GoalStatus.MET
-            else -> GoalStatus.PENDING
+            else -> below
         },
         value = value ?: 0.0,
         target = target.toDouble(),

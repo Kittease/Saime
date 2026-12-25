@@ -46,8 +46,9 @@ Un objectif désactivé disparaît de l'écran et ne compte plus dans la journé
 - `MET` : atteint.
 - `ON_TRACK` : propre au temps d'écran, « sous la limite pour l'instant ». Il compte comme atteint
   pendant la journée et devient `MET` à minuit.
-- `MISSED` : raté. Immédiat pour le temps d'écran (limite dépassée) et le coucher ; pour les autres,
-  c'est ce que devient `PENDING` à la clôture de la journée.
+- `MISSED` : raté. Immédiat pour le temps d'écran (limite dépassée), le coucher et le sommeil (la nuit
+  mesurée est finie, une sieste ne la rattrape pas) ; pour les autres, c'est ce que devient `PENDING` à la
+  clôture de la journée. Une nuit sous la cible s'affiche « Nuit trop courte » plutôt que « Raté ».
 - `UNKNOWN` : donnée automatique pas encore reçue (par exemple la nuit pas encore synchronisée).
   Compte comme non atteint tant que la donnée manque.
 
@@ -137,7 +138,7 @@ un zéro tout seul.
 - +20 XP quand la journée est validée, +30 XP de plus quand elle est parfaite ;
 - le tout doublé un jour de « retour gagnant ».
 
-L'XP du temps d'écran n'est compté qu'à la clôture. L'XP ne baisse jamais par punition.
+L'XP du temps d'écran et l'XP partiel ne sont comptés qu'à la clôture. L'XP ne baisse jamais par punition.
 
 **Bonus ponctuels** : 20 XP à la fin de l'accueil (« graine plantée », pour ne pas démarrer à zéro),
 contenu des coffres.

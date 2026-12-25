@@ -43,14 +43,15 @@ object XpEngine {
      *
      * Avant la clôture, le temps d'écran peut encore se perdre : il ne rapporte rien, et les bonus de journée ne
      * sont comptés que si les autres objectifs suffisent à les obtenir. L'XP affiché ne peut donc pas baisser
-     * parce qu'une limite est dépassée en soirée.
+     * parce qu'une limite est dépassée en soirée. L'XP partiel attend lui aussi la clôture : une nuit trop courte est
+     * ratée dès le matin, mais une correction peut encore la changer.
      *
      * La pause ne concerne que la série : un objectif atteint pendant une pause rapporte son XP.
      */
     fun dayXp(day: DaySummary, comeback: Boolean): Int {
         val settled = day.goals.filter { day.closed || it.goal != GoalId.SCREEN_TIME }
         val met = settled.count { it.isMet }
-        var xp = settled.sumOf { goalXp(it) }
+        var xp = settled.sumOf { goalXp(it, day.closed) }
         if (met > 0 && met >= day.threshold) xp += DAY_VALIDATED_XP
         if (met > 0 && met == day.goals.size) xp += DAY_PERFECT_XP
         return if (comeback) xp * COMEBACK_FACTOR else xp
@@ -83,9 +84,9 @@ object XpEngine {
         else -> PlantStage.BLOOMING_TREE
     }
 
-    private fun goalXp(goal: GoalProgress): Int = when {
+    private fun goalXp(goal: GoalProgress, closed: Boolean): Int = when {
         goal.isMet -> GOAL_MET_XP
-        goal.status == GoalStatus.MISSED && goal.halfDone -> GOAL_HALF_DONE_XP
+        closed && goal.status == GoalStatus.MISSED && goal.halfDone -> GOAL_HALF_DONE_XP
         else -> 0
     }
 

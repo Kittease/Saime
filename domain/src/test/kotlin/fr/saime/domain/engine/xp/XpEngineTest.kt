@@ -126,6 +126,14 @@ class XpEngineTest {
     }
 
     @Test
+    fun `une nuit trop courte est ratée dès le matin, son XP partiel attend la clôture`() {
+        val morning = day(listOf(goal(GoalId.SLEEP_DURATION, MISSED, halfDone = true)), closed = false)
+        assertEquals(0, xp(morning))
+        assertEquals(0, xp(morning, comeback = true))
+        assertEquals(5, xp(morning.copy(closed = true)))
+    }
+
+    @Test
     fun `le seuil de la journée décide du bonus`() {
         assertEquals(30 + 20, xp(closedDay(3).copy(threshold = 3)))
         assertEquals(60, xp(closedDay(6).copy(threshold = 7)))

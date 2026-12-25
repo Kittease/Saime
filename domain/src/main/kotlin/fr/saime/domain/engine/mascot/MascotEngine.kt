@@ -117,7 +117,7 @@ object MascotEngine {
         private val halfway = today.activeCount > 0 && today.metCount * 2 >= today.threshold
         private val streakInDanger = streak.atRisk && time >= EVENING
         private val afterBreak = streak.lostYesterday && !today.paused && today.goals.none { it.earned }
-        private val reachable = today.goals.count { !it.lost } >= today.threshold
+        private val reachable = today.goals.count { it.status != GoalStatus.MISSED } >= today.threshold
 
         fun mood(): MascotMood = when {
             quiet -> MascotMood.ASLEEP
@@ -145,7 +145,7 @@ object MascotEngine {
 
     /** L'objectif à proposer : le plus avancé, et à égalité le plus vite fait. */
     private fun nextIdea(goals: List<GoalProgress>): GoalId? {
-        val open = goals.filter { !it.lost && it.status in setOf(GoalStatus.PENDING, GoalStatus.UNKNOWN) }
+        val open = goals.filter { it.status == GoalStatus.PENDING || it.status == GoalStatus.UNKNOWN }
         return QUICKEST_FIRST.mapNotNull { id -> open.find { it.goal == id } }.maxByOrNull { it.ratio }?.goal
     }
 
@@ -176,10 +176,6 @@ private val StreakResult.lostYesterday: Boolean
  */
 private val GoalProgress.earned: Boolean
     get() = status == GoalStatus.MET && !(goal == GoalId.SPORT && target <= 0 && value <= 0)
-
-/** Ne peut plus être atteint : une nuit trop courte reste `PENDING` jusqu'à la clôture, mais elle est passée. */
-private val GoalProgress.lost: Boolean
-    get() = status == GoalStatus.MISSED || (goal == GoalId.SLEEP_DURATION && status == GoalStatus.PENDING)
 
 /** Du début du silence à l'heure de lever, que le silence commence avant ou après minuit. */
 private fun Settings.isQuiet(time: LocalTime): Boolean {

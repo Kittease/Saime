@@ -399,6 +399,16 @@ class UserActionsTest {
     }
 
     @Test
+    fun `corriger une nuit trop courte à 7 h 40 la fait passer de ratée à atteinte`() = runTest {
+        watchNight()
+        assertEquals(GoalStatus.MISSED, refreshDay().today.goal(GoalId.SLEEP_DURATION).status)
+
+        assertEquals(GoalStatus.MET, night.saveNight(sleepMinutes = 460).goal(GoalId.SLEEP_DURATION).status)
+
+        assertEquals(GoalStatus.MISSED, night.clearCorrection().goal(GoalId.SLEEP_DURATION).status)
+    }
+
+    @Test
     fun `corriger seulement la durée laisse le coucher de la montre`() = runTest {
         watchNight()
         night.saveNight(sleepMinutes = 400)
