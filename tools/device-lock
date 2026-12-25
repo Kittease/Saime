@@ -1,0 +1,80 @@
+#!/bin/sh
+# Verrou d'accès au téléphone, partagé par tous les agents (un seul téléphone en ADB).
+#
+#   tools/device-lock acquire SAIME-12   attend son tour (20 min max), puis prend le verrou
+#   tools/device-lock release SAIME-12   rend le verrou (seulement si on le détient)
+#   tools/device-lock status             affiche le détenteur
+#
+# Un verrou vieux de plus de 15 minutes est considéré abandonné et peut être repris :
+# garde donc tes passages sur le téléphone courts, et relance `acquire` pour le prolonger.
+set -eu
+
+LOCK_DIR="${SAIME_DEVICE_LOCK:-/tmp/saime-device.lock}"
+STALE_AFTER=900
+WAIT_MAX=1200
+
+cmd="${1:-status}"
+owner="${2:-}"
+
+holder() { cat "$LOCK_DIR/owner" 2>/dev/null || echo "?"; }
+age() {
+  now=$(date +%s)
+  then=$(cat "$LOCK_DIR/since" 2>/dev/null || echo "$now")
+  echo $((now - then))
+}
+take() {
+  if mkdir "$LOCK_DIR" 2>/dev/null; then
+    echo "$owner" > "$LOCK_DIR/owner"
+    date +%s > "$LOCK_DIR/since"
+    return 0
+  fi
+  return 1
+}
+
+case "$cmd" in
+  acquire)
+    [ -n "$owner" ] || { echo "usage: device-lock acquire TICKET" >&2; exit 2; }
+    waited=0
+    while :; do
+      if [ -d "$LOCK_DIR" ] && [ "$(holder)" = "$owner" ]; then
+        date +%s > "$LOCK_DIR/since"
+        echo "verrou prolongé pour $owner"
+        exit 0
+      fi
+      if take; then
+        echo "verrou pris par $owner"
+        exit 0
+      fi
+      if [ "$(age)" -gt "$STALE_AFTER" ]; then
+        echo "verrou abandonné par $(holder) depuis $(age)s : repris" >&2
+        rm -rf "$LOCK_DIR"
+        continue
+      fi
+      if [ "$waited" -ge "$WAIT_MAX" ]; then
+        echo "téléphone toujours occupé par $(holder) après ${WAIT_MAX}s" >&2
+        exit 1
+      fi
+      sleep 5
+      waited=$((waited + 5))
+    done
+    ;;
+  release)
+    if [ -d "$LOCK_DIR" ] && { [ -z "$owner" ] || [ "$(holder)" = "$owner" ]; }; then
+      rm -rf "$LOCK_DIR"
+      echo "verrou rendu"
+    else
+      echo "verrou non détenu par ${owner:-personne} (détenteur : $(holder))" >&2
+    fi
+    ;;
+  status)
+    if [ -d "$LOCK_DIR" ]; then
+      echo "occupé par $(holder) depuis $(age)s"
+    else
+      echo "libre"
+    fi
+    ;;
+  *)
+    echo "usage: device-lock acquire|release|status [TICKET]" >&2
+    exit 2
+    ;;
+esac

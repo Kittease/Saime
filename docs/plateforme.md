@@ -1,0 +1,187 @@
+# Saime — faits de plateforme
+
+Résultat de la recherche technique du 25 décembre 2026. Chaque fait porte son niveau de preuve :
+**[T]** lu sur le téléphone ou la machine, **[O]** documentation officielle, **[C]** source
+communautaire, **[?]** non vérifié — à confirmer par le premier ticket qui s'en sert, qui met alors ce
+document à jour.
+
+## 1. Environnement
+
+- Téléphone : Xiaomi 15 Ultra (25010PN30G), Android 17, SDK 37.0, HyperOS OS4.0.8.0, 1440×3200 à 600 dpi [T].
+- « Débogage USB (paramètres de sécurité) » et « Installer via USB » sont activés : `adb install` et
+  `adb shell input tap` fonctionnent [T]. L'écran reste allumé tant que le téléphone est branché [T].
+- Mac : le `java` du PATH est OpenJDK 27. Le JDK 21 à utiliser est
+  `/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home` [T].
+- SDK Android : `/opt/homebrew/share/android-commandlinetools`, avec `platforms/android-37.0`,
+  `build-tools/37.0.0` et `platform-tools` installés [T]. Pas d'Android Studio, pas de Gradle système.
+- `sdkmanager` est une surcouche dépréciée du nouvel outil `android` (`android sdk install …`) [T].
+
+## 2. Versions à utiliser
+
+Dernières versions stables relevées dans les métadonnées Maven.
+
+| Composant | Version |
+|---|---|
+| Android Gradle Plugin | 9.5.3 |
+| Gradle | 9.8.2 |
+| Kotlin, plugin Compose (`org.jetbrains.kotlin.plugin.compose`) | 2.5.0 |
+| KSP | 2.3.16 |
+| Compose BOM | 2026.12.00 |
+| Glance (`glance-appwidget`, `glance-material3`) | 1.2.0 |
+| Health Connect (`connect-client`) | 1.1.0 |
+| Room | 2.8.5 |
+| Hilt / androidx.hilt | 2.61 / 1.4.0 |
+| WorkManager | 2.12.0 |
+| Navigation Compose | 2.10.2 |
+| DataStore | 1.3.0 |
+| kotlinx-serialization / coroutines | 1.13.0 / 1.11.0 |
+| core-splashscreen, core-ktx, activity-compose, lifecycle | 1.2.0, 1.20.0, 1.13.1, 2.11.1 |
+| JUnit 4 / Jupiter, Turbine, Robolectric, MockK | 4.13.2 / 6.1.3, 1.2.1, 4.18.1, 1.14.13 |
+
+- `compileSdk = 37`, `targetSdk = 37`, `minSdk = 34`.
+- AGP 9.5 demande Gradle ≥ 9.6 et un JDK ≥ 17. Le Kotlin Android est intégré à AGP 9 : ne pas appliquer
+  `org.jetbrains.kotlin.android`. kapt est incompatible : KSP uniquement [O].
+- Kotlin 2.5.0 est officiellement testé jusqu'à AGP 9.4.1 : un avertissement est possible avec 9.5.3 [?].
+  Solution de repli entièrement dans la matrice testée : **AGP 9.4.1**.
+- Dates et heures : `java.time` suffit (`minSdk 34`), pas besoin de kotlinx-datetime.
+
+### Construire sans Android Studio
+
+```sh
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+```
+
+Amorcer le wrapper : télécharger `https://services.gradle.org/distributions/gradle-9.8.2-bin.zip` dans un
+dossier temporaire et lancer `<dossier>/bin/gradle wrapper --gradle-version 9.8.2`. L'outil `android`
+propose aussi `android create empty-activity` (gabarit AGP 9) : en vérifier et fixer les versions [?].
+
+## 3. Health Connect
+
+Manifeste :
+
+```xml
+<uses-permission android:name="android.permission.health.READ_STEPS"/>
+<uses-permission android:name="android.permission.health.READ_SLEEP"/>
+<uses-permission android:name="android.permission.health.READ_EXERCISE"/>
+<uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"/>
+<uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY"/>
+
+<activity-alias android:name="ViewPermissionUsageActivity" android:exported="true"
+    android:targetActivity=".PermissionsRationaleActivity"
+    android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+  <intent-filter>
+    <action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/>
+    <category android:name="android.intent.category.HEALTH_PERMISSIONS"/>
+  </intent-filter>
+</activity-alias>
+```
+
+- **Pas** : `aggregate(AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(début, fin)))`
+  avec des `LocalDateTime`. L'agrégation dédoublonne entre applications ; `readRecords` non [O].
+- **Attention au double comptage** : dès qu'une application détient `READ_STEPS`, Health Connect
+  enregistre aussi les pas du téléphone lui-même. Pour ne compter que la montre, filtrer sur l'origine
+  Mi Fitness : `dataOriginFilter = setOf(DataOrigin("com.xiaomi.wearable"))` [O].
+- **Sommeil et exercices** : `readRecords(SleepSessionRecord)` (avec `.stages`),
+  `readRecords(ExerciseSessionRecord)` (avec le type d'exercice). Pagination par `pageToken`.
+- **Historique** : 30 jours avant le premier accord, sauf avec `READ_HEALTH_DATA_HISTORY` [O].
+- **Lecture en arrière-plan** : `READ_HEALTH_DATA_IN_BACKGROUND` et vérification de la fonctionnalité
+  `FEATURE_READ_HEALTH_DATA_IN_BACKGROUND` [O].
+- **Limites** sur ce téléphone : 1 000 lectures par quart d'heure au premier plan, 300 en arrière-plan,
+  5 000 par jour [T].
+- **Accord en ADB** : ces autorisations sont de niveau `dangerous` ici, donc
+  `adb shell pm grant fr.saime.app android.permission.health.READ_STEPS` devrait fonctionner [?].
+  L'alias d'activité ci-dessus doit exister pour qu'un accord soit possible [O].
+- État de Health Connect : `adb shell dumpsys healthconnect`.
+
+## 4. Mi Fitness → Health Connect
+
+- **La synchro n'est pas activée sur ce téléphone** : Mi Fitness 3.60.0i déclare l'écriture des pas, du
+  sommeil, des exercices (et distance, calories, fréquence cardiaque…), aucune n'est accordée, et aucune
+  application n'a encore écrit de donnée dans Health Connect [T].
+- Activation : Mi Fitness → Profil → Données tierces → Health Connect → Connecter, puis accorder les
+  types de données. Mettre ensuite Mi Fitness en tête des sources d'activité et de sommeil dans
+  Health Connect [C].
+- Comportement : les données sont écrites après chaque synchro montre → application. Les retours
+  d'utilisateurs la disent irrégulière, souvent déclenchée seulement à l'ouverture de Mi Fitness [C].
+  Délai et finesse des relevés de pas non documentés [?]. Mi Fitness a le démarrage automatique et un
+  service au premier plan sur ce téléphone, donc une synchro de fond est plausible mais non prouvée [T].
+
+## 5. Temps d'écran
+
+- HyperOS journalise bien `ACTIVITY_RESUMED` / `PAUSED` / `STOPPED` pour Instagram [T].
+- Utiliser `queryEvents(UsageEventsQuery.Builder(début, fin).setPackageNames(…).setEventTypes(…).build())`.
+  Ne pas utiliser `queryUsageStats` pour « aujourd'hui » : sa plage s'élargit à des tranches entières [O].
+- Calcul : partir de minuit moins une marge ; apparier chaque `RESUMED` à son `PAUSED` ou `STOPPED` par
+  instance d'activité ; couper à minuit ; fermer un intervalle ouvert à `SCREEN_NON_INTERACTIVE`,
+  `KEYGUARD_SHOWN` ou `DEVICE_SHUTDOWN`, sinon à l'instant présent.
+- Accès : `adb shell appops set fr.saime.app GET_USAGE_STATS allow` ; écran de réglage
+  `Settings.ACTION_USAGE_ACCESS_SETTINGS` [T].
+- **Détection en direct sans service d'accessibilité** : service de premier plan de type `specialUse`
+  (autorisation `FOREGROUND_SERVICE_SPECIAL_USE` et propriété
+  `android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE`), qui interroge les événements toutes les 1 à 2 s,
+  seulement quand l'écran est actif. Pas de limite de 6 heures pour ce type [O].
+- Démarrage du service autorisé depuis une activité visible, un récepteur `BOOT_COMPLETED`, une alarme
+  exacte, un tap sur une notification ou un widget [O].
+- Compte à rebours sans mise à jour chaque seconde : notification permanente avec
+  `setUsesChronometer(true)`, `setChronometerCountDown(true)` et `setWhen(échéance)`.
+
+## 6. Rappels fiables sur HyperOS
+
+- **Alarmes exactes** : `USE_EXACT_ALARM` est de niveau `normal`, accordée d'office, et convient à une
+  application installée hors Play Store [T]. Utiliser `setExactAndAllowWhileIdle` (ou `setAlarmClock`
+  pour un rappel qui ne doit pas manquer).
+- Les alarmes disparaissent au redémarrage : les reposer sur `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`,
+  `TIME_SET` et `TIMEZONE_CHANGED` [O].
+- Notifications : `adb shell pm grant fr.saime.app android.permission.POST_NOTIFICATIONS`.
+- WorkManager : période minimale de 15 min, inexacte. Pour la synchro, pas pour les rappels.
+- **Démarrage automatique** (opération MIUI 10008) :
+  - écran général : `adb shell am start -a miui.intent.action.OP_AUTO_START` [T] ;
+  - fiche de l'application : `adb shell am start -a miui.intent.action.APP_PERM_EDITOR --es extra_pkgname fr.saime.app` [T] ;
+  - `adb shell appops set fr.saime.app 10008 allow` fonctionnerait [C], non essayé [?].
+- **Mise en veille** : `adb shell dumpsys deviceidle whitelist +fr.saime.app` ; depuis l'application,
+  `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` [T].
+- **« Économie de batterie → Aucune restriction »** et **verrouillage dans les applications récentes** :
+  par l'interface uniquement [T].
+- Affichage flottant et sur écran verrouillé pour une application installée à la main : réglages par
+  défaut inconnus [?]. À vérifier après installation :
+  `adb shell am start -a android.settings.APP_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE fr.saime.app`.
+
+## 7. Widgets Glance 1.2
+
+- Actions : les lambdas (`onClick = { … }`) sont stables mais ne peuvent pas ouvrir d'activité ; sinon
+  `actionRunCallback<T>(actionParametersOf(…))` avec un `ActionCallback` sans argument, ou
+  `actionStartActivity` [O].
+- Mise à jour : `MonWidget().updateAll(context)` depuis l'application ou un travail.
+  `updateAppWidgetState` seul ne redessine pas [O].
+- Tailles : `SizeMode.Exact` (préféré par la documentation) ou `Responsive`.
+- Aperçus : `providePreview` et `GlanceAppWidgetManager.setWidgetPreviews` (environ 2 appels par heure),
+  avec un `previewImage` de repli.
+- Épinglage : `GlanceAppWidgetManager(context).requestPinGlanceAppWidget(…)`. Le lanceur HyperOS
+  (`com.miui.home`) le gère, avec une boîte de confirmation [T].
+- **Aucun moyen de poser un widget en ADB** [T]. Pour la recette : une action de debug qui demande
+  l'épinglage, puis `uiautomator dump` et `input tap` sur la confirmation, puis
+  `adb shell dumpsys appwidget | grep fr.saime.app`.
+- Android 17 : une image de widget ne doit pas dépasser 6 × largeur × hauteur octets, sous peine
+  d'`IllegalArgumentException` [O]. Garder les images de mascotte petites.
+- Un tap sur un widget quand le processus est mort pourrait exiger le démarrage automatique [?].
+
+## 8. Commandes utiles pour la recette
+
+```sh
+adb install -r -g app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n fr.saime.app/.MainActivity
+adb exec-out screencap -p > capture.png
+adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml
+adb shell input tap X Y
+adb shell cmd notification list
+adb shell dumpsys notification
+adb shell dumpsys alarm | grep -A4 fr.saime.app
+adb shell dumpsys jobscheduler | grep -A3 fr.saime.app
+adb shell cmd jobscheduler run -f fr.saime.app <id>
+adb shell dumpsys appwidget | grep fr.saime.app
+adb shell dumpsys usagestats
+adb shell dumpsys healthconnect
+adb shell appops get fr.saime.app
+adb shell cmd uimode night yes|no
+```

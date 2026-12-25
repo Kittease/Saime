@@ -1,0 +1,262 @@
+# Saime — architecture et contrats de code
+
+Référence technique partagée par tous les tickets. Le produit est décrit dans
+[conception.md](conception.md) ; les faits vérifiés sur la plateforme (versions, Health Connect,
+HyperOS, commandes ADB) sont dans [plateforme.md](plateforme.md).
+
+## 1. Vue d'ensemble
+
+```
+:domain   Kotlin pur (JVM). Modèles, moteurs de calcul, interfaces des dépôts et des sources, cas d'usage.
+          Aucune dépendance Android. Tout y est testé unitairement.
+:app      Android. Room, DataStore, Health Connect, statistiques d'usage, notifications, service de
+          veille, widgets Glance, écrans Compose, injection Hilt.
+```
+
+Identifiant d'application `fr.saime.app`, `minSdk 34`, `compileSdk` / `targetSdk` Android 17.
+Code et identifiants en anglais ; textes affichés et documentation en français.
+
+Paquets de `:domain` (`fr.saime.domain`) :
+
+| Paquet | Contenu |
+|---|---|
+| `model` | `GoalId`, `Entry`, `Settings`, `GoalProgress`, `DaySummary`, `PlayerState`… |
+| `time` | `Clock`, calcul du jour courant |
+| `repo` | Interfaces des dépôts |
+| `source` | `AutoSource` : contrat des sources automatiques |
+| `engine.day` | Évaluation des objectifs et de la journée |
+| `engine.sport` | Cycle de sport |
+| `engine.streak` | Séries, gels, réparation |
+| `engine.xp` | XP, niveaux, coffres |
+| `engine.badge` | Badges |
+| `engine.mascot` | Humeur, stade, répliques |
+| `engine.notif` | Planificateur de notifications et textes |
+| `engine.recap` | Bilan hebdomadaire |
+| `usecase` | Actions de l'utilisateur et rafraîchissement de la journée |
+
+Paquets de `:app` (`fr.saime.app`) :
+
+| Paquet | Contenu |
+|---|---|
+| `data.db`, `data.settings` | Room, DataStore, implémentations des dépôts |
+| `data.health` | Health Connect : pas, sommeil, exercices |
+| `data.usage` | Statistiques d'usage |
+| `sync` | Rafraîchissement périodique (WorkManager), points d'entrée |
+| `notif` | Canaux, alarmes, envoi, actions |
+| `screentime` | Service de veille en direct |
+| `widget` | Widgets Glance |
+| `ui.theme`, `ui.components`, `ui.mascot` | Système de design |
+| `ui.nav` | Routes, barre d'onglets, `NavHost` |
+| `ui.today`, `ui.goal.<objectif>`, `ui.journey`, `ui.settings`, `ui.onboarding`, `ui.celebration`, `ui.recap` | Écrans |
+| `debug` (source set `debug`) | Outils pilotables en ADB |
+
+## 2. Modèle de domaine
+
+Les signatures ci-dessous sont le contrat : le ticket « Modèle de domaine » les crée telles quelles,
+les autres s'appuient dessus. Un ticket peut ajouter des types dans son propre paquet ; il ne change un
+type partagé que si c'est indispensable, et le signale.
+
+```kotlin
+enum class GoalId { STEPS, SCREEN_TIME, READING, SPORT, SLEEP_DURATION, BEDTIME, WATER }
+
+enum class EntrySource { MANUAL, HEALTH_CONNECT, USAGE_STATS, DEBUG }
+
+/** Une mesure. Tout ce que l'app sait d'une journée est une liste d'entrées. */
+data class Entry(
+    val id: Long = 0,
+    val goal: GoalId,
+    val date: LocalDate,              // jour pour lequel l'entrée compte
+    val at: Instant,                  // moment de l'événement
+    val value: Double,                // unité selon l'objectif, voir tableau
+    val source: EntrySource,
+    val key: String? = null,          // clé de dédoublonnage ; (goal, date, source, key) est unique si non nulle
+    val meta: Map<String, String> = emptyMap(),
+)
+```
+
+| Objectif | `value` | Lignes par jour | `key` | `meta` |
+|---|---|---|---|---|
+| `STEPS` | total de pas du jour | 1 (remplacée à chaque synchro) | `"day"` | `lastDataAt` |
+| `SCREEN_TIME` | minutes au premier plan | 1 par application | nom du paquet | `label` |
+| `READING` | chapitres (1 par tap) | n | — | `book` |
+| `SPORT` | durée en minutes (0 si inconnue) | n | id Health Connect si acceptée depuis une suggestion | `type` = `CARDIO` / `STRENGTH` |
+| `SLEEP_DURATION` | minutes endormi | 1 par source | `"night"` | `start`, `end` |
+| `BEDTIME` | minutes écoulées depuis midi la veille (23 h 10 → 670, 0 h 30 → 750) | 1 par source | `"night"` | — |
+| `WATER` | millilitres | n | — | — |
+
+Pour `STEPS`, `SLEEP_DURATION` et `BEDTIME`, une entrée `MANUAL` l'emporte sur une entrée automatique du
+même jour.
+
+```kotlin
+enum class GoalStatus { PENDING, ON_TRACK, MET, MISSED, UNKNOWN }
+
+data class GoalProgress(
+    val goal: GoalId,
+    val status: GoalStatus,
+    val value: Double,
+    val target: Double,
+    val ratio: Float,                 // 0..1, borné ; pour SCREEN_TIME et BEDTIME : part de marge consommée
+    val halfDone: Boolean,            // donne l'XP partiel
+    val detail: Map<String, String> = emptyMap(),   // ex. sport : dueStep ; écran : worstPackage
+)
+
+enum class DayOutcome { IN_PROGRESS, PERFECT, VALIDATED, FROZEN, REPAIRED, PAUSED, MISSED }
+
+data class DaySummary(
+    val date: LocalDate,
+    val goals: List<GoalProgress>,    // objectifs actifs seulement
+    val metCount: Int,                // MET + ON_TRACK
+    val activeCount: Int,
+    val threshold: Int,
+    val closed: Boolean,              // journée clôturée
+    val paused: Boolean,
+    val outcome: DayOutcome,          // rempli par le moteur de série pour les journées clôturées
+    val xp: Int,
+)
+```
+
+`Settings` regroupe tous les réglages (sérialisable avec kotlinx.serialization, valeurs par défaut =
+celles de la conception) : objectifs actifs et cibles, seuil de validation, taille du verre, tolérance
+de coucher, cycle de sport, applications suivies et limites, heure de lever, intensité des
+notifications, mode pause, prénom, engagement de série, accueil terminé, date de début.
+
+L'état qui n'est pas un réglage vit dans `PlayerState` : position dans le cycle de sport, événements de
+gel, bonus d'XP ponctuels, badges obtenus, coffres, célébrations en attente.
+
+### Horloge
+
+```kotlin
+interface Clock {
+    fun now(): Instant
+    fun zone(): ZoneId
+    fun today(): LocalDate = now().atZone(zone()).toLocalDate()
+}
+```
+
+Aucun code n'appelle `Instant.now()`, `LocalDate.now()` ou `System.currentTimeMillis()` directement :
+tout passe par `Clock`, que les outils de debug peuvent décaler.
+
+## 3. Moteurs
+
+Les moteurs sont des fonctions pures : mêmes entrées, mêmes sorties, pas d'accès disque ni d'horloge
+cachée. Ils reçoivent l'heure en paramètre.
+
+| Moteur | Entrées → sorties |
+|---|---|
+| `DayEvaluator` | réglages + entrées du jour + étape de sport due + heure → `List<GoalProgress>`, `metCount`, journée validée / parfaite |
+| `SportCycleEngine` | cycle + position + séances du jour → étape due, objectif atteint, nouvelle position à la clôture |
+| `StreakEngine` | journées clôturées (ordre chronologique) + journée en cours → résultat de chaque journée, série en cours, record, gels en stock, gels gagnés / consommés, réparation, séries par objectif |
+| `XpEngine` | journée + contexte (retour gagnant) → XP du jour ; XP total → niveau, stade, XP restant ; date → contenu du coffre |
+| `BadgeEngine` | historique + état du joueur → badges obtenus, nouveaux badges |
+| `MascotEngine` | journée + heure + état de la série → humeur, stade, réplique |
+| `NotificationPlanner` | état du jour + heure + journal des notifications + réglages → notification à envoyer maintenant (ou aucune), prochaine échéance |
+| `WeeklyRecapEngine` | deux semaines de journées → comparaison par objectif, objectif le plus faible |
+
+## 4. Dépôts et persistance
+
+Interfaces dans `:domain` (`repo`), implémentations Room / DataStore dans `:app`.
+
+| Dépôt | Rôle |
+|---|---|
+| `EntryRepository` | Ajouter, remplacer (par clé), supprimer, lire par jour ou par période ; flux observable |
+| `SettingsRepository` | `Flow<Settings>`, mise à jour atomique |
+| `DayRepository` | Journées calculées (`DaySummary`) : écrire, lire par période, flux du jour |
+| `PlayerRepository` | `PlayerState` : gels, bonus, badges, coffres, position du cycle, célébrations en attente |
+| `SuggestionRepository` | Suggestions de séance venues de la montre : en attente, acceptée, écartée |
+| `NotificationLogRepository` | Journal des notifications envoyées, ouvertes, suivies d'action |
+
+Tables Room (toutes créées par le ticket « Persistance », personne d'autre n'en ajoute) :
+`entries`, `day_goal_results`, `day_summaries`, `player_events` (gels, bonus d'XP, coffres, badges, avec
+un type et une date), `suggestions`, `notification_log`, `celebrations`. Les réglages et la position du
+cycle sont dans DataStore, en JSON.
+
+En debug, la base se recrée si le schéma change (`fallbackToDestructiveMigration`) : pas de migrations
+avant la première version livrée.
+
+## 5. Rafraîchissement de la journée
+
+`RefreshDay` (cas d'usage) est le cœur de l'application. Il est appelé à l'ouverture de l'application,
+après chaque action, par chaque widget, par le travail périodique, par chaque alarme et par le service
+de veille.
+
+1. Demander à chaque `AutoSource` de mettre à jour hier et aujourd'hui (entrées remplacées par clé).
+2. Clôturer les journées passées non clôturées (avancer le cycle de sport, figer les résultats).
+3. Évaluer aujourd'hui (`DayEvaluator`), rejouer la série (`StreakEngine`), l'XP, les badges.
+4. Enregistrer les journées recalculées ; mettre en file les célébrations nouvelles.
+5. Prévenir les abonnés : widgets, notification permanente, planificateur de notifications.
+
+```kotlin
+interface AutoSource {
+    val id: String
+    /** Vrai si l'autorisation est accordée et la source utilisable. */
+    suspend fun isAvailable(): Boolean
+    /** Écrit dans EntryRepository les entrées des jours demandés. Ne lève pas : renvoie l'échec. */
+    suspend fun refresh(days: List<LocalDate>): SourceResult
+}
+```
+
+Les sources et les abonnés s'enregistrent par **multibinding Hilt** (`@IntoSet`) : ajouter une source ou
+un abonné ne modifie aucun fichier existant.
+
+```kotlin
+/** Appelé après chaque rafraîchissement. */
+fun interface DayListener { suspend fun onDayRefreshed(today: DaySummary, player: PlayerState) }
+```
+
+## 6. Travail en parallèle : qui touche quoi
+
+Plusieurs tickets avancent en même temps. Pour éviter les conflits :
+
+- **Un ticket = ses paquets.** Le ticket dit lesquels. On n'édite pas les fichiers d'un autre paquet.
+- **Injection** : chaque fonctionnalité a son propre module Hilt dans son paquet. Pas de fichier
+  d'injection central.
+- **Navigation** : toutes les routes et tous les écrans existent dès le ticket « Squelette », sous forme
+  de fichiers provisoires placés dans le paquet de leur futur propriétaire
+  (`ui/journey/JourneyScreen.kt`…). Le ticket propriétaire remplace le contenu de son fichier.
+- **Détail des objectifs** : chaque objectif fournit son écran par multibinding
+  (`@IntoMap @GoalKey(GoalId.WATER)`), sans toucher à l'écran Aujourd'hui.
+- **Textes** : un fichier de ressources par fonctionnalité (`res/values/strings_water.xml`,
+  `strings_journey.xml`…). `strings.xml` ne contient que le nom de l'application.
+- **Dépendances Gradle** : toutes déclarées par le ticket d'amorçage dans `gradle/libs.versions.toml`.
+  En ajouter une nouvelle est permis si nécessaire : une ligne, signalée dans le compte rendu.
+- **Schéma de base** : voir section 4.
+
+## 7. Notifications et arrière-plan
+
+- Canaux : `reminders` (rappels), `streak` (série en danger, importance haute), `recap`, `screen_live`
+  (alertes de temps d'écran, haute), `watch` (notification permanente, basse et silencieuse).
+- Les créneaux horaires sont posés en alarmes exactes ; chaque alarme lance `RefreshDay` puis
+  `NotificationPlanner`, qui décide s'il y a quelque chose à envoyer, puis pose l'alarme suivante.
+- Un travail périodique WorkManager (15 min) sert de filet : synchro et passage du planificateur.
+- Les alarmes sont reposées au démarrage du téléphone et à la mise à jour de l'application.
+- Le service de veille (`screentime`) tourne en premier plan ; il ne sonde l'application au premier
+  plan que lorsque l'écran est allumé. Il déclenche aussi le brief du matin au premier déverrouillage.
+- Les boutons de notification et de widget passent par les mêmes cas d'usage que l'application.
+
+## 8. Outils de debug (builds debug uniquement)
+
+Pilotables en ADB, pour valider sur le téléphone sans attendre des jours ni dépendre de la montre :
+
+```sh
+adb shell am broadcast -n fr.saime.app/.debug.DebugReceiver -a fr.saime.app.debug.<ACTION> [extras]
+```
+
+| Action | Effet |
+|---|---|
+| `RESET` | Vide la base et les réglages (retour à l'accueil si `--ez onboarding true`) |
+| `SEED --es scenario <nom>` | Charge un état connu : `fresh`, `streak6`, `streak29`, `broken`, `perfect_yesterday`, `month`… |
+| `SET_TIME --es at 2026-12-25T21:00` | Décale l'horloge de l'application (`--es at now` pour revenir) |
+| `REFRESH` | Lance `RefreshDay` et le planificateur tout de suite |
+| `FAKE --es goal STEPS --ef value 8200` | Force la valeur d'une source automatique pour aujourd'hui (source `DEBUG`) |
+| `NOTIFY --es kind STREAK_SAVER` | Envoie tout de suite une notification de ce type |
+| `DUMP` | Écrit l'état du jour (objectifs, série, XP, prochaine alarme) dans logcat, tag `SaimeDebug`, en JSON |
+
+Une entrée de source `DEBUG` l'emporte sur les autres sources pour le même jour.
+
+## 9. Tests et vérification
+
+- `:domain` : tests unitaires obligatoires pour chaque règle de la conception (JUnit, `kotlin.test`).
+- `:app` : tests unitaires là où ils ont du sens (dépôts Room avec Robolectric, correspondances de
+  données). Les écrans sont vérifiés sur le téléphone, captures à l'appui.
+- Commandes : `./gradlew :domain:test`, `./gradlew :app:testDebugUnitTest`,
+  `./gradlew :app:assembleDebug`, `./gradlew :app:lintDebug`, `./gradlew :app:installDebug`.

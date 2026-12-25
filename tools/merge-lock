@@ -1,0 +1,11 @@
+#!/bin/sh
+# Verrou d'intégration sur main : un seul agent à la fois rebase, vérifie et fusionne.
+#
+#   tools/merge-lock acquire SAIME-12
+#   tools/merge-lock release SAIME-12
+#
+# Même fonctionnement que tools/device-lock, avec un verrou distinct.
+set -eu
+SAIME_DEVICE_LOCK="${SAIME_MERGE_LOCK:-/tmp/saime-merge.lock}"
+export SAIME_DEVICE_LOCK
+exec "$(dirname "$0")/device-lock" "$@"

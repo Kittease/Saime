@@ -1,0 +1,237 @@
+{
+"SAIME-1": [],
+"SAIME-2": [
+"SAIME-1"
+],
+"SAIME-3": [
+"SAIME-2"
+],
+"SAIME-4": [
+"SAIME-3"
+],
+"SAIME-5": [
+"SAIME-2"
+],
+"SAIME-6": [
+"SAIME-5"
+],
+"SAIME-7": [
+"SAIME-6"
+],
+"SAIME-8": [
+"SAIME-2"
+],
+"SAIME-9": [
+"SAIME-2"
+],
+"SAIME-10": [
+"SAIME-2"
+],
+"SAIME-11": [
+"SAIME-2"
+],
+"SAIME-12": [
+"SAIME-2"
+],
+"SAIME-13": [
+"SAIME-2"
+],
+"SAIME-14": [
+"SAIME-2"
+],
+"SAIME-15": [
+"SAIME-2"
+],
+"SAIME-16": [
+"SAIME-8",
+"SAIME-9",
+"SAIME-10",
+"SAIME-11",
+"SAIME-12"
+],
+"SAIME-17": [
+"SAIME-16",
+"SAIME-3"
+],
+"SAIME-18": [
+"SAIME-17"
+],
+"SAIME-19": [],
+"SAIME-20": [
+"SAIME-3",
+"SAIME-18"
+],
+"SAIME-21": [
+"SAIME-20"
+],
+"SAIME-22": [
+"SAIME-20"
+],
+"SAIME-23": [
+"SAIME-3",
+"SAIME-18"
+],
+"SAIME-24": [
+"SAIME-4",
+"SAIME-5",
+"SAIME-6",
+"SAIME-13",
+"SAIME-17",
+"SAIME-18"
+],
+"SAIME-25": [
+"SAIME-4",
+"SAIME-5",
+"SAIME-17",
+"SAIME-18"
+],
+"SAIME-26": [
+"SAIME-25"
+],
+"SAIME-27": [
+"SAIME-25"
+],
+"SAIME-28": [
+"SAIME-25",
+"SAIME-22"
+],
+"SAIME-29": [
+"SAIME-25",
+"SAIME-21"
+],
+"SAIME-30": [
+"SAIME-25",
+"SAIME-20"
+],
+"SAIME-31": [
+"SAIME-25",
+"SAIME-23"
+],
+"SAIME-32": [
+"SAIME-4",
+"SAIME-5",
+"SAIME-6",
+"SAIME-17",
+"SAIME-18"
+],
+"SAIME-33": [
+"SAIME-4",
+"SAIME-5",
+"SAIME-12",
+"SAIME-17",
+"SAIME-18"
+],
+"SAIME-34": [
+"SAIME-4",
+"SAIME-5",
+"SAIME-6",
+"SAIME-15",
+"SAIME-17",
+"SAIME-18"
+],
+"SAIME-35": [
+"SAIME-4",
+"SAIME-5",
+"SAIME-6",
+"SAIME-17",
+"SAIME-18"
+],
+"SAIME-36": [
+"SAIME-4",
+"SAIME-5",
+"SAIME-17",
+"SAIME-18"
+],
+"SAIME-37": [
+"SAIME-4",
+"SAIME-5",
+"SAIME-9",
+"SAIME-17",
+"SAIME-18"
+],
+"SAIME-38": [
+"SAIME-4",
+"SAIME-5",
+"SAIME-17",
+"SAIME-18"
+],
+"SAIME-39": [
+"SAIME-4",
+"SAIME-5",
+"SAIME-17",
+"SAIME-18"
+],
+"SAIME-40": [
+"SAIME-4",
+"SAIME-5",
+"SAIME-20",
+"SAIME-23",
+"SAIME-42"
+],
+"SAIME-41": [
+"SAIME-4",
+"SAIME-5",
+"SAIME-6",
+"SAIME-20",
+"SAIME-23",
+"SAIME-42",
+"SAIME-45",
+"SAIME-36"
+],
+"SAIME-42": [
+"SAIME-14",
+"SAIME-17",
+"SAIME-18"
+],
+"SAIME-43": [
+"SAIME-23",
+"SAIME-42"
+],
+"SAIME-44": [
+"SAIME-5",
+"SAIME-17",
+"SAIME-18"
+],
+"SAIME-45": [
+"SAIME-44",
+"SAIME-6",
+"SAIME-13"
+],
+"SAIME-46": [
+"SAIME-42",
+"SAIME-43",
+"SAIME-41",
+"SAIME-45"
+],
+"SAIME-47": [
+"SAIME-24",
+"SAIME-26",
+"SAIME-27",
+"SAIME-28",
+"SAIME-29",
+"SAIME-30",
+"SAIME-31",
+"SAIME-32",
+"SAIME-33",
+"SAIME-34",
+"SAIME-35",
+"SAIME-36",
+"SAIME-37",
+"SAIME-38",
+"SAIME-39",
+"SAIME-40",
+"SAIME-41",
+"SAIME-42",
+"SAIME-43",
+"SAIME-44",
+"SAIME-45",
+"SAIME-46",
+"SAIME-19",
+"SAIME-7",
+"SAIME-21",
+"SAIME-22"
+],
+"SAIME-48": [
+"SAIME-47"
+]
+}

@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Vue d'orchestration du board OpenBoard SAIME.
+
+  tools/agents/board status          colonnes, tickets en cours, tickets prêts à lancer
+  tools/agents/board ready           identifiants des tickets prêts, un par ligne
+  tools/agents/board watch [SEC]     attend qu'un ticket arrive en Review ou soit bloqué (SEC max, 1500 par défaut)
+
+Un ticket est prêt quand il est en Backlog ou To Do et que tous ceux dont il dépend
+(tools/agents/deps.json) sont intégrés sur main, c'est-à-dire en Review ou Done.
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DEPS = json.load(open(os.path.join(HERE, "deps.json")))
+INTEGRATED = {"Review", "Done"}
+WAITING = {"Backlog", "To Do"}
+
+
+def tasks():
+    out = subprocess.run(["openboard", "tasks", "SAIME", "--all"], capture_output=True, text=True, check=True).stdout
+    return {t["id"]: t for t in json.loads(out)}
+
+
+def num(i):
+    return int(i.split("-")[1])
+
+
+def ready(ts):
+    return sorted((i for i, t in ts.items()
+                   if t["lane"] in WAITING and all(ts[d]["lane"] in INTEGRATED for d in DEPS.get(i, []))), key=num)
+
+
+def snapshot(ts):
+    review = sorted((i for i, t in ts.items() if t["lane"] == "Review"), key=num)
+    blocked = sorted((i for i, t in ts.items() if t.get("agent_session") == "blocked"), key=num)
+    return review, blocked
+
+
+def status(ts):
+    lanes = {}
+    for i, t in ts.items():
+        lanes.setdefault(t["lane"], []).append(i)
+    for lane in ["Backlog", "To Do", "In Progress", "Review", "Done"]:
+        ids = sorted(lanes.get(lane, []), key=num)
+        print(f"{lane:12} {len(ids):2}  {' '.join(x.split('-')[1] for x in ids)}")
+    for i in sorted(lanes.get("In Progress", []), key=num):
+        t = ts[i]
+        print(f"  en cours  {i} {t['title']} [{t.get('agent_session') or '?'}]")
+    for i in ready(ts):
+        print(f"  prêt      {i} ({ts[i]['priority']}) {ts[i]['title']}")
+
+
+cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
+if cmd == "status":
+    status(tasks())
+elif cmd == "ready":
+    print("\n".join(ready(tasks())))
+elif cmd == "watch":
+    limit = int(sys.argv[2]) if len(sys.argv) > 2 else 1500
+    base = snapshot(tasks())
+    start = time.time()
+    while time.time() - start < limit:
+        time.sleep(20)
+        try:
+            now = snapshot(tasks())
+        except Exception as e:  # le board peut être verrouillé un instant
+            print(f"lecture impossible : {e}", file=sys.stderr)
+            continue
+        if now != base:
+            new_review = [i for i in now[0] if i not in base[0]]
+            new_blocked = [i for i in now[1] if i not in base[1]]
+            print(f"changement — nouveaux en Review : {new_review} ; nouveaux bloqués : {new_blocked}")
+            status(tasks())
+            sys.exit(0)
+    print(f"aucun changement en {limit}s")
+    status(tasks())
+else:
+    print(__doc__)
+    sys.exit(2)

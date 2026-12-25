@@ -1,0 +1,38 @@
+#!/bin/sh
+# Lance un agent d'implémentation pour un ticket, dans son propre onglet Rex et son propre worktree git.
+#
+#   tools/agents/launch SAIME-12
+#
+# Crée .worktrees/SAIME-12 sur la branche saime-12 (depuis main), y écrit local.properties,
+# puis ouvre un onglet Rex « SAIME-12 » où tourne `claude` avec la consigne du ticket.
+# L'identifiant du volet Rex est gardé dans .worktrees/.agents/SAIME-12.block.
+set -eu
+
+ticket="${1:?usage: tools/agents/launch SAIME-N}"
+repo="$(cd "$(dirname "$0")/../.." && pwd)"
+num="${ticket#SAIME-}"
+branch="saime-$num"
+tree="$repo/.worktrees/$ticket"
+state="$repo/.worktrees/.agents"
+sdk="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}"
+
+mkdir -p "$state"
+
+if [ ! -d "$tree" ]; then
+  if git -C "$repo" show-ref --verify --quiet "refs/heads/$branch"; then
+    git -C "$repo" worktree add "$tree" "$branch" >/dev/null
+  else
+    git -C "$repo" worktree add "$tree" -b "$branch" main >/dev/null
+  fi
+fi
+printf 'sdk.dir=%s\n' "$sdk" > "$tree/local.properties"
+
+prompt="Tu es l'agent d'implémentation du ticket $ticket du projet Saime. Tu travailles dans ce worktree git (branche $branch), seul sur ce ticket, sans humain disponible : ne pose pas de question, tranche et note tes choix dans le ticket. Commence par lire CLAUDE.md et docs/agents.md (le protocole à suivre de bout en bout : prise du ticket, implémentation, validation des critères, intégration sur main, compte rendu), puis le ticket avec \`openboard show $ticket\`. Ne t'arrête que lorsque le ticket est en colonne Review avec son compte rendu, ou marqué bloqué avec la raison."
+
+created=$(rex window new "$ticket" -c "$tree" --focus=false --json -- \
+  claude --permission-mode auto -n "$ticket" "$prompt")
+block=$(printf '%s' "$created" | jq -er '.block_ids[0]')
+window=$(printf '%s' "$created" | jq -er '.window_id')
+printf '%s\n' "$block" > "$state/$ticket.block"
+printf '%s\n' "$window" > "$state/$ticket.window"
+echo "$ticket lancé : $block"
