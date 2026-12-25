@@ -423,6 +423,7 @@ la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi da
 | `REFRESH` | Lance `RefreshDay`, qui prévient ses abonnés, planificateur de notifications compris |
 | `FAKE --es goal STEPS --ef value 8200` | Force un objectif automatique (source `DEBUG`), puis rafraîchit |
 | `SUGGEST --es type CARDIO --ei minutes 32 --es activity course` | Propose une séance, comme si la montre l'avait vue ; `--es date …` pour hier |
+| `GLASS_SIZE --ei ml 500` | Change la taille du verre, comme dans les réglages |
 | `NOTIFY --es kind STREAK_SAVER` | Envoie tout de suite une notification de ce type (ajoutée par le ticket des notifications) |
 | `HEALTH_STEPS --es at 2026-12-25T09:00 --ei minutes 30 --ei count 1200` | Écrit des pas de test dans Health Connect, à faire suivre de `REFRESH` ; `--ez clear true` les efface tous |
 | `HEALTH_SLEEP --es start 2026-12-24T23:10 --es end 2026-12-25T07:00` | Écrit une session de sommeil de test dans Health Connect, à faire suivre de `REFRESH` ; `--es awake 2026-12-25T03:00 --ei awakeMinutes 20` y ajoute un éveil, `--ez clear true` les efface toutes |
