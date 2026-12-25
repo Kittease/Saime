@@ -8,6 +8,8 @@ import fr.saime.domain.engine.day.DayEvaluator
 import fr.saime.domain.model.Entry
 import fr.saime.domain.model.EntrySource
 import fr.saime.domain.model.GoalId
+import fr.saime.domain.model.GoalProgress
+import fr.saime.domain.model.GoalStatus
 import fr.saime.domain.model.Settings
 import fr.saime.domain.model.SportStepType
 import java.time.Instant
@@ -60,7 +62,18 @@ class GoalTextsTest {
         assertEquals("Cible : 10 000 pas", text(GoalId.STEPS))
         assertEquals("Instagram : 15 min max", text(GoalId.SCREEN_TIME))
         assertEquals("Cible : 7 h 30", text(GoalId.SLEEP_DURATION))
-        assertEquals("Visé : 23 h 00", text(GoalId.BEDTIME))
+        assertEquals("Coucher visé : 23 h 00", text(GoalId.BEDTIME))
+    }
+
+    @Test
+    fun `le coucher d'hier se lit avec son resultat, ou ce qui l'attend`() {
+        fun yesterday(status: GoalStatus, minutes: Double) = resources
+            .lastBedtimeText(GoalProgress(GoalId.BEDTIME, status, minutes, 660.0, ratio = 0f, halfDone = false))
+            .replace('\u00A0', ' ')
+        assertEquals("Hier : 22 h 50, atteint", yesterday(GoalStatus.MET, 650.0))
+        assertEquals("Hier : 2 h 45, raté", yesterday(GoalStatus.MISSED, 885.0))
+        assertEquals("Hier : en attente de la nuit", yesterday(GoalStatus.UNKNOWN, 0.0))
+        assertEquals("Hier : aucune mesure reçue", yesterday(GoalStatus.MISSED, 0.0))
     }
 
     @Test

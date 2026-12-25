@@ -29,6 +29,7 @@
     <!-- Coffre -->
     <string name="celebration_chest">Coffre à ouvrir</string>
     <string name="celebration_chest_body">Gagné par ta journée parfaite.</string>
+    <string name="celebration_chest_body_yesterday">Gagné par ta journée parfaite d\'hier.</string>
     <string name="celebration_chest_open">Ouvrir le coffre</string>
     <string name="celebration_chest_xp">+%1$d\u00A0XP</string>
     <string name="celebration_chest_freeze">+1\u00A0gel</string>

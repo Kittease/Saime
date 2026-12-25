@@ -4,6 +4,8 @@
     <string name="recap_upcoming">Cette semaine n\'a pas encore commencé.</string>
     <string name="recap_empty">Aucune journée suivie cette semaine-là.</string>
     <string name="recap_in_progress">Semaine en cours\u00A0: ces chiffres peuvent changer.</string>
+    <!-- Lundi, tant que la nuit de dimanche à lundi n'est pas reçue. -->
+    <string name="recap_awaits_bedtime">Le coucher de dimanche n\'est pas encore connu\u00A0: ces chiffres peuvent changer.</string>
 
     <!-- Chiffres de la semaine -->
     <!-- Sous le nombre, sans le répéter. -->

@@ -174,7 +174,7 @@ internal fun ColumnScope.GoalDetailContent(
     input: GoalDetailSlot,
     extra: GoalDetailSlot,
 ) {
-    if (state.history.yesterdayEditable) DayPicker(state.isToday, onEditYesterday)
+    if (state.history.yesterdayEditable) DayPicker(state.goal, state.isToday, onEditYesterday)
     // Changer de journée montre une autre mesure : l'anneau repart de zéro au lieu de reculer.
     key(state.date) { DayRing(state.goal, state.day, state.accessLost) }
     if (state.day.progress != null) input(state)
@@ -201,13 +201,16 @@ internal fun ColumnScope.GoalDetailContent(
 }
 
 @Composable
-private fun ColumnScope.DayPicker(today: Boolean, onEditYesterday: (Boolean) -> Unit) {
+private fun ColumnScope.DayPicker(goal: GoalId, today: Boolean, onEditYesterday: (Boolean) -> Unit) {
     Row(
         Modifier.align(Alignment.CenterHorizontally),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        SaimeChip(stringResource(R.string.goal_day_today), selected = today, onClick = { onEditYesterday(false) })
-        SaimeChip(stringResource(R.string.goal_day_yesterday), selected = !today, onClick = { onEditYesterday(true) })
+        val evening = goal == GoalId.BEDTIME
+        val todayLabel = if (evening) R.string.goal_evening_today else R.string.goal_day_today
+        val yesterdayLabel = if (evening) R.string.goal_evening_yesterday else R.string.goal_day_yesterday
+        SaimeChip(stringResource(todayLabel), selected = today, onClick = { onEditYesterday(false) })
+        SaimeChip(stringResource(yesterdayLabel), selected = !today, onClick = { onEditYesterday(true) })
     }
 }
 
@@ -256,8 +259,7 @@ private fun StatusChip(progress: GoalProgress?) = when (progress?.status) {
             icon = rememberVectorPainter(Icons.Rounded.Check),
         )
     GoalStatus.ON_TRACK -> SaimeChip(stringResource(R.string.goal_status_on_track), tone = ChipTone.SPROUT)
-    GoalStatus.PENDING -> SaimeChip(stringResource(R.string.goal_status_pending))
     GoalStatus.MISSED -> MissedChip(progress)
-    GoalStatus.UNKNOWN -> SaimeChip(stringResource(R.string.goal_status_unknown))
+    GoalStatus.PENDING, GoalStatus.UNKNOWN -> SaimeChip(stringResource(progress.openLabel))
     null -> SaimeChip(stringResource(R.string.goal_status_disabled))
 }

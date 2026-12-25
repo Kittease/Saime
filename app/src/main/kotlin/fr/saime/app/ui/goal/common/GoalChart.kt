@@ -52,6 +52,7 @@ import fr.saime.app.ui.theme.Spacing
 import fr.saime.domain.engine.history.GoalDay
 import fr.saime.domain.engine.history.GoalDayResult
 import fr.saime.domain.engine.history.GoalHistory
+import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.GoalStatus
 import fr.saime.domain.time.minutesToBedtime
 import java.time.LocalDate
@@ -114,7 +115,7 @@ private fun SelectedDay(chart: GoalHistory, day: GoalDay) {
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                resources.dayTitle(day.date),
+                resources.dayTitle(chart.goal, day.date),
                 color = SaimeTheme.colors.text,
                 style = MaterialTheme.typography.titleSmall,
             )
@@ -212,7 +213,7 @@ private fun RowScope.Bar(
     val highlight = SaimeTheme.colors.outline
     val description = stringResource(
         R.string.goal_chart_bar_description,
-        resources.dayTitle(day.date),
+        resources.dayTitle(chart.goal, day.date),
         resources.dayDetail(chart.goal, day),
         stringResource(day.label),
     )
@@ -309,7 +310,9 @@ private fun Legend(chart: GoalHistory, resources: Resources) {
             }
         }
         chart.days.map { it.result }.distinct().sorted().forEach { result ->
-            LegendItem(stringResource(result.label)) {
+            // Hier et aujourd'hui partagent cette couleur : ni l'un ni l'autre n'est encore connu.
+            val upcoming = result == GoalDayResult.OPEN && chart.goal == GoalId.BEDTIME
+            LegendItem(stringResource(if (upcoming) R.string.goal_status_upcoming else result.label)) {
                 Box(Modifier.size(LegendDot).background(result.color, PillShape))
             }
         }
@@ -347,10 +350,16 @@ private val GoalDayResult.tone: ChipTone
         GoalDayResult.PAUSED, GoalDayResult.NO_DATA -> ChipTone.NEUTRAL
     }
 
-/** Le résultat du jour ; une nuit trop courte est nommée comme sous l'anneau. */
+/** Le résultat du jour ; une nuit trop courte et un coucher pas encore connu sont nommés comme sous l'anneau. */
 @get:StringRes
 private val GoalDay.label: Int
-    get() = progress?.takeIf { result == GoalDayResult.MISSED }?.missedLabel ?: result.label
+    get() = progress?.let {
+        when {
+            result == GoalDayResult.MISSED -> it.missedLabel
+            result == GoalDayResult.OPEN && it.goal == GoalId.BEDTIME -> it.openLabel
+            else -> null
+        }
+    } ?: result.label
 
 @get:StringRes
 private val GoalDayResult.label: Int

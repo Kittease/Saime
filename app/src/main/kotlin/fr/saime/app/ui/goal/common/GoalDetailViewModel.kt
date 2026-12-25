@@ -54,8 +54,12 @@ data class GoalDetailState(
     val isToday: Boolean get() = date == history.today.date
     val chart: GoalHistory get() = history.lastDays(range.days)
 
-    /** Aujourd'hui attend une mesure qui n'arrivera pas : à dire au lieu de rassurer, comme sur Aujourd'hui. */
-    val accessLost: Boolean get() = sourceLost && isToday && day.progress?.awaitsMeasure == true
+    /**
+     * La journée affichée attend une mesure qui n'arrivera pas : à dire au lieu de rassurer, comme sur Aujourd'hui. Hier n'en
+     * attend plus, sauf son coucher.
+     */
+    val accessLost: Boolean
+        get() = sourceLost && (isToday || goal == GoalId.BEDTIME) && day.progress?.awaitsMeasure == true
 }
 
 /** Historique et statistiques d'un objectif, quel qu'il soit. La saisie revient au modèle de vue de chaque objectif. */

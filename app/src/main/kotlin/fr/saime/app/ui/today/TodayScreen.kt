@@ -62,6 +62,7 @@ import fr.saime.domain.model.DaySummary
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.GoalProgress
 import fr.saime.domain.usecase.RefreshResult
+import fr.saime.domain.usecase.lastBedtime
 import java.time.LocalDate
 
 /** La journée en cours : série et niveau, mascotte, jauge, et une carte par objectif actif. */
@@ -205,6 +206,7 @@ private fun LazyItemScope.GoalItem(progress: GoalProgress, state: TodayUiState, 
             in state.healthAccessLost -> { { gestures.open(Route.SourcesSettings) } }
             else -> null
         },
+        lastBedtime = state.day.lastBedtime.takeIf { progress.goal == GoalId.BEDTIME },
     )
 }
 

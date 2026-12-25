@@ -53,7 +53,10 @@ internal fun WeekCard(recap: WeeklyRecap, inProgress: Boolean) {
                 modifier = Modifier.weight(1f),
             )
         }
-        if (inProgress) Caption(stringResource(R.string.recap_in_progress))
+        when {
+            inProgress -> Caption(stringResource(R.string.recap_in_progress))
+            recap.awaitsBedtime -> Caption(stringResource(R.string.recap_awaits_bedtime))
+        }
     }
 }
 

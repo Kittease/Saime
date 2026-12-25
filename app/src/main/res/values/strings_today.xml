@@ -25,6 +25,8 @@
     <!-- États -->
     <string name="today_status_met">Atteint</string>
     <string name="today_status_on_track">Sous la limite</string>
+    <!-- Le coucher se joue le soir et se connaît le lendemain. -->
+    <string name="today_status_tonight">Ce soir</string>
     <string name="today_status_waiting_watch">En attente de la montre</string>
     <string name="today_status_not_measured">Pas encore mesuré</string>
     <string name="today_status_no_access">Accès à rétablir</string>
@@ -40,7 +42,11 @@
     <string name="today_screen_time">%1$s %2$d\u00A0/\u00A0%3$d\u00A0min</string>
     <string name="today_screen_time_limit">%1$s\u00A0: %2$d\u00A0min\u00A0max</string>
     <string name="today_bedtime">%1$s, visé %2$s</string>
-    <string name="today_bedtime_target">Visé\u00A0: %1$s</string>
+    <!-- Le coucher d'hier, sous celui de ce soir -->
+    <string name="today_last_bedtime_met">Hier\u00A0: %1$s, atteint</string>
+    <string name="today_last_bedtime_missed">Hier\u00A0: %1$s, raté</string>
+    <string name="today_last_bedtime_awaited">Hier\u00A0: en attente de la nuit</string>
+    <string name="today_last_bedtime_not_received">Hier\u00A0: aucune mesure reçue</string>
     <string name="today_sport_cardio">Cardio\u00A0à\u00A0faire</string>
     <string name="today_sport_strength">Renfo\u00A0à\u00A0faire</string>
     <string name="today_sport_done">Séance faite</string>

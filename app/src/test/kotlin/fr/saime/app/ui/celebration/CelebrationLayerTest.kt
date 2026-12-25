@@ -130,6 +130,7 @@ class CelebrationLayerTest {
         show(full(Celebration.ChestAvailable(today.minusDays(1))))
         compose.waitForIdle()
         waitForGuard()
+        compose.onNodeWithText("Gagné par ta journée parfaite d'hier.").assertIsDisplayed()
         compose.onNodeWithText("Ouvrir le coffre").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("+23\u00A0XP").assertIsDisplayed()

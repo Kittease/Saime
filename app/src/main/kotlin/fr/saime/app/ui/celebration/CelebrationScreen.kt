@@ -213,7 +213,7 @@ private fun ColumnScope.Details(scene: CelebrationScene.Full) {
             scene.badge?.let { BadgeChip(it) }
         }
         is Celebration.ChestAvailable -> when (scene.reward) {
-            null -> BodyText(stringResource(R.string.celebration_chest_body))
+            null -> BodyText(chestOrigin(celebration.date, facts.today))
             is ChestReward.Xp -> Unit
             ChestReward.Freeze -> BodyText(stringResource(R.string.celebration_chest_freeze_body))
         }
@@ -247,6 +247,16 @@ private fun ColumnScope.Details(scene: CelebrationScene.Full) {
             scene.badge?.let { BadgeChip(it) }
         }
         is Celebration.StreakLost -> StreakLostDetails(celebration, facts)
+    }
+}
+
+@Composable
+private fun chestOrigin(earnedOn: LocalDate, today: LocalDate): String = when {
+    earnedOn >= today -> stringResource(R.string.celebration_chest_body)
+    earnedOn == today.minusDays(1) -> stringResource(R.string.celebration_chest_body_yesterday)
+    else -> {
+        val format = DateTimeFormatter.ofPattern("d MMMM", LocalConfiguration.current.locales[0])
+        stringResource(R.string.today_chest_earned, format.format(earnedOn))
     }
 }
 

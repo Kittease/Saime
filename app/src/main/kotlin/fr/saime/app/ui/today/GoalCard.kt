@@ -50,6 +50,8 @@ import fr.saime.domain.model.Settings
  *
  * [onRestoreAccess] : fourni si la mesure est arrêtée, faute d'autorisation. La dernière valeur compte encore, mais la
  * carte le dit au lieu de rassurer.
+ *
+ * [lastBedtime] : pour la carte du coucher, celui d'hier. La carte elle-même parle de ce soir.
  */
 @Composable
 internal fun GoalCard(
@@ -60,6 +62,7 @@ internal fun GoalCard(
     onQuickAction: (QuickAction) -> Unit,
     modifier: Modifier = Modifier,
     onRestoreAccess: (() -> Unit)? = null,
+    lastBedtime: GoalProgress? = null,
 ) {
     SaimeCard(modifier.fillMaxWidth(), onClick = onOpen) {
         Row(
@@ -74,7 +77,7 @@ internal fun GoalCard(
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                GoalText(progress, streak, settings, accessLost = onRestoreAccess != null, Modifier.weight(1f))
+                GoalText(progress, streak, settings, accessLost = onRestoreAccess != null, lastBedtime, Modifier.weight(1f))
                 progress.quickAction?.let { action ->
                     SaimeButton(
                         text = LocalResources.current.quickActionLabel(action, settings),
@@ -110,6 +113,7 @@ private fun GoalText(
     streak: GoalStreak,
     settings: Settings,
     accessLost: Boolean,
+    lastBedtime: GoalProgress?,
     modifier: Modifier,
 ) {
     val colors = SaimeTheme.colors
@@ -133,7 +137,7 @@ private fun GoalText(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (progress.status != GoalStatus.PENDING || accessLost || streak.best > 0) {
+        if (progress.status != GoalStatus.PENDING || progress.goal == GoalId.BEDTIME || accessLost || streak.best > 0) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -148,13 +152,21 @@ private fun GoalText(
                 GoalStreakLabel(streak)
             }
         }
+        // Après « Ce soir », qui parle de la cible au-dessus.
+        if (lastBedtime != null) {
+            Text(
+                text = LocalResources.current.lastBedtimeText(lastBedtime),
+                color = colors.textMuted,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
     }
 }
 
 @Composable
 private fun StatusChip(progress: GoalProgress) {
     when (progress.status) {
-        GoalStatus.PENDING -> Unit
+        GoalStatus.PENDING -> if (progress.goal == GoalId.BEDTIME) SaimeChip(stringResource(R.string.today_status_tonight))
         GoalStatus.MET -> SaimeChip(
             stringResource(R.string.today_status_met),
             tone = ChipTone.SPROUT,

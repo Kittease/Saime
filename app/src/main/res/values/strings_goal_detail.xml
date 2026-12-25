@@ -24,18 +24,25 @@
     <string name="goal_target_of">sur %1$s</string>
     <string name="goal_target_limit">limite %1$s</string>
     <string name="goal_target_before">avant %1$s</string>
+    <!-- À la place de la valeur, tant que le coucher de la soirée n'est pas connu. -->
+    <string name="goal_bedtime_aim">Coucher visé\u00A0: %1$s</string>
     <string name="goal_rest">Repos</string>
     <string name="goal_rest_target">rien à faire</string>
 
     <!-- Journée affichée -->
     <string name="goal_day_today">Aujourd\'hui</string>
     <string name="goal_day_yesterday">Hier</string>
+    <!-- Pour le coucher, une journée se désigne par sa soirée. -->
+    <string name="goal_evening_today">Ce soir</string>
+    <string name="goal_evening_yesterday">Hier soir</string>
     <string name="goal_status_met">Atteint</string>
     <string name="goal_status_on_track">Sous la limite</string>
     <string name="goal_status_pending">En cours</string>
     <string name="goal_status_missed">Raté</string>
     <string name="goal_status_short_night">Nuit trop courte</string>
     <string name="goal_status_unknown">Pas encore mesuré</string>
+    <string name="goal_status_upcoming">À venir</string>
+    <string name="goal_status_awaiting_night">En attente de la nuit</string>
     <string name="goal_status_disabled">Objectif désactivé</string>
 
     <!-- Statistiques -->
@@ -66,5 +73,7 @@
     <string name="goal_result_open">En cours</string>
     <string name="goal_result_paused">En pause</string>
     <string name="goal_result_no_data">Pas de mesure</string>
+    <!-- « Jeudi 24 décembre au soir » : la barre du coucher est celle de la nuit qui suit. -->
+    <string name="goal_chart_evening">%1$s au soir</string>
     <string name="goal_chart_bar_description">%1$s, %2$s, %3$s</string>
 </resources>

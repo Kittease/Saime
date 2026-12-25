@@ -4,6 +4,7 @@ import android.content.res.Resources
 import androidx.annotation.StringRes
 import fr.saime.app.R
 import fr.saime.app.ui.goal.common.goalValue
+import fr.saime.app.ui.goal.common.missingValue
 import fr.saime.domain.engine.day.measured
 import fr.saime.domain.engine.journey.CalendarStatus
 import fr.saime.domain.model.GoalId
@@ -52,6 +53,7 @@ internal val CalendarStatus.label: Int
         CalendarStatus.PAUSED -> R.string.journey_day_paused
         CalendarStatus.MISSED -> R.string.journey_day_missed
         CalendarStatus.IN_PROGRESS -> R.string.journey_day_in_progress
+        CalendarStatus.AWAITING_NIGHT -> R.string.goal_status_awaiting_night
         CalendarStatus.UPCOMING -> R.string.journey_day_upcoming
         CalendarStatus.UNTRACKED -> R.string.journey_day_untracked
     }
@@ -59,7 +61,7 @@ internal val CalendarStatus.label: Int
 /** La valeur du jour et sa cible : « 8 937 pas · cible 10 000 pas ». */
 internal fun Resources.valueText(progress: GoalProgress, appLabels: Map<String, String>): String {
     val goal = progress.goal
-    if (!progress.measured) return getString(R.string.goal_day_not_received)
+    if (!progress.measured) return missingValue(progress)
     val value = goalValue(goal, progress.value)
     // Un jour de repos n'a pas de cible.
     if (goal == GoalId.SPORT && progress.target <= 0) {

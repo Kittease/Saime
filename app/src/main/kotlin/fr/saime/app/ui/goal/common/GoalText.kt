@@ -1,10 +1,13 @@
 package fr.saime.app.ui.goal.common
 
 import android.content.res.Resources
+import androidx.annotation.StringRes
 import fr.saime.app.R
 import fr.saime.domain.engine.day.volumeText
 import fr.saime.domain.engine.history.GoalDay
 import fr.saime.domain.model.GoalId
+import fr.saime.domain.model.GoalProgress
+import fr.saime.domain.model.GoalStatus
 import fr.saime.domain.time.minutesToBedtime
 import java.text.NumberFormat
 import java.time.LocalDate
@@ -65,16 +68,43 @@ internal fun Resources.ringTarget(goal: GoalId, day: GoalDay): String? {
     }
 }
 
-/** Le détail d'un jour de la courbe : « 8 937 pas · cible 10 000 pas ». */
+/** Le détail d'un jour de la courbe : « 8 937 pas · cible 10 000 pas ». Un coucher à venir ne montre que l'heure visée. */
 internal fun Resources.dayDetail(goal: GoalId, day: GoalDay): String {
     val progress = day.progress ?: return getString(R.string.goal_day_untracked)
-    val value = day.value ?: return getString(R.string.goal_day_not_received)
+    val value = day.value ?: return missingValue(progress)
     if (day.isRest) return if (value > 0) goalValue(goal, value) else getString(R.string.goal_rest)
     return getString(R.string.goal_day_value, goalValue(goal, value), goalValue(goal, progress.target))
 }
 
+/** Ce qui remplace une valeur absente : l'heure visée si le coucher peut encore arriver. */
+internal fun Resources.missingValue(progress: GoalProgress): String = if (progress.openBedtime) {
+    getString(R.string.goal_bedtime_aim, goalValue(progress.goal, progress.target))
+} else {
+    getString(R.string.goal_day_not_received)
+}
+
+/**
+ * L'état d'un objectif sans résultat. Le coucher d'aujourd'hui n'est pas « en cours » : il est à venir. Celui d'hier attend sa
+ * nuit (conception §3.3).
+ */
+@get:StringRes
+internal val GoalProgress.openLabel: Int
+    get() = when {
+        status == GoalStatus.UNKNOWN && goal == GoalId.BEDTIME -> R.string.goal_status_awaiting_night
+        status == GoalStatus.UNKNOWN -> R.string.goal_status_unknown
+        goal == GoalId.BEDTIME -> R.string.goal_status_upcoming
+        else -> R.string.goal_status_pending
+    }
+
+private val GoalProgress.openBedtime: Boolean
+    get() = goal == GoalId.BEDTIME && (status == GoalStatus.PENDING || status == GoalStatus.UNKNOWN)
+
 /** Sport : un jour de repos n'a pas de cible. */
 private val GoalDay.isRest: Boolean get() = progress?.let { it.goal == GoalId.SPORT && it.target <= 0 } == true
+
+/** « Mardi 22 décembre », ou « Mardi 22 décembre au soir » pour un coucher. */
+internal fun Resources.dayTitle(goal: GoalId, date: LocalDate): String =
+    dayTitle(date).let { if (goal == GoalId.BEDTIME) getString(R.string.goal_chart_evening, it) else it }
 
 /** « Mardi 22 décembre ». */
 internal fun Resources.dayTitle(date: LocalDate): String = date

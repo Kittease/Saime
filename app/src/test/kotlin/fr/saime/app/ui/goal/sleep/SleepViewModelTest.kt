@@ -23,7 +23,9 @@ import java.time.LocalTime
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -68,7 +70,7 @@ class SleepViewModelTest {
         val yesterday = today.minusDays(1)
         settings.update { it.copy(startDate = yesterday) }
         refreshDay()
-        viewModel.night(today).test {
+        viewModel.night(GoalId.SLEEP_DURATION, today).test {
             assertNull(awaitItem().night.origin)
             viewModel.save(today, NightInput(LocalTime.of(23, 40), LocalTime.of(7, 0)))
             val night = awaitNight { it.night.sleepMinutes != null && it.night.bedtime != null }.night
@@ -82,13 +84,40 @@ class SleepViewModelTest {
     }
 
     @Test
+    fun `le coucher d'hier se saisit apres minuit avec la nuit de ce matin`() = runTest {
+        val yesterday = today.minusDays(1)
+        settings.update { it.copy(startDate = yesterday) }
+        refreshDay()
+        viewModel.night(GoalId.BEDTIME, yesterday).test {
+            val asked = awaitItem()
+            assertEquals(today, asked.wakeDate)
+            assertFalse(asked.upcoming)
+            viewModel.save(asked.wakeDate, NightInput(LocalTime.of(0, 30), LocalTime.of(8, 0)))
+            assertEquals(450, awaitNight { it.night.bedtime == LocalTime.of(0, 30) }.night.sleepMinutes)
+            cancelAndIgnoreRemainingEvents()
+        }
+        assertEquals(GoalStatus.MET, status(GoalId.SLEEP_DURATION))
+        assertEquals(GoalStatus.MISSED, status(GoalId.BEDTIME, yesterday))
+        assertEquals(GoalStatus.PENDING, status(GoalId.BEDTIME))
+
+        // Celui de ce soir attend la nuit qui vient.
+        viewModel.night(GoalId.BEDTIME, today).test {
+            val tonight = awaitItem()
+            assertEquals(today.plusDays(1), tonight.wakeDate)
+            assertTrue(tonight.upcoming)
+            assertNull(tonight.night.origin)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `effacer la correction rend la nuit de la montre`() = runTest {
         listOf(GoalId.SLEEP_DURATION to 470.0, GoalId.BEDTIME to 650.0).forEach { (goal, value) ->
             entries.put(
                 Entry(0, goal, today, clock.now(), value, EntrySource.HEALTH_CONNECT, EntryKeys.NIGHT),
             )
         }
-        viewModel.night(today).test {
+        viewModel.night(GoalId.SLEEP_DURATION, today).test {
             val watch = awaitItem().night
             assertEquals(NightOrigin.WATCH, watch.origin)
             viewModel.save(today, NightInput(LocalTime.of(0, 30), LocalTime.of(8, 0)))

@@ -46,8 +46,9 @@ class TodayContentTest {
 
     private val clock = FixedClock("2026-12-25T10:00")
     private val entries = InMemoryEntryRepository()
+    private val settings = InMemorySettingsRepository()
     private val refreshDay = RefreshDay(
-        clock, InMemorySettingsRepository(), entries, InMemoryDayRepository(), InMemoryPlayerRepository(),
+        clock, settings, entries, InMemoryDayRepository(), InMemoryPlayerRepository(),
         emptySet(), emptySet(),
     )
 
@@ -119,6 +120,18 @@ class TodayContentTest {
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Nuit trop courte"))
         compose.onNodeWithText("Nuit trop courte").assertIsDisplayed()
         compose.onNodeWithText("Raté").assertDoesNotExist()
+    }
+
+    @Test
+    fun `la carte du coucher parle de ce soir et donne le resultat d'hier`() {
+        // Une nuit commencée à 2 h 45, le deuxième jour de Saime.
+        runBlocking { settings.update { it.copy(startDate = clock.today().minusDays(1)) } }
+        state = read(GoalId.BEDTIME, 885.0)
+        show()
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Coucher"))
+        listOf("Coucher visé\u00A0: 23\u00A0h\u00A000", "Ce soir", "Hier\u00A0: 2\u00A0h\u00A045, raté").forEach {
+            compose.onNodeWithText(it).assertExists()
+        }
     }
 
     @Test

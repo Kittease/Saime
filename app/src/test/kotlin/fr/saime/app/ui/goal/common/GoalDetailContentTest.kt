@@ -177,6 +177,28 @@ class GoalDetailContentTest {
     }
 
     @Test
+    fun `les couchers se rangent par soirée, celui d'hier attend sa nuit et celui de ce soir est à venir`() {
+        fun evening(date: LocalDate, status: GoalStatus) =
+            GoalDay(date, GoalDayResult.OPEN, GoalProgress(GoalId.BEDTIME, status, 0.0, 660.0, ratio = 0f, halfDone = false))
+
+        val eve = evening(today.minusDays(1), GoalStatus.UNKNOWN)
+        val tonight = evening(today, GoalStatus.PENDING)
+        val state = state(eve, tonight).copy(history = GoalHistory(GoalId.BEDTIME, listOf(eve, tonight)))
+        // Le coucher d'hier s'attend encore ce matin : l'accès perdu le concerne aussi.
+        assertTrue(state.copy(day = eve, sourceLost = true).accessLost)
+
+        show(state)
+        listOf("Ce soir", "Hier soir", "Vendredi 25 décembre au soir", "Coucher visé\u00A0: 23\u00A0h\u00A000").forEach {
+            compose.onNodeWithText(it).assertExists()
+        }
+        // Sous l'anneau, sous la courbe et dans la légende.
+        assertEquals(3, compose.onAllNodesWithText("À venir").fetchSemanticsNodes().size)
+        compose.onNodeWithContentDescription("Jeudi 24 décembre au soir", substring = true).performScrollTo().performClick()
+        compose.onNodeWithText("Jeudi 24 décembre au soir").assertExists()
+        compose.onNodeWithContentDescription("En attente de la nuit", substring = true).assertExists()
+    }
+
+    @Test
     fun `une nuit jamais reçue ou en pause garde son libellé`() {
         val none = GoalProgress(GoalId.SLEEP_DURATION, GoalStatus.MISSED, 0.0, 450.0, ratio = 0f, halfDone = false)
         val paused = GoalDay(today, GoalDayResult.PAUSED, none.copy(value = 360.0))

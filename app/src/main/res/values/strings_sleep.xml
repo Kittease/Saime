@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Détail du sommeil et du coucher (ui.goal.sleep). -->
 <resources>
-    <string name="sleep_night_today">Cette nuit</string>
-    <string name="sleep_night_yesterday">La nuit d\'avant</string>
+    <!-- « Nuit de jeudi à vendredi » -->
+    <string name="sleep_night">Nuit de %1$s à %2$s</string>
     <string name="sleep_origin_watch">Montre</string>
     <string name="sleep_origin_manual">Saisie</string>
     <string name="sleep_bedtime">Coucher</string>
@@ -30,11 +30,23 @@
     <string name="sleep_correct">Corriger la nuit</string>
     <string name="sleep_back_to_watch">Reprendre la mesure de la montre</string>
     <string name="sleep_clear">Effacer la saisie</string>
-    <string name="sleep_tonight">Ta nuit de ce soir comptera pour demain.</string>
+
+    <!-- Coucher de ce soir, pas encore connu -->
+    <string name="sleep_upcoming">Résultat demain</string>
+    <!-- « Il viendra avec la nuit de vendredi à samedi. » -->
+    <string name="sleep_upcoming_hint">Il viendra avec la nuit de %1$s à %2$s.</string>
+
+    <!-- À quel jour la nuit est comptée -->
+    <string name="sleep_duration_counts">La durée compte pour le jour du réveil.</string>
+    <string name="sleep_bedtime_counts">Le coucher compte pour la journée qui se termine, même après minuit.</string>
 
     <!-- Saisie -->
     <string name="sleep_editor_enter">Saisir la nuit</string>
     <string name="sleep_editor_correct">Corriger la nuit</string>
+    <!-- « La durée compte pour vendredi, jour du réveil. Le coucher compte pour jeudi, même après minuit. » -->
+    <string name="sleep_editor_counts">La durée compte pour %1$s, jour du réveil. Le coucher compte pour %2$s, même après minuit.</string>
+    <!-- Nuit d'avant-hier à hier : la journée du coucher est figée. -->
+    <string name="sleep_editor_counts_locked">La durée compte pour %1$s, jour du réveil. Le coucher compte pour %2$s, qui ne se modifie plus.</string>
     <string name="sleep_editor_duration">%1$s de sommeil</string>
     <string name="sleep_error_order">Le réveil doit être après le coucher.</string>
     <string name="sleep_error_too_long">Plus de %1$d\u00A0h de sommeil\u00A0: vérifie les deux heures.</string>

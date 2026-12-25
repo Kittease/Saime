@@ -9,6 +9,7 @@ import fr.saime.domain.engine.day.customGlassMl
 import fr.saime.domain.engine.day.measured
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.GoalProgress
+import fr.saime.domain.model.GoalStatus
 import fr.saime.domain.model.ProgressDetail
 import fr.saime.domain.model.Settings
 import fr.saime.domain.model.SportStepType
@@ -36,7 +37,7 @@ internal fun Resources.goalAmount(progress: GoalProgress, settings: Settings): S
             if (progress.measured) {
                 getString(R.string.today_bedtime, unbroken(progress.goal, progress.value), aim)
             } else {
-                getString(R.string.today_bedtime_target, aim)
+                getString(R.string.goal_bedtime_aim, aim)
             }
         }
         GoalId.STEPS, GoalId.READING, GoalId.SLEEP_DURATION, GoalId.WATER -> {
@@ -50,6 +51,16 @@ internal fun Resources.goalAmount(progress: GoalProgress, settings: Settings): S
             }
         }
     }
+}
+
+/** « Hier : 2 h 45, raté ». Le coucher d'hier est celui de la nuit qui vient de finir, connu ce matin ou encore attendu. */
+internal fun Resources.lastBedtimeText(yesterday: GoalProgress): String = when {
+    yesterday.status == GoalStatus.UNKNOWN -> getString(R.string.today_last_bedtime_awaited)
+    !yesterday.measured -> getString(R.string.today_last_bedtime_not_received)
+    else -> getString(
+        if (yesterday.status == GoalStatus.MET) R.string.today_last_bedtime_met else R.string.today_last_bedtime_missed,
+        unbroken(yesterday.goal, yesterday.value),
+    )
 }
 
 /** Le bouton d'une action rapide. Un verre d'une autre taille que d'habitude la dit : « +1 verre (33 cL) ». */

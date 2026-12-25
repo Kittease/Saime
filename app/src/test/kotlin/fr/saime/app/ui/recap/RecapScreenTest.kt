@@ -143,6 +143,15 @@ class RecapScreenTest {
     }
 
     @Test
+    fun `le lundi matin, le bilan attend le coucher de dimanche`() {
+        start(monday)
+        runBlocking { settings.update { it.copy(enabledGoals = setOf(GoalId.READING, GoalId.BEDTIME)) } }
+        clock.set(LocalDate.of(2026, 12, 28).atTime(8, 0).atZone(clock.zone()).toInstant())
+        show(monday)
+        compose.onNodeWithText("Le coucher de dimanche n'est pas encore connu", substring = true).assertExists()
+    }
+
+    @Test
     fun `premiere semaine, aucune fleche`() {
         start(monday.plusDays(5))
         show(monday)

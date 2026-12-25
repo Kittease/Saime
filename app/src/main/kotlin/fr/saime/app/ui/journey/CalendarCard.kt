@@ -100,7 +100,7 @@ internal fun CalendarCard(
                 }
             }
         }
-        Legend()
+        Legend(awaitingNight = calendar.weeks.flatten().any { it?.status == CalendarStatus.AWAITING_NIGHT })
     }
 }
 
@@ -157,14 +157,16 @@ private fun DayCell(day: CalendarDay, onClick: (CalendarDay) -> Unit, modifier: 
     }
 }
 
+/** @param awaitingNight hier attend sa nuit : rare et passager, cet état ne s'explique que lorsqu'il se voit. */
 @Composable
-private fun Legend() {
+private fun Legend(awaitingNight: Boolean) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         // Un jour jamais suivi n'a pas de couleur : rien à expliquer.
-        (CalendarStatus.entries - CalendarStatus.UNTRACKED).forEach { status ->
+        val hidden = setOfNotNull(CalendarStatus.UNTRACKED, CalendarStatus.AWAITING_NIGHT.takeUnless { awaitingNight })
+        (CalendarStatus.entries - hidden).forEach { status ->
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
@@ -203,6 +205,7 @@ private fun CalendarStatus.look(): DayLook {
         CalendarStatus.PAUSED -> DayLook(colors.outline, colors.outline, colors.textMuted)
         CalendarStatus.MISSED -> DayLook(colors.coral.copy(alpha = MISSED_ALPHA), Color.Transparent, colors.text)
         CalendarStatus.IN_PROGRESS -> DayLook(Color.Transparent, colors.text, colors.text)
+        CalendarStatus.AWAITING_NIGHT -> DayLook(Color.Transparent, colors.sun, colors.text)
         CalendarStatus.UPCOMING -> DayLook(Color.Transparent, colors.outline, colors.textMuted)
         CalendarStatus.UNTRACKED -> DayLook(Color.Transparent, Color.Transparent, colors.textMuted)
     }

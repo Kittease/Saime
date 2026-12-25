@@ -52,11 +52,16 @@ import fr.saime.domain.engine.sleep.NightCheck
 import fr.saime.domain.engine.sleep.NightInput
 import java.time.LocalTime
 
-/** Saisie d'une nuit par ses heures de coucher et de réveil. Une nuit incohérente ne s'enregistre pas. */
+/**
+ * Saisie d'une nuit par ses heures de coucher et de réveil. Une nuit incohérente ne s'enregistre pas.
+ *
+ * @param counts à quels jours compte cette nuit.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NightEditorSheet(
     known: Boolean,
+    counts: String,
     initial: NightInput,
     check: (NightInput) -> NightCheck,
     onSave: (NightInput) -> Unit,
@@ -69,7 +74,7 @@ internal fun NightEditorSheet(
         containerColor = SaimeTheme.colors.surface,
         contentColor = SaimeTheme.colors.text,
     ) {
-        NightEditor(known, initial, check, onSave)
+        NightEditor(known, counts, initial, check, onSave)
     }
 }
 
@@ -77,6 +82,7 @@ internal fun NightEditorSheet(
 @Composable
 internal fun NightEditor(
     known: Boolean,
+    counts: String,
     initial: NightInput,
     check: (NightInput) -> NightCheck,
     onSave: (NightInput) -> Unit,
@@ -96,6 +102,12 @@ internal fun NightEditor(
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
         SectionHeader(stringResource(if (known) R.string.sleep_editor_correct else R.string.sleep_editor_enter))
+        Text(
+            counts,
+            Modifier.fillMaxWidth(),
+            color = SaimeTheme.colors.textMuted,
+            style = MaterialTheme.typography.bodyMedium,
+        )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             TimeTab(stringResource(R.string.sleep_bedtime), input.bedtime, !editingWake, Modifier.weight(1f)) {
                 bedtime.selection = TimePickerSelectionMode.Hour
