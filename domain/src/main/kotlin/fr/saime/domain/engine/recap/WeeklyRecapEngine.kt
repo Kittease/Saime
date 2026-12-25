@@ -68,7 +68,6 @@ object WeeklyRecapEngine {
         fun average(goal: GoalId): Double? = active
             .filter { it.reached(goal) != null }
             .mapNotNull { it.progress(goal) }
-            // Une donnée jamais reçue fausserait la moyenne.
             .filter { it.measured }
             .map { it.value }
             .takeIf { it.isNotEmpty() }
