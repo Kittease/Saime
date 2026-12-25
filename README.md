@@ -152,11 +152,11 @@ Actions, artefact `saime-apk`, gardé 90 jours).
 Pour publier une version dans l'onglet Releases, pousse un tag `vX.Y.Z` :
 
 ```sh
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.3.0
+git push origin v0.3.0
 ```
 
-Le workflow construit alors `saime-0.2.0.apk`, dont la page « À propos » affiche 0.2.0, et crée la release avec ce fichier.
+Le workflow construit alors `saime-0.3.0.apk`, dont la page « À propos » affiche 0.3.0, et crée la release avec ce fichier.
 Repousser le même tag, ou relancer l'exécution, remplace le fichier de la release.
 
 **Signature.** Android n'installe une mise à jour que si elle est signée avec la même clé que la version en place.

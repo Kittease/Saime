@@ -297,7 +297,7 @@ Les données du téléphone ne s'effacent plus. Toute modification de table impo
 | Schéma | Livré avec | Changement |
 |---|---|---|
 | 1 | 0.1.0, 0.2.0 | |
-| 2 | après la 0.2.0 | table `focus_sessions` (`AutoMigration`) |
+| 2 | 0.3.0 | table `focus_sessions` (`AutoMigration`) |
 
 `MigrationTest` ouvre une base remplie, créée à partir du schéma 1 exporté, et compare chaque ligne. Un build au schéma plus
 ancien ne s'ouvre pas sur une base plus récente : sur l'émulateur partagé, effacer la base avant d'y revenir.
