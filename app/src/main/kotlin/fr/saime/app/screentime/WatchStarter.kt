@@ -29,20 +29,24 @@ import kotlinx.coroutines.launch
  * le démarrage automatique n'est pas accordé à Saime.
  *
  * L'alarme passe par une diffusion : HyperOS refuse parfois un service démarré directement dans un processus mort.
- * Elle ne peut rien contre le gel : avec le réglage de batterie par défaut, HyperOS suspend souvent Saime à l'ouverture
- * d'une autre application, et retient ses alarmes, même exactes et avec réveil, jusqu'au retour à l'accueil.
+ * Elle ne peut rien contre le gel : sans « Pas de restriction » pour la batterie, HyperOS suspend souvent Saime à
+ * l'ouverture d'une autre application, et retient ses alarmes, même exactes et avec réveil. Voir `docs/hyperos.md`.
  */
 @Singleton
 class WatchStarter @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settings: SettingsRepository,
     private val access: NotificationAccess,
+    private val stats: WatchStats,
 ) : DayListener {
     @Volatile
     var running = false
         internal set
 
-    override suspend fun onDayRefreshed(today: DaySummary, player: PlayerState) = ensureRunning(ifRefused = RETRY)
+    override suspend fun onDayRefreshed(today: DaySummary, player: PlayerState) {
+        stats.count(WatchEvent.REFRESH)
+        ensureRunning(ifRefused = RETRY)
+    }
 
     /** @param ifRefused attente avant un nouvel essai, si le système refuse le service maintenant. */
     internal suspend fun ensureRunning(ifRefused: Duration) {
@@ -89,8 +93,10 @@ class WatchStarter @Inject constructor(
 @AndroidEntryPoint
 class WatchGuardReceiver : BroadcastReceiver() {
     @Inject lateinit var starter: WatchStarter
+    @Inject lateinit var stats: WatchStats
 
     override fun onReceive(context: Context, intent: Intent) {
+        stats.count(WatchEvent.GUARD)
         // `null` si le récepteur est appelé directement, sans passer par le système.
         val pending: PendingResult? = goAsync()
         CoroutineScope(Dispatchers.Default).launch {

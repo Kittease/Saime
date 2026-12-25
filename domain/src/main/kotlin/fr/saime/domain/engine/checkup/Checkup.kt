@@ -59,6 +59,9 @@ enum class CheckIssue {
     /** Les notifications sont permises, mais une catégorie au moins est coupée. */
     CHANNEL_MUTED,
     STOPPED,
+
+    /** Le service tourne, mais HyperOS peut le suspendre à l'ouverture d'une autre application. */
+    FREEZABLE,
 }
 
 data class CheckResult(
@@ -126,7 +129,11 @@ data class Checkup(val results: List<CheckResult>) {
                 WatchAppLink.NOT_CONNECTED -> CheckIssue.NOT_CONNECTED
                 WatchAppLink.CONNECTED -> null
             }
-            CheckItem.LIVE_WATCH -> CheckIssue.STOPPED.takeUnless { liveWatchRunning }
+            CheckItem.LIVE_WATCH -> when {
+                !liveWatchRunning -> CheckIssue.STOPPED
+                CheckItem.BATTERY !in granted -> CheckIssue.FREEZABLE
+                else -> null
+            }
             CheckItem.AUTOSTART -> null
             else -> when {
                 item in CheckItem.HEALTH && !healthConnectAvailable -> CheckIssue.HEALTH_CONNECT_UNAVAILABLE

@@ -27,6 +27,7 @@ import fr.saime.app.notif.NotificationAccess
 import fr.saime.app.notif.NotificationChannels
 import fr.saime.app.notif.SaimeChannel
 import fr.saime.app.screentime.WatchStarter
+import fr.saime.app.screentime.WatchStats
 import fr.saime.domain.engine.checkup.CheckIssue
 import fr.saime.domain.engine.checkup.CheckItem
 import fr.saime.domain.engine.checkup.WatchAppLink
@@ -56,7 +57,7 @@ class PhoneCheckTest {
     private val health = FakeHealthConnect()
     private val entries = InMemoryEntryRepository()
     private val settings = InMemorySettingsRepository()
-    private val watch = WatchStarter(context, settings, NotificationAccess(context))
+    private val watch = WatchStarter(context, settings, NotificationAccess(context), WatchStats(clock))
     private val phone = PhoneCheck(
         context,
         health.connect,

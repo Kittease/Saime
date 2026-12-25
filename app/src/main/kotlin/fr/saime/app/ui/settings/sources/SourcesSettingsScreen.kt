@@ -100,10 +100,10 @@ fun SourcesSettingsScreen(navigator: AppNavigator) {
             CheckItem.AUTOSTART -> PhoneScreens.openAutostart(context)
             CheckItem.BATTERY -> PhoneScreens.openBattery(context)
             CheckItem.LIVE_WATCH ->
-                if (result.issue == CheckIssue.STOPPED) {
-                    viewModel.verify()
-                } else {
-                    navigator.open(Route.NotificationsSettings)
+                when (result.issue) {
+                    CheckIssue.STOPPED -> viewModel.verify()
+                    CheckIssue.FREEZABLE -> PhoneScreens.openBattery(context)
+                    else -> navigator.open(Route.NotificationsSettings)
                 }
         }
     }

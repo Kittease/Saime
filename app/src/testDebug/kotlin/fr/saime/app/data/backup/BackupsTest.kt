@@ -76,9 +76,9 @@ class BackupsTest {
         return outcome.text
     }
 
-    /** `DUMP`, sans l'heure. */
+    /** `DUMP`, sans l'heure ni ce que le processus a fait. */
     private suspend fun dump(): Map<String, Any> =
-        (Json.parseToJsonElement(run("DUMP")) as JsonObject).filterKeys { it !in setOf("now", "clockOffset", "notifications") }
+        (Json.parseToJsonElement(run("DUMP")) as JsonObject).filterKeys { it !in VOLATILE }
 
     /** Les données, sans la date de dernière interaction, que l'import met à jour. */
     private suspend fun data(): AppData =
@@ -154,5 +154,9 @@ class BackupsTest {
     fun `un fichier introuvable est signalé`() = runTest {
         viewModel.open(Uri.fromFile(File(folder.root, "absent.json")))
         assertEquals(DataOutcome.UNREADABLE, viewModel.settled().outcome)
+    }
+
+    private companion object {
+        val VOLATILE = setOf("now", "clockOffset", "notifications", "watch")
     }
 }

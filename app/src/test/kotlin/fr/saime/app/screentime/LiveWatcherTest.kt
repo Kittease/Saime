@@ -71,6 +71,7 @@ class LiveWatcherTest {
         val settings = InMemorySettingsRepository(Settings(onboardingDone = true, startDate = clock.today()))
         val screen = Channel<ScreenEvent>(Channel.UNLIMITED)
         val memory = WatchMemory(context())
+        val stats = WatchStats(clock)
         var refreshes = 0
         private val entries = InMemoryEntryRepository()
         private val access = UsageAccess(context())
@@ -90,7 +91,7 @@ class LiveWatcherTest {
         private fun newWatcher() = LiveWatcher(
             clock, { screen.receiveAsFlow() }, ForegroundAppProbe(access, log, clock), DaySync(refreshDay),
             TodayStateHolder(refreshDay), settings, entries, memory, NotificationAccess(context()),
-            WatchNotifications(context(), clock),
+            WatchNotifications(context(), clock), stats,
         )
 
         fun send(event: ScreenEvent) {
@@ -194,8 +195,11 @@ class LiveWatcherTest {
         phone.send(ScreenEvent.OFF)
         assertEquals("Aujourd'hui 1/7 · 💧 0/8", status())
         val reads = phone.log.reads.size
+        val probes = phone.stats[WatchEvent.PROBE]
+        assertTrue(probes.count in 30..32, "$probes")
         phone.wait(120.minutes)
         assertEquals(reads, phone.log.reads.size)
+        assertEquals(probes, phone.stats[WatchEvent.PROBE])
 
         phone.send(ScreenEvent.ON)
         phone.wait(10.seconds)

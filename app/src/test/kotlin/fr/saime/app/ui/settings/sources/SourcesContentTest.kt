@@ -120,6 +120,15 @@ class SourcesContentTest {
     }
 
     @Test
+    fun `batterie restreinte, la veille prévient qu'elle peut manquer une visite`() {
+        facts = healthy.copy(granted = healthy.granted - CheckItem.BATTERY)
+        show()
+        text("2 points à corriger").assertExists()
+        compose.onNodeWithText("pas de compte à rebours ni d'alerte", substring = true).assertExists()
+        compose.onNodeWithText("Je surveille ton temps d'écran en direct.").assertDoesNotExist()
+    }
+
+    @Test
     fun `une vérification en cours ne se relance pas`() {
         show()
         compose.onNodeWithText("Tout vérifier").performClick()

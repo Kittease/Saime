@@ -48,7 +48,9 @@ class CheckupTest {
 
     @Test
     fun `un accès retiré ne touche que son élément`() {
-        val grantable = CheckItem.entries - CheckItem.MI_FITNESS - CheckItem.AUTOSTART - CheckItem.LIVE_WATCH
+        // La batterie touche aussi la veille : voir plus bas.
+        val grantable = CheckItem.entries - CheckItem.MI_FITNESS - CheckItem.AUTOSTART - CheckItem.LIVE_WATCH -
+            CheckItem.BATTERY
         grantable.forEach { item ->
             val facts = healthy.copy(granted = healthy.granted - item)
             assertToFix(CheckIssue.ACCESS_MISSING, item, facts)
@@ -143,5 +145,14 @@ class CheckupTest {
         val off = check(CheckItem.LIVE_WATCH, stopped.copy(liveWatchOn = false))
         assertEquals(CheckState.OFF, off.state)
         assertNull(off.issue)
+    }
+
+    @Test
+    fun `batterie restreinte, la veille n'est jamais annoncée bonne`() {
+        val restricted = healthy.copy(granted = healthy.granted - CheckItem.BATTERY)
+        assertToFix(CheckIssue.ACCESS_MISSING, CheckItem.BATTERY, restricted)
+        assertToFix(CheckIssue.FREEZABLE, CheckItem.LIVE_WATCH, restricted)
+        assertToFix(CheckIssue.STOPPED, CheckItem.LIVE_WATCH, restricted.copy(liveWatchRunning = false))
+        assertEquals(CheckState.OFF, check(CheckItem.LIVE_WATCH, restricted.copy(liveWatchOn = false)).state)
     }
 }

@@ -47,6 +47,7 @@ class LiveWatcher @Inject constructor(
     private val memory: WatchMemory,
     private val access: NotificationAccess,
     private val notifications: WatchNotifications,
+    private val stats: WatchStats,
 ) {
     /** Le temps d'une application au dernier rafraîchissement ; il avance ensuite tout seul. */
     private class Measure(val app: TrackedApp, val state: RefreshResult, val used: Duration, val at: Instant)
@@ -67,8 +68,8 @@ class LiveWatcher @Inject constructor(
         launch {
             screen.events().collect { event ->
                 when (event) {
-                    ScreenEvent.ON -> screenOn.value = true
-                    ScreenEvent.OFF -> screenOn.value = false
+                    ScreenEvent.ON -> noteScreen(on = true)
+                    ScreenEvent.OFF -> noteScreen(on = false)
                     // À part : l'extinction de l'écran ne doit pas attendre la fin du rafraîchissement.
                     ScreenEvent.UNLOCKED -> launch { noteUnlock() }
                 }
@@ -90,6 +91,11 @@ class LiveWatcher @Inject constructor(
         }
     }
 
+    private fun noteScreen(on: Boolean) {
+        stats.noteScreen(on)
+        screenOn.value = on
+    }
+
     private fun status(): Flow<WatchStatus> =
         combine(today.state.filterNotNull(), settings.settings, live) { state, rules, live ->
             if (live == null) {
@@ -107,6 +113,7 @@ class LiveWatcher @Inject constructor(
             sync.run("nouvelle journée")
         }
         val visible = probe.foregroundPackage()
+        stats.count(WatchEvent.PROBE)
         if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "Sonde : $visible")
         val app = LiveWatchEngine.watchedApp(visible, settings.get(), date)
         follow(app)

@@ -91,6 +91,7 @@
     <string name="sources_live_watch_title">Service de veille</string>
     <string name="sources_live_watch_ok">Je surveille ton temps d\'écran en direct.</string>
     <string name="sources_live_watch_stopped">Il devrait tourner, mais il est arrêté\u00A0: pas d\'alerte quand tu approches d\'une limite.</string>
+    <string name="sources_live_watch_freezable">Le téléphone peut me suspendre quand tu ouvres une appli\u00A0: pas de compte à rebours ni d\'alerte. Choisis «\u00A0Pas de restriction\u00A0» pour la batterie.</string>
     <string name="sources_live_watch_off">Tu l\'as coupé dans les réglages de notifications.</string>
 
     <!-- Guide Mi Fitness -->

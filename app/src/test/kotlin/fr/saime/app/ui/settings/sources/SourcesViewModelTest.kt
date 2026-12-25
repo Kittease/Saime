@@ -10,6 +10,7 @@ import fr.saime.app.data.health.StepsSource
 import fr.saime.app.data.usage.UsageAccess
 import fr.saime.app.notif.NotificationAccess
 import fr.saime.app.screentime.WatchStarter
+import fr.saime.app.screentime.WatchStats
 import fr.saime.app.sync.DaySync
 import fr.saime.app.sync.TodayStateHolder
 import fr.saime.domain.engine.checkup.CheckIssue
@@ -55,7 +56,7 @@ class SourcesViewModelTest {
         setOf(StepsSource(health.connect, entries)),
         emptySet(),
     )
-    private val watch = WatchStarter(context, settings, NotificationAccess(context))
+    private val watch = WatchStarter(context, settings, NotificationAccess(context), WatchStats(clock))
     private val phone = PhoneCheck(
         context,
         health.connect,

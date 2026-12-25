@@ -84,6 +84,7 @@ internal fun CheckResult.explanation(): Int? = when (issue) {
     CheckIssue.NOT_CONNECTED -> R.string.sources_mi_fitness_not_connected
     CheckIssue.CHANNEL_MUTED -> R.string.sources_notifications_muted
     CheckIssue.STOPPED -> R.string.sources_live_watch_stopped
+    CheckIssue.FREEZABLE -> R.string.sources_live_watch_freezable
     null -> when (item) {
         CheckItem.MI_FITNESS -> when (state) {
             CheckState.LATE -> R.string.sources_mi_fitness_late

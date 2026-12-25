@@ -1,6 +1,8 @@
 package fr.saime.app.screentime
 
 import android.os.Bundle
+import android.os.Process
+import android.os.SystemClock
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -14,6 +16,7 @@ import fr.saime.app.debug.required
 import fr.saime.domain.repo.SettingsRepository
 import fr.saime.domain.time.Clock
 import fr.saime.domain.usecase.RefreshDay
+import java.time.Instant
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 import kotlinx.serialization.json.JsonElement
@@ -47,23 +50,38 @@ class AppLimitAction @Inject constructor(
     }
 }
 
-/** Clé `watch` de `DUMP` : le service tourne-t-il, dernière alerte du jour par application, premier déverrouillage. */
+/**
+ * Clé `watch` de `DUMP` : le service tourne-t-il, dernière alerte du jour par application, premier déverrouillage, et
+ * ce que le processus a fait et consommé depuis son lancement.
+ */
 class WatchDump @Inject constructor(
     private val clock: Clock,
     private val settings: SettingsRepository,
     private val starter: WatchStarter,
     private val memory: WatchMemory,
+    private val stats: WatchStats,
 ) : DumpSection {
     override suspend fun read(): JsonElement = buildJsonObject {
         put("running", starter.running)
-        put(
-            "firstUnlock",
-            memory.firstUnlockAt()?.atZone(clock.zone())?.toLocalDateTime()?.truncatedTo(ChronoUnit.SECONDS)?.toString(),
-        )
+        put("firstUnlock", local(memory.firstUnlockAt()))
         putJsonObject("lastAlert") {
             settings.get().trackedApps.forEach { put(it.packageName, memory.lastAlert(clock.today(), it)?.name) }
         }
+        putJsonObject("process") {
+            put("aliveSeconds", (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()) / 1_000)
+            put("cpuMillis", Process.getElapsedCpuTime())
+            put("screenOffCpuMillis", stats.screenOffCpuMillis())
+            WatchEvent.entries.forEach { event ->
+                putJsonObject(event.name) {
+                    put("count", stats[event].count)
+                    put("last", local(stats[event].last))
+                }
+            }
+        }
     }
+
+    private fun local(at: Instant?): String? =
+        at?.atZone(clock.zone())?.toLocalDateTime()?.truncatedTo(ChronoUnit.SECONDS)?.toString()
 }
 
 @Module
