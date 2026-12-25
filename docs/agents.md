@@ -14,6 +14,10 @@ openboard show SAIME-N                      # description, critères, liens « b
 openboard claim SAIME-N --agent claude      # garde la clé `claim` affichée
 ```
 
+Lis aussi le compte rendu des tickets dont le tien dépend (`openboard show SAIME-M` pour chacun de la
+section « Dépend de ») : leurs agents y laissent des choix et des points « à traiter ailleurs » qui te
+concernent. Les notes de l'orchestrateur ajoutées à ton ticket font partie de la demande.
+
 Lis ensuite `docs/conception.md` (le produit) et `docs/architecture.md` (les contrats de code). Le
 ticket dit quelles sections te concernent. Si le ticket contredit ces documents, le ticket l'emporte :
 signale l'écart dans ton compte rendu.
