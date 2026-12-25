@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Détail de la lecture (ui.goal.reading). -->
+<resources>
+    <string name="reading_add">+1 chapitre</string>
+    <string name="reading_remove">Retirer un chapitre</string>
+    <plurals name="reading_total">
+        <item quantity="one">%1$d chapitre lu depuis le début</item>
+        <item quantity="many">%1$d chapitres lus depuis le début</item>
+        <item quantity="other">%1$d chapitres lus depuis le début</item>
+    </plurals>
+    <string name="reading_book_label">Livre en cours</string>
+    <string name="reading_book_placeholder">Titre (facultatif)</string>
+    <string name="reading_book_clear">Effacer le titre</string>
+</resources>
