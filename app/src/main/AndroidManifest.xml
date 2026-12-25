@@ -63,6 +63,22 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Widgets (widget). Exporté : le système lui envoie les mises à jour. -->
+        <receiver
+            android:name=".widget.water.WaterWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_water_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_water" />
+        </receiver>
+        <receiver
+            android:name=".widget.MidnightReceiver"
+            android:exported="false" />
+
         <!-- WorkManager est configuré par SaimeApplication, pour que Hilt crée ses travaux. -->
         <provider
             android:name="androidx.startup.InitializationProvider"

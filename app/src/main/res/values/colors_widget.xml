@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Couleurs de SaimeColors pour les aperçus de widget, que le lanceur dessine seul : claires ici, sombres dans
+     values-night. WidgetPreviewTest vérifie l'accord. -->
+<resources>
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_text">#2B3A2E</color>
+    <color name="widget_text_muted">#5A665B</color>
+    <color name="widget_sprout">#4CAF6A</color>
+    <color name="widget_sprout_deep">#2E8B4E</color>
+    <color name="widget_outline">#E8E2D5</color>
+    <color name="widget_on_accent">#14201A</color>
+    <color name="widget_water">#4DB6F5</color>
+</resources>
