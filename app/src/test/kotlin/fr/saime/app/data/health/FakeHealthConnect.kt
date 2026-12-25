@@ -1,0 +1,126 @@
+package fr.saime.app.data.health
+
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.PermissionController
+import androidx.health.connect.client.aggregate.AggregationResult
+import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
+import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.metadata.DataOrigin
+import androidx.health.connect.client.records.metadata.Metadata
+import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
+import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.response.ReadRecordsResponse
+import androidx.health.connect.client.time.TimeRangeFilter
+import fr.saime.domain.time.FixedClock
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+
+/**
+ * Doublure de Health Connect : garde des pas en mémoire, et répond comme le vrai client aux deux requêtes de
+ * [StepsSource], filtre d'origine et bornes de temps compris.
+ */
+class FakeHealthConnect : HealthPlatform {
+    val steps = mutableListOf<StepsRecord>()
+    var availability = HealthAvailability.AVAILABLE
+    var granted = HealthReadPermission.entries.toSet()
+
+    /** Levée par chaque lecture. */
+    var failure: Exception? = null
+
+    /** Applications que Santé Connect accepte d'additionner. */
+    var aggregated = setOf(HealthModule.MI_FITNESS, PHONE)
+    var reads = 0
+
+    val connect = HealthConnect(this, setOf(HealthModule.MI_FITNESS))
+
+    private val client = mockk<HealthConnectClient> {
+        every { permissionController } returns mockk<PermissionController> {
+            coEvery { getGrantedPermissions() } answers { granted.map { it.androidName }.toSet() }
+        }
+        coEvery { aggregateGroupByPeriod(any()) } answers { totalsByDay(firstArg()) }
+        coEvery { readRecords(any<ReadRecordsRequest<StepsRecord>>()) } answers { recordsOf(firstArg()) }
+    }
+
+    override fun availability() = availability
+    override fun client(): HealthConnectClient =
+        client.also { check(availability == HealthAvailability.AVAILABLE) { "client demandé sans Health Connect" } }
+
+    /** [start] et [end] à l'heure de Paris, au format `2026-12-25T09:00`. */
+    fun addSteps(count: Long, start: String, end: String, receivedAt: String = end, app: String = HealthModule.MI_FITNESS) {
+        val from = instant(start)
+        val to = instant(end)
+        steps += StepsRecord(
+            startTime = from,
+            startZoneOffset = offset(from),
+            endTime = to,
+            endZoneOffset = offset(to),
+            count = count,
+            metadata = metadata(app, instant(receivedAt)),
+        )
+    }
+
+    private fun totalsByDay(request: AggregateGroupByPeriodRequest): List<AggregationResultGroupedByPeriod> {
+        onRead()
+        val range = request.field<TimeRangeFilter>("timeRangeFilter")
+        val origins = request.field<Set<DataOrigin>>("dataOriginFilter")
+        val end = checkNotNull(range.localEndTime)
+        return generateSequence(checkNotNull(range.localStartTime)) { it.plusDays(1) }
+            .takeWhile { it < end }
+            .map { day ->
+                val counted = steps.filter {
+                    it.isFrom(origins) && it.metadata.dataOrigin.packageName in aggregated &&
+                        it.localStart() >= day && it.localStart() < day.plusDays(1)
+                }
+                val total = counted.takeIf { it.isNotEmpty() }
+                    ?.let { mapOf(StepsRecord.COUNT_TOTAL.metricKey to it.sumOf(StepsRecord::count)) }.orEmpty()
+                AggregationResultGroupedByPeriod(
+                    AggregationResult(total, emptyMap(), counted.map { it.metadata.dataOrigin }.toSet()),
+                    day,
+                    day.plusDays(1),
+                )
+            }.toList()
+    }
+
+    private fun recordsOf(request: ReadRecordsRequest<StepsRecord>): ReadRecordsResponse<StepsRecord> {
+        onRead()
+        val start = checkNotNull(request.timeRangeFilter.localStartTime)
+        val end = checkNotNull(request.timeRangeFilter.localEndTime)
+        val found = steps
+            .filter { it.isFrom(request.dataOriginFilter) && it.localStart() >= start && it.localStart() < end }
+            .sortedBy { it.startTime }
+        val ordered = if (request.ascendingOrder) found else found.reversed()
+        return ReadRecordsResponse(ordered.take(request.pageSize), null)
+    }
+
+    private fun onRead() {
+        reads++
+        failure?.let { throw it }
+    }
+
+    private fun StepsRecord.isFrom(origins: Set<DataOrigin>) = origins.isEmpty() || metadata.dataOrigin in origins
+
+    private fun StepsRecord.localStart(): LocalDateTime = LocalDateTime.ofInstant(startTime, startZoneOffset)
+
+    companion object {
+        /** L'origine sous laquelle Android range les pas du téléphone. */
+        const val PHONE = "android"
+
+        fun instant(local: String): Instant = LocalDateTime.parse(local).atZone(FixedClock.PARIS).toInstant()
+
+        private fun offset(at: Instant): ZoneOffset = FixedClock.PARIS.rules.getOffset(at)
+
+        /** Le constructeur de [Metadata] et les champs des requêtes sont internes à la bibliothèque. */
+        private fun metadata(app: String, modifiedAt: Instant): Metadata = Metadata::class.java.constructors
+            .single { it.parameterCount == 7 }
+            .newInstance(Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED, "", DataOrigin(app), modifiedAt, null, 0L, null)
+            as Metadata
+
+        @Suppress("UNCHECKED_CAST")
+        private fun <T> Any.field(name: String): T =
+            javaClass.getDeclaredField(name).apply { isAccessible = true }.get(this) as T
+    }
+}
