@@ -28,8 +28,7 @@ object DayEvaluator {
         closed: Boolean,
     ): DayEvaluation {
         val byGoal = entries.groupBy { it.goal }
-        val goals = GoalId.entries
-            .filter { settings.isActive(it) }
+        val goals = settings.activeGoals
             .map { evaluateGoal(it, settings, byGoal[it].orEmpty(), dueStep) }
             .map { if (closed) it.copy(status = it.status.onceClosed()) else it }
         return DayEvaluation(goals, threshold = minOf(settings.validationThreshold, goals.size))
@@ -149,9 +148,12 @@ object DayEvaluator {
     }
 }
 
-/** Sans application suivie, le temps d'écran n'a rien à mesurer. */
-private fun Settings.isActive(goal: GoalId): Boolean =
-    goal in enabledGoals && (goal != GoalId.SCREEN_TIME || trackedApps.isNotEmpty())
+/**
+ * Les objectifs qui comptent dans la journée, dans l'ordre de [GoalId]. Sans application suivie, le temps d'écran n'a
+ * rien à mesurer.
+ */
+val Settings.activeGoals: List<GoalId>
+    get() = GoalId.entries.filter { it in enabledGoals && (it != GoalId.SCREEN_TIME || trackedApps.isNotEmpty()) }
 
 private fun GoalStatus.onceClosed(): GoalStatus = when (this) {
     GoalStatus.PENDING, GoalStatus.UNKNOWN -> GoalStatus.MISSED
