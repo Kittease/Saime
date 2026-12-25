@@ -21,6 +21,7 @@ import androidx.glance.text.Text
 import fr.saime.app.R
 import fr.saime.app.ui.goal.common.goalValue
 import fr.saime.app.ui.goal.common.missedLabel
+import fr.saime.app.ui.goal.common.openLabel
 import fr.saime.app.ui.theme.visuals
 import fr.saime.app.widget.WidgetColors
 import fr.saime.domain.engine.day.ringFill
@@ -37,13 +38,15 @@ internal val DaySummary.measures: List<GoalProgress>
 private val MeasuredGoals = setOf(GoalId.STEPS, GoalId.SCREEN_TIME, GoalId.SLEEP_DURATION, GoalId.BEDTIME)
 
 /**
- * Une mesure : icône, valeur, barre. Ratée ou pas encore reçue, elle est grise. [accessLost] : elle n'arrivera pas, faute
+ * Une mesure : icône, valeur, barre. Ratée ou pas encore reçue, elle est grise. Le coucher est celui de ce soir : l'heure visée,
+ * en gris, et une barre vide, puisqu'il ne se connaît que demain. [accessLost] : elle n'arrivera pas, faute
  * d'autorisation, et un point d'exclamation remplace l'icône.
  */
 @Composable
 internal fun Measure(progress: GoalProgress, accessLost: Boolean, textSize: Int, icon: Dp, modifier: GlanceModifier) {
     val resources = LocalContext.current.resources
     val quiet = progress.status == GoalStatus.MISSED || progress.status == GoalStatus.UNKNOWN
+    val tonight = progress.goal == GoalId.BEDTIME && progress.status == GoalStatus.PENDING
     val color = when {
         accessLost -> WidgetColors.coral
         quiet -> WidgetColors.textMuted
@@ -62,11 +65,12 @@ internal fun Measure(progress: GoalProgress, accessLost: Boolean, textSize: Int,
                 text = when {
                     accessLost -> resources.getString(R.string.widget_today_access)
                     progress.status == GoalStatus.UNKNOWN -> resources.getString(R.string.widget_today_unknown)
+                    tonight -> resources.goalValue(progress.goal, progress.target)
                     progress.goal == GoalId.STEPS -> resources.getString(R.string.today_count, progress.value.roundToInt())
                     else -> resources.goalValue(progress.goal, progress.value)
                 },
                 maxLines = 1,
-                style = todayText(if (quiet) WidgetColors.textMuted else WidgetColors.text, textSize),
+                style = todayText(if (quiet || tonight) WidgetColors.textMuted else WidgetColors.text, textSize),
             )
         }
         Spacer(GlanceModifier.height(3.dp))
@@ -83,8 +87,8 @@ private fun Resources.measureDescription(progress: GoalProgress, accessLost: Boo
         progress.status == GoalStatus.MET -> getString(R.string.today_status_met)
         progress.status == GoalStatus.ON_TRACK -> getString(R.string.today_status_on_track)
         progress.status == GoalStatus.MISSED -> getString(progress.missedLabel)
-        progress.status == GoalStatus.UNKNOWN -> getString(R.string.today_status_not_measured)
-        else -> getString(R.string.goal_status_pending)
+        progress.goal == GoalId.BEDTIME && progress.status == GoalStatus.PENDING -> getString(R.string.widget_today_tonight)
+        else -> getString(progress.openLabel)
     }
     return getString(R.string.widget_today_measure, getString(progress.goal.visuals.label), state)
 }

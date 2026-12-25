@@ -262,7 +262,8 @@ private fun Resources.description(day: RecentDay): String {
         DayOutcome.REPAIRED -> R.string.journey_day_repaired
         DayOutcome.PAUSED -> R.string.journey_day_paused
         DayOutcome.MISSED -> R.string.journey_day_missed
-        DayOutcome.IN_PROGRESS -> R.string.journey_day_in_progress
+        // Un jour passé n'est plus en cours : il attend le coucher de sa soirée.
+        DayOutcome.IN_PROGRESS -> R.string.goal_status_awaiting_night
         null -> R.string.journey_day_untracked
     }
     val name = day.date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.FRENCH)

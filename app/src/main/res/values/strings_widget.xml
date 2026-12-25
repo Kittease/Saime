@@ -30,6 +30,8 @@
     <string name="widget_today_complete_session">Marquer la séance comme faite</string>
     <!-- Mesures. « Accès » : l'autorisation de les lire manque. -->
     <string name="widget_today_access">Accès</string>
+    <!-- « Coucher : visé ce soir » ; l'heure se lit ensuite. -->
+    <string name="widget_today_tonight">visé ce soir</string>
     <string name="widget_today_unknown">\?</string>
     <string name="widget_today_measure">%1$s\u00A0: %2$s</string>
     <string name="widget_today_unavailable">Touche pour ouvrir Saime</string>

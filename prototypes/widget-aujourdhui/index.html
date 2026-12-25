@@ -719,7 +719,6 @@ const NB = '\u00A0';
 const NAMES = { steps: 'Pas', screen: "Temps d'écran", reading: 'Lecture', sport: 'Sport', sleep: 'Sommeil', bedtime: 'Coucher', water: 'Hydratation' };
 const GOAL_IDS = Object.keys(NAMES);
 const TARGETS = { steps: 10000, screen: 15, reading: 1, sleep: 450, bedtime: 23 * 60, water: 2000 };
-const BEDTIME_TOLERANCE = 15;
 const MOMENTS = {
   matin: { name: 'Matin', time: '7:45' },
   apresmidi: { name: 'Après-midi', time: '15:10' },
@@ -729,16 +728,17 @@ const MOMENTS = {
 const SESSIONS = { cardio: 'Cardio', renfo: 'Renfo', repos: 'Repos' };
 
 const EMPTY_DAY = {
-  steps: 0, screen: 0, chapters: 0, session: 'cardio', sessionDone: false, sleep: 460, bedtime: 22 * 60 + 50, synced: false,
+  steps: 0, screen: 0, chapters: 0, session: 'cardio', sessionDone: false, sleep: 460, synced: false,
   water: 0, glass: 250, threshold: 5, streak: 12, gels: 1, usedFreeze: false, pausedBefore: false, lostYesterday: false, pause: false, moment: 'matin',
   healthAccess: true, usageAccess: true, disabled: [], stage: 'pousse',
 };
 const PRESETS = {
   matin:      { name: 'Matin vide', set: {} },
   chemin:     { name: 'À mi-chemin', set: { moment: 'apresmidi', synced: true, steps: 6240, screen: 7, water: 1250 } },
-  presque:    { name: 'Presque validée', set: { moment: 'apresmidi', synced: true, steps: 8200, screen: 9, water: 1500, chapters: 1 } },
-  validee:    { name: 'Validée', set: { moment: 'apresmidi', synced: true, steps: 8200, screen: 9, water: 1500, chapters: 1, sessionDone: true } },
-  parfaite:   { name: 'Parfaite', set: { moment: 'soir', synced: true, steps: 11300, screen: 12, water: 2000, chapters: 2, sessionDone: true } },
+  presque:    { name: 'Presque validée', set: { moment: 'apresmidi', synced: true, steps: 10350, screen: 9, water: 1500, chapters: 1 } },
+  validee:    { name: 'Validée', set: { moment: 'apresmidi', synced: true, steps: 10350, screen: 9, water: 1500, chapters: 1, sessionDone: true } },
+  // Le coucher de ce soir ne se connaît que demain : la journée n'est parfaite le jour même que sans lui.
+  parfaite:   { name: 'Parfaite, sans coucher', set: { moment: 'soir', synced: true, steps: 11300, screen: 12, water: 2000, chapters: 2, sessionDone: true, disabled: ['bedtime'] } },
   danger:     { name: 'Série en danger', set: { moment: 'soir', synced: true, steps: 6800, screen: 22, water: 1500, chapters: 1 } },
   pause:      { name: 'En pause', set: { moment: 'apresmidi', synced: true, steps: 3100, screen: 11, water: 500, pause: true } },
   rupture:    { name: 'Lendemain de rupture', set: { lostYesterday: true, streak: 0, gels: 0, steps: 310 } },
@@ -766,7 +766,8 @@ function evaluate(id, s) {
     case 'reading': return upTo(s.chapters, TARGETS.reading);
     case 'sport': return s.session === 'repos' || s.sessionDone ? { status: 'MET', ratio: 1 } : { status: 'PENDING', ratio: 0 };
     case 'sleep': return s.healthAccess && s.synced ? upTo(s.sleep, TARGETS.sleep, 'MISSED') : unknown;
-    case 'bedtime': return s.healthAccess && s.synced ? { status: s.bedtime <= TARGETS.bedtime + BEDTIME_TOLERANCE ? 'MET' : 'MISSED', ratio: 0 } : unknown;
+    // Celui de ce soir, à venir jusqu'à minuit : la nuit dernière compte pour hier.
+    case 'bedtime': return s.healthAccess ? { status: 'PENDING', ratio: 0 } : unknown;
     case 'water': return upTo(s.water, TARGETS.water);
   }
 }
@@ -782,13 +783,13 @@ function amounts(id, s, status) {
       if (s.sessionDone) return { full: 'Séance faite' };
       return s.session === 'repos' ? { full: 'Jour de repos' } : { full: `${SESSIONS[s.session]} à faire` };
     case 'sleep': return { short: duration(s.sleep), full: `${duration(s.sleep)} / ${duration(TARGETS.sleep)}` };
-    case 'bedtime': return { short: hour(s.bedtime), full: `${hour(s.bedtime)}, visé ${hour(TARGETS.bedtime)}` };
+    case 'bedtime': return { short: hour(TARGETS.bedtime), full: `Coucher visé : ${hour(TARGETS.bedtime)}` };
     case 'water': return { short: s.water ? volume(s.water) : `0${NB}L`, target: `sur ${volume(TARGETS.water)}`, full: `${s.water ? volume(s.water) : 0} / ${volume(TARGETS.water)}` };
   }
 }
 
 const STATUS_TEXT = { MET: 'Atteint', ON_TRACK: 'Sous la limite', PENDING: 'En cours', UNKNOWN: 'Pas encore mesuré' };
-const MISSED_TEXT = { screen: 'Limite dépassée', sleep: 'Nuit trop courte', bedtime: 'Couché trop tard' };
+const MISSED_TEXT = { screen: 'Limite dépassée', sleep: 'Nuit trop courte' };
 const ACTIONS = { water: 'glass', reading: 'chapter', sport: 'session' };
 /** Les deux lignes d'une tuile étroite : la valeur, puis ce que c'est. */
 const TILE_TEXT = {
@@ -808,7 +809,7 @@ function computeDay(s) {
     return {
       id, status, ratio, noAccess, achieved, name: NAMES[id], ...text, ...TILE_TEXT[id]?.(s, text),
       fill: status === 'MET' || status === 'MISSED' ? 1 : status === 'UNKNOWN' ? 0 : ratio,
-      statusText: noAccess ? 'Accès à rétablir' : status === 'MISSED' ? MISSED_TEXT[id] : STATUS_TEXT[status],
+      statusText: noAccess ? 'Accès à rétablir' : id === 'bedtime' ? 'visé ce soir' : status === 'MISSED' ? MISSED_TEXT[id] : STATUS_TEXT[status],
       // Une séance ne se propose que si elle est encore à faire ; on peut toujours boire ou lire davantage.
       action: id === 'sport' && achieved ? null : ACTIONS[id] ?? null,
     };
@@ -944,7 +945,7 @@ const weekInside = (day, px, days = day.week) => `<div class="h" style="justify-
 function measure(goal, { text = 12, symbol = 13, gap = 3, bar = 3, space = 3, tracking = 0 } = {}) {
   const quiet = goal.status === 'MISSED' || goal.status === 'UNKNOWN';
   const color = goal.noAccess ? 'var(--coral)' : quiet ? 'var(--muted)' : `var(--${goal.id})`;
-  return `<div class="measure" data-goal="${goal.id}"><div class="h num nowrap ${quiet ? 'muted' : ''}" style="gap:${gap}px;font-size:${text}px;letter-spacing:${tracking}em" aria-label="${goal.name}, ${goal.statusText}">`
+  return `<div class="measure" data-goal="${goal.id}"><div class="h num nowrap ${quiet || goal.id === 'bedtime' ? 'muted' : ''}" style="gap:${gap}px;font-size:${text}px;letter-spacing:${tracking}em" aria-label="${goal.name}, ${goal.statusText}">`
     + `${icon(goal.noAccess ? 'alert' : goal.id, symbol, color)}<span>${goal.noAccess ? 'Accès' : goal.short}</span></div>`
     + `<div class="bar" style="height:${bar}px;margin-top:${space}px"><i style="width:${Math.round(goal.fill * 100)}%;background:${color}"></i></div></div>`;
 }
@@ -1414,8 +1415,7 @@ function buildControls() {
     slider('screen', goalName('screen'), 0, 40, 1, goalStatus('screen', () => `${state.screen}${NB}min`)),
     toggle('synced', 'Nuit reçue de la montre'),
     slider('sleep', goalName('sleep'), 240, 600, 5, goalStatus('sleep', () => duration(state.sleep))),
-    slider('bedtime', goalName('bedtime'), 21 * 60, 25 * 60, 5, goalStatus('bedtime', () => hour(state.bedtime))),
-  ), element('<p class="hint">Raté au-delà de 15 min d\'écran, sous 7 h 30 de sommeil ou après 23 h 15.</p>'));
+  ), element('<p class="hint">Raté au-delà de 15 min d\'écran, ou sous 7 h 30 de sommeil. Le coucher de ce soir ne se connaît que demain : sa mesure ne montre que l\'heure visée.</p>'));
 
   section('Série et validation', rows(
     slider('threshold', label('Seuil de validation'), 1, 7, 1, day => `${day.threshold} sur ${day.active}`),
