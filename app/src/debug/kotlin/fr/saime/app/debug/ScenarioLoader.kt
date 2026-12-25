@@ -64,7 +64,8 @@ class ScenarioLoader @Inject constructor(
         dates.zip(scenario.past).forEach { (date, script) -> live(date, script, rules) }
 
         scenario.today?.let { entries.putAll(entriesOf(today, it, rules)) }
-        refreshDay()
+        // À part de l'application : ouverte, elle fêterait tout avant que ce soit marqué comme vu.
+        quietRefresh(clock)()
         // Restent à montrer les deux événements de la nuit ; le reste masquerait l'écran à vérifier.
         markSeen { it !is Celebration.ChestAvailable && it !is Celebration.StreakLost }
         val now = clock.now()
@@ -75,8 +76,7 @@ class ScenarioLoader @Inject constructor(
     /** Une soirée passée dans l'application : tout est noté, les coffres ouverts et les célébrations vues. */
     private suspend fun live(date: LocalDate, script: DayScript, rules: Settings) {
         entries.putAll(entriesOf(date, script, rules))
-        val evening = EveningClock(date, clock.zone())
-        RefreshDay(evening, settings, entries, days, player, sources = emptySet(), listeners = emptySet())()
+        quietRefresh(EveningClock(date, clock.zone()))()
         markSeen { true }
         player.update { state ->
             val toOpen = state.chests.filter { it.openedOn == null && it.availableOn <= date }
@@ -86,6 +86,10 @@ class ScenarioLoader @Inject constructor(
             )
         }
     }
+
+    /** Calcule et enregistre comme le vrai, sans relire les sources ni prévenir personne. */
+    private fun quietRefresh(clock: Clock) =
+        RefreshDay(clock, settings, entries, days, player, sources = emptySet(), listeners = emptySet())
 
     private suspend fun markSeen(filter: (Celebration) -> Boolean) =
         player.get().pendingCelebrations.filter(filter).forEach { player.markCelebrationSeen(it.key) }
