@@ -173,6 +173,11 @@ Les types enregistrés sont sérialisables et se lisent et s'écrivent avec `Sai
 ignorés, champs manquants à leur valeur par défaut. Tout champ ajouté à `Settings` ou `PlayerState` doit donc
 avoir une valeur par défaut.
 
+### Sport
+
+`PlayerState.sportCycleOn(date, today, settings)` (`engine.sport`) donne le cycle et la position d'aujourd'hui ou d'hier, et
+`SportDay.of(…)` ce qu'un écran en montre : étape due, chemin du cycle, prochaine étape, séances du jour.
+
 ### Horloge
 
 ```kotlin
@@ -367,7 +372,10 @@ l'interaction (`lastOpenedAt`), enregistre, appelle `RefreshDay`, et va au bout 
 | `Unchanged(refresh)` | Rien à faire : aucun verre à annuler, coffre déjà ouvert, suggestion déjà traitée… |
 | `Refused(reason)` | Interdit : journée d'avant-hier ou plus ancienne, journée future, coffre pas encore disponible |
 
-- `SportActions.completeDueSession()` est le bouton « Séance faite » : un double appui ne crée pas deux séances.
+- `SportActions.completeDueSession()` est le bouton « Séance faite », pour aujourd'hui ou hier : un double appui ne crée
+  pas deux séances.
+- `SportActions.acceptSuggestion(id, type)` remplace la séance du même type déjà notée à la main ce jour-là, au lieu d'en
+  ajouter une ; `type` corrige celui que la montre propose.
 - `UserGesture.noteInteraction()` note une interaction sans autre effet, par exemple une notification ouverte.
 - Un nouveau geste passe par `UserGesture.perform`, ou `performOn` s'il modifie la saisie d'une journée.
 
