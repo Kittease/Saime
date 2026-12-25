@@ -42,17 +42,23 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 
 private const val INSTAGRAM = "com.instagram.android"
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class RefreshDayTest {
     /** Un jeudi. */
     private val day1 = LocalDate.of(2026, 12, 24)
@@ -732,6 +738,34 @@ class RefreshDayTest {
         assertEquals(listOf(Chest(day1)), state.chests)
         assertEquals(state.badges.map { it.badge }.distinct(), state.badges.map { it.badge })
         assertEquals(StreakEngine.replay(days.getRange(day1..day1), days.getDay(day2)!!).freezeEvents, state.freezeEvents)
+    }
+
+    @Test
+    fun `sans rafraîchissement, celui en cours finit d'abord et le suivant attend`() = runTest {
+        val steps = mutableListOf<String>()
+        val reading = CompletableDeferred<Unit>()
+        val slow = object : AutoSource {
+            override val id = "lente"
+            override suspend fun isAvailable() = true
+            override suspend fun refresh(days: List<LocalDate>): SourceResult {
+                steps += "lecture"
+                reading.await()
+                return SourceResult.Success(0)
+            }
+        }
+        val refresh = refreshDay(sources = setOf(slow))
+        launch { refresh() }
+        runCurrent()
+        launch { refresh.withoutRefresh { steps += "début"; delay(1_000); steps += "fin" } }
+        runCurrent()
+        launch { refresh() }
+        runCurrent()
+        assertEquals(listOf("lecture"), steps)
+
+        reading.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(listOf("lecture", "début", "fin", "lecture"), steps)
     }
 
     @Test

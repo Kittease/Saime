@@ -84,6 +84,13 @@ class RefreshDay(
      */
     val latest: StateFlow<RefreshResult?> = _latest.asStateFlow()
 
+    /**
+     * Exécute [block] sans aucun rafraîchissement en même temps : celui en cours finit d'abord, les suivants attendent.
+     * Pour remplacer toutes les données, qu'un rafraîchissement commencé avant réécrirait avec les anciennes. [block]
+     * ne doit pas appeler [RefreshDay] : il s'attendrait lui-même.
+     */
+    suspend fun <T> withoutRefresh(block: suspend () -> T): T = mutex.withLock { block() }
+
     suspend operator fun invoke(): RefreshResult = mutex.withLock {
         val now = clock.now().atZone(clock.zone())
         val today = now.toLocalDate()
