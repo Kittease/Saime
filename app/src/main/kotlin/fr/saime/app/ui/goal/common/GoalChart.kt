@@ -61,6 +61,9 @@ private val ChartHeight = 160.dp
 
 /** Une barre reste visible même à zéro : la couleur dit si la journée est réussie. */
 private val MinBarHeight = 6.dp
+
+/** Entre une barre et le bord de sa sélection, sur 7 jours. */
+private val SelectionMargin = Spacing.xs
 private val LegendDot = 10.dp
 private val LegendDash = 24.dp
 
@@ -87,7 +90,7 @@ internal fun GoalChart(
         key(range) {
             Row(Modifier.fillMaxWidth()) {
                 if (chart.hourMarks.isNotEmpty()) HourAxis(chart)
-                Bars(chart, selected.date, onSelect, Modifier.weight(1f))
+                Bars(chart, range, selected.date, onSelect, Modifier.weight(1f))
             }
             Row(Modifier.fillMaxWidth()) {
                 if (chart.hourMarks.isNotEmpty()) Spacer(Modifier.width(HourAxisWidth))
@@ -160,7 +163,13 @@ private fun HourAxis(chart: GoalHistory) {
 }
 
 @Composable
-private fun Bars(chart: GoalHistory, selected: LocalDate, onSelect: (LocalDate) -> Unit, modifier: Modifier) {
+private fun Bars(
+    chart: GoalHistory,
+    range: ChartRange,
+    selected: LocalDate,
+    onSelect: (LocalDate) -> Unit,
+    modifier: Modifier,
+) {
     val scale = chart.scale
     val hours = chart.hourMarks.map { scale.position(it.toDouble()) }
     val hourColor = SaimeTheme.colors.outline
@@ -180,7 +189,9 @@ private fun Bars(chart: GoalHistory, selected: LocalDate, onSelect: (LocalDate) 
     ) {
         chart.days.forEach { day ->
             key(day.date) {
-                Bar(chart, day, day.value?.let(scale::position) ?: 0f, day.date == selected) { onSelect(day.date) }
+                Bar(chart, range, day, day.value?.let(scale::position) ?: 0f, day.date == selected) {
+                    onSelect(day.date)
+                }
             }
         }
     }
@@ -189,6 +200,7 @@ private fun Bars(chart: GoalHistory, selected: LocalDate, onSelect: (LocalDate) 
 @Composable
 private fun RowScope.Bar(
     chart: GoalHistory,
+    range: ChartRange,
     day: GoalDay,
     position: Float,
     selected: Boolean,
@@ -211,11 +223,30 @@ private fun RowScope.Bar(
             .selectable(selected, interactionSource = null, indication = null, onClick = onClick)
             .semantics { contentDescription = description }
             .drawBehind {
-                if (selected) drawRoundRect(highlight, cornerRadius = CornerRadius(size.width / 2))
+                if (selected) drawSelection(highlight, range)
                 if (day.result == GoalDayResult.NO_DATA) drawNoData(color) else drawBar(color, height)
             },
     )
 }
+
+private fun DrawScope.drawSelection(color: Color, range: ChartRange) = when (range) {
+    // La forme des barres, agrandie de la même marge de chaque côté : elle déborde donc un peu en haut et en bas.
+    ChartRange.WEEK -> {
+        val margin = SelectionMargin.toPx()
+        val barWidth = size.width * BAR_SHARE
+        val width = barWidth + 2 * margin
+        drawRoundRect(
+            color = color,
+            topLeft = Offset((size.width - width) / 2, -margin),
+            size = Size(width, size.height + 2 * margin),
+            cornerRadius = CornerRadius(barCorner(barWidth) + margin),
+        )
+    }
+    // Des barres si fines sont des pilules, leur sélection aussi.
+    ChartRange.MONTH -> drawRoundRect(color, cornerRadius = CornerRadius(size.width / 2))
+}
+
+private fun DrawScope.barCorner(width: Float): Float = minOf(width / 2, Spacing.sm.toPx())
 
 private fun DrawScope.drawBar(color: Color, position: Float) {
     val width = size.width * BAR_SHARE
@@ -225,7 +256,7 @@ private fun DrawScope.drawBar(color: Color, position: Float) {
         color = color,
         topLeft = Offset((size.width - width) / 2, size.height - height),
         size = Size(width, height),
-        cornerRadius = CornerRadius(minOf(width / 2, Spacing.sm.toPx())),
+        cornerRadius = CornerRadius(barCorner(width)),
     )
 }
 
