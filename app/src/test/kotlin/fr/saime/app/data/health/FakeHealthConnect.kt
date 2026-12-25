@@ -4,6 +4,8 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.aggregate.AggregationResult
 import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
+import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.records.metadata.Metadata
@@ -20,11 +22,12 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 
 /**
- * Doublure de Health Connect : garde des pas en mémoire, et répond comme le vrai client aux deux requêtes de
- * [StepsSource], filtre d'origine et bornes de temps compris.
+ * Doublure de Health Connect : garde des pas et des nuits en mémoire, et répond comme le vrai client aux requêtes de
+ * [StepsSource] et de [SleepSource], filtre d'origine et bornes de temps compris.
  */
 class FakeHealthConnect : HealthPlatform {
     val steps = mutableListOf<StepsRecord>()
+    val sleep = mutableListOf<SleepSessionRecord>()
     var availability = HealthAvailability.AVAILABLE
     var granted = HealthReadPermission.entries.toSet()
 
@@ -42,7 +45,8 @@ class FakeHealthConnect : HealthPlatform {
             coEvery { getGrantedPermissions() } answers { granted.map { it.androidName }.toSet() }
         }
         coEvery { aggregateGroupByPeriod(any()) } answers { totalsByDay(firstArg()) }
-        coEvery { readRecords(any<ReadRecordsRequest<StepsRecord>>()) } answers { recordsOf(firstArg()) }
+        // Une seule réponse pour tous les types : mockk ne distingue pas les requêtes par leur type d'enregistrement.
+        coEvery { readRecords(any<ReadRecordsRequest<Record>>()) } answers { recordsOf(firstArg()) }
     }
 
     override fun availability() = availability
@@ -60,6 +64,31 @@ class FakeHealthConnect : HealthPlatform {
             endZoneOffset = offset(to),
             count = count,
             metadata = metadata(app, instant(receivedAt)),
+        )
+    }
+
+    /** [awake] : début et fin de chaque phase d'éveil ; le reste de la nuit est alors en sommeil léger. */
+    fun addSleep(
+        start: String,
+        end: String,
+        vararg awake: Pair<String, String>,
+        awakeStage: Int = SleepSessionRecord.STAGE_TYPE_AWAKE,
+        app: String = HealthModule.MI_FITNESS,
+    ) {
+        val from = instant(start)
+        val to = instant(end)
+        val awakenings = awake.map { (first, last) -> SleepSessionRecord.Stage(instant(first), instant(last), awakeStage) }
+        val bounds = listOf(from) + awakenings.flatMap { listOf(it.startTime, it.endTime) } + to
+        val asleep = bounds.chunked(2).map { (first, last) ->
+            SleepSessionRecord.Stage(first, last, SleepSessionRecord.STAGE_TYPE_LIGHT)
+        }
+        sleep += SleepSessionRecord(
+            startTime = from,
+            startZoneOffset = offset(from),
+            endTime = to,
+            endZoneOffset = offset(to),
+            metadata = metadata(app, to),
+            stages = if (awake.isEmpty()) emptyList() else (awakenings + asleep).sortedBy { it.startTime },
         )
     }
 
@@ -85,13 +114,20 @@ class FakeHealthConnect : HealthPlatform {
             }.toList()
     }
 
-    private fun recordsOf(request: ReadRecordsRequest<StepsRecord>): ReadRecordsResponse<StepsRecord> {
+    private fun recordsOf(request: ReadRecordsRequest<Record>): ReadRecordsResponse<Record> {
         onRead()
         val start = checkNotNull(request.timeRangeFilter.localStartTime)
         val end = checkNotNull(request.timeRangeFilter.localEndTime)
-        val found = steps
-            .filter { it.isFrom(request.dataOriginFilter) && it.localStart() >= start && it.localStart() < end }
-            .sortedBy { it.startTime }
+        val saved: List<Pair<LocalDateTime, Record>> = when (request.recordType) {
+            StepsRecord::class -> steps.map { it.localStart() to it }
+            SleepSessionRecord::class ->
+                sleep.map { LocalDateTime.ofInstant(it.startTime, it.startZoneOffset) to it }
+            else -> error("type non géré : ${request.recordType}")
+        }
+        val found = saved
+            .filter { (at, record) -> record.isFrom(request.dataOriginFilter) && at >= start && at < end }
+            .sortedBy { (at, _) -> at }
+            .map { (_, record) -> record }
         val ordered = if (request.ascendingOrder) found else found.reversed()
         return ReadRecordsResponse(ordered.take(request.pageSize), null)
     }
@@ -101,7 +137,7 @@ class FakeHealthConnect : HealthPlatform {
         failure?.let { throw it }
     }
 
-    private fun StepsRecord.isFrom(origins: Set<DataOrigin>) = origins.isEmpty() || metadata.dataOrigin in origins
+    private fun Record.isFrom(origins: Set<DataOrigin>) = origins.isEmpty() || metadata.dataOrigin in origins
 
     private fun StepsRecord.localStart(): LocalDateTime = LocalDateTime.ofInstant(startTime, startZoneOffset)
 

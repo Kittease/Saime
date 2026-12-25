@@ -4,7 +4,6 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
-import androidx.health.connect.client.time.TimeRangeFilter
 import fr.saime.domain.model.Entry
 import fr.saime.domain.model.EntryKeys
 import fr.saime.domain.model.EntryMeta
@@ -34,7 +33,7 @@ class StepsSource @Inject constructor(
         if (days.isEmpty()) return SourceResult.Success(written = 0)
         return health.read { client ->
             val measured = client.readDays(days)
-            save(days, measured)
+            entries.replaceMeasures(setOf(GoalId.STEPS), days, measured)
             measured.size
         }
     }
@@ -82,20 +81,6 @@ class StepsSource @Inject constructor(
                 pageSize = 1,
             ),
         ).records.firstOrNull()?.let { minOf(it.endTime, it.metadata.lastModifiedTime) }
-
-    /** N'écrit que ce qui change, et retire une mesure effacée de Health Connect. */
-    private suspend fun save(days: List<LocalDate>, measured: List<Entry>) {
-        val saved = entries.getRange(days.min()..days.max())
-            .filter { it.goal == GoalId.STEPS && it.source == EntrySource.HEALTH_CONNECT && it.date in days }
-        val changed = measured - saved.map { it.copy(id = 0) }.toSet()
-        if (changed.isNotEmpty()) entries.putAll(changed)
-
-        val measuredDays = measured.map { it.date }
-        saved.filter { it.date !in measuredDays }.forEach { entries.delete(it.id) }
-    }
-
-    private fun wholeDays(first: LocalDate, last: LocalDate) =
-        TimeRangeFilter.between(first.atStartOfDay(), last.plusDays(1).atStartOfDay())
 
     companion object {
         const val ID = "steps"
