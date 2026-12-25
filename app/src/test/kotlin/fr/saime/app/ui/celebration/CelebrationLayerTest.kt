@@ -104,15 +104,25 @@ class CelebrationLayerTest {
     @Test
     fun `le retour léger laisse passer les appuis puis s'efface seul`() {
         compose.mainClock.autoAdvance = false
-        show(CelebrationScene.Goals(++lastId, listOf(GoalId.WATER)), reduced = false)
+        show(CelebrationScene.Goals(++lastId, listOf(GoalId.WATER), date = today, today = today), reduced = false)
         compose.mainClock.advanceTimeBy(500)
         compose.onNodeWithText("Hydratation\u00A0: c'est fait\u00A0!").assertIsDisplayed()
+        compose.onNodeWithText("Hier").assertDoesNotExist()
         compose.onNodeWithText("Dessous").performClick()
         compose.mainClock.advanceTimeBy(500)
         assertEquals(1, behind)
         assertEquals(emptyList(), dismissed)
         compose.mainClock.advanceTimeBy(2_000)
         assertEquals(1, dismissed.size)
+    }
+
+    @Test
+    fun `un objectif gagné hier soir ne passe pas pour gagné aujourd'hui`() {
+        compose.mainClock.autoAdvance = false
+        val yesterday = today.minusDays(1)
+        show(CelebrationScene.Goals(++lastId, listOf(GoalId.SCREEN_TIME), date = yesterday, today = today))
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNodeWithText("Hier").assertIsDisplayed()
     }
 
     @Test

@@ -182,14 +182,18 @@ private fun title(scene: CelebrationScene.Full): String = when (val celebration 
 /** « Hier », « Mardi 22 décembre » : seulement pour l'événement d'une journée passée. */
 @Composable
 private fun dayLabel(celebration: Celebration, today: LocalDate): String? {
-    val dated = when (celebration) {
-        is Celebration.BadgeEarned, is Celebration.LevelUp, is Celebration.ChestAvailable -> false
-        else -> celebration.date < today
+    if (celebration is Celebration.BadgeEarned || celebration is Celebration.LevelUp || celebration is Celebration.ChestAvailable) {
+        return null
     }
-    if (!dated) return null
-    if (celebration.date == today.minusDays(1)) return stringResource(R.string.celebration_yesterday)
+    return dayLabel(celebration.date, today)
+}
+
+@Composable
+internal fun dayLabel(date: LocalDate, today: LocalDate): String? {
+    if (date >= today) return null
+    if (date == today.minusDays(1)) return stringResource(R.string.celebration_yesterday)
     val locale = LocalConfiguration.current.locales[0]
-    return celebration.date.format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale))
+    return date.format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale))
         .replaceFirstChar { it.titlecase(locale) }
 }
 

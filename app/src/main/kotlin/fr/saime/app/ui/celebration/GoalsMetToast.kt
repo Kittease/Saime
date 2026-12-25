@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -33,7 +34,6 @@ import fr.saime.app.ui.theme.PillShape
 import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.app.ui.theme.Spacing
 import fr.saime.app.ui.theme.visuals
-import fr.saime.domain.model.GoalId
 import kotlinx.coroutines.delay
 
 private const val SHOWN_MILLIS = 1_900L
@@ -45,7 +45,8 @@ private const val MAX_ICONS = 3
 
 /** Objectif atteint : une pastille, une gerbe et une vibration, sans rien bloquer en dessous. */
 @Composable
-internal fun GoalsMetToast(goals: List<GoalId>, onDone: () -> Unit) {
+internal fun GoalsMetToast(scene: CelebrationScene.Goals, onDone: () -> Unit) {
+    val goals = scene.goals
     val colors = SaimeTheme.colors
     val motion = SaimeTheme.motion
     val haptics = LocalHapticFeedback.current
@@ -76,13 +77,18 @@ internal fun GoalsMetToast(goals: List<GoalId>, onDone: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             goals.take(MAX_ICONS).forEach { GoalIcon(it) }
-            Text(
-                text = goals.singleOrNull()
-                    ?.let { stringResource(R.string.celebration_goal_met, stringResource(it.visuals.label)) }
-                    ?: pluralStringResource(R.plurals.celebration_goals_met, goals.size, goals.size),
-                color = colors.text,
-                style = MaterialTheme.typography.titleMedium,
-            )
+            Column {
+                dayLabel(scene.date, scene.today)?.let {
+                    Text(it, color = colors.textMuted, style = MaterialTheme.typography.bodySmall)
+                }
+                Text(
+                    text = goals.singleOrNull()
+                        ?.let { stringResource(R.string.celebration_goal_met, stringResource(it.visuals.label)) }
+                        ?: pluralStringResource(R.plurals.celebration_goals_met, goals.size, goals.size),
+                    color = colors.text,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
         }
     }
 }

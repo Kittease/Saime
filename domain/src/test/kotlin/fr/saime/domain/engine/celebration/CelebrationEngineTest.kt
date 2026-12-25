@@ -33,7 +33,7 @@ class CelebrationEngineTest {
 
         assertEquals(
             listOf(
-                CelebrationStep.Goals(listOf(GoalId.WATER), setOf(goal.key)),
+                CelebrationStep.Goals(today, listOf(GoalId.WATER), setOf(goal.key)),
                 CelebrationStep.Full(validated),
                 CelebrationStep.Full(freeze),
                 CelebrationStep.Full(milestone, BadgeId.STREAK_7, keys = setOf(milestone.key, badge.key)),
@@ -60,6 +60,12 @@ class CelebrationEngineTest {
     }
 
     @Test
+    fun `un objectif gagné à minuit se fête au nom de la veille`() {
+        val screenTime = Celebration.GoalMet(yesterday, GoalId.SCREEN_TIME)
+        assertEquals(yesterday, (CelebrationEngine.steps(listOf(screenTime)).single() as CelebrationStep.Goals).date)
+    }
+
+    @Test
     fun `les objectifs atteints se fêtent ensemble, une fois chacun`() {
         val goals = listOf(
             Celebration.GoalMet(yesterday, GoalId.WATER),
@@ -68,7 +74,7 @@ class CelebrationEngineTest {
         )
         assertEquals(
             listOf<CelebrationStep>(
-                CelebrationStep.Goals(listOf(GoalId.WATER, GoalId.BEDTIME), goals.map { it.key }.toSet()),
+                CelebrationStep.Goals(today, listOf(GoalId.WATER, GoalId.BEDTIME), goals.map { it.key }.toSet()),
             ),
             CelebrationEngine.steps(goals),
         )

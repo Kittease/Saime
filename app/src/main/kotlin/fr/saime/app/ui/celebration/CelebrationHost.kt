@@ -48,7 +48,7 @@ internal fun CelebrationLayer(
     val reduced = SaimeTheme.motion.reduced
     Box(Modifier.fillMaxSize()) {
         if (scene is CelebrationScene.Goals) {
-            key(scene.id) { GoalsMetToast(scene.goals, onDone = { onDismiss(scene) }) }
+            key(scene.id) { GoalsMetToast(scene, onDone = { onDismiss(scene) }) }
         }
         AnimatedContent(
             targetState = scene as? CelebrationScene.Full,

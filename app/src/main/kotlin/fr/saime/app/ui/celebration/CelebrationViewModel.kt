@@ -29,7 +29,12 @@ sealed interface CelebrationScene {
     /** Distingue deux scènes, même identiques. */
     val id: Int
 
-    data class Goals(override val id: Int, val goals: List<GoalId>) : CelebrationScene
+    data class Goals(
+        override val id: Int,
+        val goals: List<GoalId>,
+        val date: LocalDate,
+        val today: LocalDate,
+    ) : CelebrationScene
 
     data class Full(
         override val id: Int,
@@ -162,7 +167,7 @@ class CelebrationViewModel @Inject constructor(
 
         val id = ++lastId
         _scene.value = when (step) {
-            is CelebrationStep.Goals -> CelebrationScene.Goals(id, step.goals)
+            is CelebrationStep.Goals -> CelebrationScene.Goals(id, step.goals, step.date, day.today.date)
             is CelebrationStep.Full ->
                 CelebrationScene.Full(id, step.celebration, step.badge, step.count, CelebrationFacts(day))
         }

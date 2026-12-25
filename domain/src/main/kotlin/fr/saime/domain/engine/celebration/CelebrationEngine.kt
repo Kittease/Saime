@@ -11,7 +11,12 @@ sealed interface CelebrationStep {
     val keys: Set<String>
 
     /** Retour léger : tous les objectifs atteints d'un coup, sans interrompre l'utilisateur. */
-    data class Goals(val goals: List<GoalId>, override val keys: Set<String>) : CelebrationStep
+    data class Goals(
+        /** Jour du dernier de ces objectifs : le temps d'écran d'hier n'est gagné qu'à minuit. */
+        val date: LocalDate,
+        val goals: List<GoalId>,
+        override val keys: Set<String>,
+    ) : CelebrationStep
 
     /** Plein écran. */
     data class Full(
@@ -49,8 +54,9 @@ object CelebrationEngine {
         }
         badges.values.mapTo(dated) { Dated(it.date, it.rank, CelebrationStep.Full(it)) }
         if (goals.isNotEmpty()) {
-            val step = CelebrationStep.Goals(goals.map { it.goal }.distinct(), goals.map { it.key }.toSet())
-            dated += Dated(goals.maxOf { it.date }, goals.first().rank, step)
+            val date = goals.maxOf { it.date }
+            val step = CelebrationStep.Goals(date, goals.map { it.goal }.distinct(), goals.map { it.key }.toSet())
+            dated += Dated(date, goals.first().rank, step)
         }
         return dated.sortedWith(compareBy({ it.date }, { it.rank })).map { it.step }
     }

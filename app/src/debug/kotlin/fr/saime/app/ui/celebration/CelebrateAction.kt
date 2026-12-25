@@ -71,7 +71,7 @@ class CelebrateAction @Inject constructor(
         }
         feed.show(
             if (celebration is Celebration.GoalMet) {
-                CelebrationStep.Goals(listOf(celebration.goal), setOf(celebration.key))
+                CelebrationStep.Goals(celebration.date, listOf(celebration.goal), setOf(celebration.key))
             } else {
                 CelebrationStep.Full(celebration, count = extras.optional("count")?.toInt() ?: 1)
             },
