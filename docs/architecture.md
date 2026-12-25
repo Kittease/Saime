@@ -205,7 +205,7 @@ cachée. Ils reçoivent l'heure en paramètre.
 | `ChestEngine` | journée clôturée → coffre gagné ; date + stock de gels plein ou non → contenu du coffre |
 | `BadgeEngine` | journées clôturées + journée en cours + toutes les lectures + état du joueur → badges obtenus, nouveaux badges, progression vers les autres |
 | `MascotEngine` | journée + heure + état de la série + niveau, réglages, coffres → humeur, stade, situation, réplique |
-| `NotificationPlanner` | état du jour + heure + journal des notifications + réglages → notification à envoyer maintenant (ou aucune), prochaine échéance |
+| `NotificationPlanner` | `PlannerInput` (état du jour, série, heure, journal des notifications, réglages) → `plan` : notification à envoyer maintenant (ou aucune), prochaine échéance ; `compose` : texte et boutons d'un type donné ; `isRelevant` : faux si une notification affichée est à retirer ; `typicalDay` : créneaux d'une journée type |
 | `WeeklyRecapEngine` | date + journées de sa semaine et de la précédente → comparaison par objectif, objectif le plus faible et ses trois plans, meilleur progrès, tendance et phrase de synthèse |
 
 ## 4. Dépôts et persistance
