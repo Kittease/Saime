@@ -2,6 +2,7 @@ package fr.saime.app.data.health
 
 import android.content.Context
 import android.os.Bundle
+import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -46,6 +47,11 @@ abstract class HealthDebugModule {
 
     @Binds
     @IntoMap
+    @StringKey("HEALTH_SLEEP")
+    abstract fun sleep(impl: HealthSleepAction): DebugAction
+
+    @Binds
+    @IntoMap
     @StringKey("healthConnect")
     abstract fun dump(impl: HealthDumpSection): DumpSection
 
@@ -71,7 +77,7 @@ class HealthStepsAction @Inject constructor(
             health.client.deleteRecords(StepsRecord::class, TimeRangeFilter.after(Instant.EPOCH))
             return "Pas de test effacés de Health Connect"
         }
-        val start = start(extras.required("at"))
+        val start = clock.instant(extras.required("at"))
         val minutes = extras.optional("minutes")?.toLongOrNull() ?: 30
         val count = requireNotNull(extras.required("count").toLongOrNull()) { "nombre de pas illisible" }
         val end = start + Duration.ofMinutes(minutes)
@@ -90,12 +96,53 @@ class HealthStepsAction @Inject constructor(
         )
         return "$count pas de test écrits, de $start à $end"
     }
+}
 
-    private fun start(text: String): Instant = try {
-        LocalDateTime.parse(text).atZone(clock.zone()).toInstant()
-    } catch (e: DateTimeParseException) {
-        throw IllegalArgumentException("date illisible « $text », attendu 2026-12-25T09:00", e)
+/**
+ * `HEALTH_SLEEP --es start 2026-12-24T23:10 --es end 2026-12-25T07:00` : écrit une session de sommeil de test dans
+ * Health Connect, avec une phase d'éveil en ajoutant `--es awake 2026-12-25T03:00 --ei awakeMinutes 20` ;
+ * `--ez clear true` efface toutes celles que Saime y a écrites. À faire suivre de `REFRESH`.
+ */
+class HealthSleepAction @Inject constructor(
+    private val health: HealthConnect,
+    private val clock: Clock,
+) : DebugAction {
+    override suspend fun run(extras: Bundle): String {
+        if (extras.optional("clear")?.toBooleanStrict() == true) {
+            health.client.deleteRecords(SleepSessionRecord::class, TimeRangeFilter.after(Instant.EPOCH))
+            return "Nuits de test effacées de Health Connect"
+        }
+        val start = clock.instant(extras.required("start"))
+        val end = clock.instant(extras.required("end"))
+        val stages = extras.optional("awake")?.let(clock::instant)?.let { awake ->
+            val asleepAgain = awake + Duration.ofMinutes(extras.optional("awakeMinutes")?.toLongOrNull() ?: 20)
+            listOf(
+                SleepSessionRecord.Stage(start, awake, SleepSessionRecord.STAGE_TYPE_LIGHT),
+                SleepSessionRecord.Stage(awake, asleepAgain, SleepSessionRecord.STAGE_TYPE_AWAKE),
+                SleepSessionRecord.Stage(asleepAgain, end, SleepSessionRecord.STAGE_TYPE_LIGHT),
+            )
+        }.orEmpty()
+        val rules = clock.zone().rules
+        health.client.insertRecords(
+            listOf(
+                SleepSessionRecord(
+                    startTime = start,
+                    startZoneOffset = rules.getOffset(start),
+                    endTime = end,
+                    endZoneOffset = rules.getOffset(end),
+                    metadata = Metadata.manualEntry(),
+                    stages = stages,
+                ),
+            ),
+        )
+        return "Session de sommeil de test écrite, de $start à $end"
     }
+}
+
+private fun Clock.instant(text: String): Instant = try {
+    LocalDateTime.parse(text).atZone(zone()).toInstant()
+} catch (e: DateTimeParseException) {
+    throw IllegalArgumentException("date illisible « $text », attendu 2026-12-25T09:00", e)
 }
 
 /** Dans `DUMP` : l'accès à Health Connect, et ce que ses sources ont répondu au dernier rafraîchissement. */
@@ -108,7 +155,7 @@ class HealthDumpSection @Inject constructor(
         return buildJsonObject {
             put("availability", access.availability.name)
             putJsonArray("missing") { access.missing.forEach { add(it.name) } }
-            put(StepsSource.ID, holder.state.value?.sources?.get(StepsSource.ID)?.describe())
+            for (id in listOf(StepsSource.ID, SleepSource.ID)) put(id, holder.state.value?.sources?.get(id)?.describe())
         }
     }
 

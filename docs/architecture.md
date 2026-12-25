@@ -26,6 +26,7 @@ Paquets de `:domain` (`fr.saime.domain`) :
 | `source` | `AutoSource`, `DayListener` : contrats des sources automatiques et des abonnés |
 | `engine.day` | Évaluation des objectifs et de la journée |
 | `engine.screentime` | Temps d'écran à partir des événements d'usage |
+| `engine.sleep` | Nuit principale de chaque jour à partir des sessions de sommeil |
 | `engine.sport` | Cycle de sport |
 | `engine.streak` | Séries, gels, réparation |
 | `engine.xp` | XP, niveaux, coffres |
@@ -204,6 +205,7 @@ cachée. Ils reçoivent l'heure en paramètre.
 |---|---|
 | `DayEvaluator` | réglages + entrées du jour + étape de sport due + journée clôturée ou non → `DayEvaluation` : `List<GoalProgress>`, `metCount`, seuil, journée validée / parfaite |
 | `ScreenTimeEngine` | événements d'usage + applications suivies + jours → minutes par jour et par application ; un jour passé que le journal ne couvre plus est absent, pas à 0. `ForegroundState` : application à l'écran |
+| `SleepEngine` | sessions de sommeil de la montre → nuit principale de chaque jour : coucher, réveil, temps endormi ; siestes écartées |
 | `SportCycleEngine` | cycle + position + séances du jour → étape due, objectif atteint, nouvelle position à la clôture |
 | `StreakEngine` | journées clôturées (ordre chronologique) + journée en cours → résultat de chaque journée, série en cours, record, gels en stock, gels gagnés / consommés, réparation, séries par objectif |
 | `XpEngine` | journée + contexte (retour gagnant) → XP du jour ; XP total → niveau, stade, XP restant |
@@ -319,6 +321,11 @@ Un écran lit `access()` et demande les autorisations avec le contrat `RequestHe
 tranche de pas, ou son heure de réception si elle a été reçue avant de finir. Sans autorisation, la dernière mesure
 reçue est gardée.
 
+`SleepSource` écrit la durée et le coucher au jour du réveil. `SleepEngine` réunit les sessions séparées d'une heure au
+plus, retire les phases d'éveil et les intervalles du temps endormi, puis garde la nuit où l'on a le plus dormi. Sont
+des siestes : un sommeil commencé après midi et fini avant minuit, ou commencé entre 6 h et midi et de moins de 3 h.
+`replaceMeasures` enregistre les mesures d'une source Health Connect et retire celles qui en ont été effacées.
+
 ### État du jour
 
 `TodayStateHolder.state` (`:app`, paquet `sync`) porte le dernier `RefreshResult`, quel que soit celui qui a demandé
@@ -408,6 +415,7 @@ la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi da
 | `SUGGEST --es type CARDIO --ei minutes 32 --es activity course` | Propose une séance, comme si la montre l'avait vue ; `--es date …` pour hier |
 | `NOTIFY --es kind STREAK_SAVER` | Envoie tout de suite une notification de ce type (ajoutée par le ticket des notifications) |
 | `HEALTH_STEPS --es at 2026-12-25T09:00 --ei minutes 30 --ei count 1200` | Écrit des pas de test dans Health Connect, à faire suivre de `REFRESH` ; `--ez clear true` les efface tous |
+| `HEALTH_SLEEP --es start 2026-12-24T23:10 --es end 2026-12-25T07:00` | Écrit une session de sommeil de test dans Health Connect, à faire suivre de `REFRESH` ; `--es awake 2026-12-25T03:00 --ei awakeMinutes 20` y ajoute un éveil, `--ez clear true` les efface toutes |
 | `DUMP` | Écrit l'état du jour (objectifs, série, XP, mascotte, coffres, célébrations, statistiques par objectif) en JSON |
 | `USAGE` | Relit le temps d'écran : accès, application au premier plan, minutes d'aujourd'hui et d'hier par application suivie, durée des lectures |
 
@@ -423,7 +431,8 @@ de `value` l'enlève. Lecture, eau et sport ne se forcent pas, ils additionnent 
 nom : le build de debug accepte donc l'origine `fr.saime.app` en plus de Mi Fitness. Il faut `WRITE_STEPS`, accordée
 **par l'interface** de Santé Connect (sa fiche Saime) et non par `pm grant`, sinon les agrégats ignorent ces pas. Finir
 par `--ez clear true`. La clé `healthConnect` de `DUMP` donne l'accès, les autorisations manquantes et la réponse de la
-source.
+source. `HEALTH_SLEEP` suit le même principe avec `WRITE_SLEEP`, que `pm grant` suffit à accorder : le sommeil n'est pas lu
+par agrégat.
 
 | Scénario | État |
 |---|---|
