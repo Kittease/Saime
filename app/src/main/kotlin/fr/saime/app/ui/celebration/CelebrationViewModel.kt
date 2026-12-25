@@ -100,10 +100,21 @@ class CelebrationViewModel @Inject constructor(
     suspend fun present() {
         visible = true
         try {
-            combine(today.state, today.upToDate) { _, _ -> }.collect { showNext() }
+            combine(today.state, today.upToDate) { day, _ -> day }.collect { day ->
+                if (day != null) dropOpenedChest(day)
+                showNext()
+            }
         } finally {
             visible = false
         }
+    }
+
+    /** Un coffre ouvert entre-temps depuis sa carte y montre déjà son contenu : inutile de le révéler deux fois. */
+    private fun dropOpenedChest(day: RefreshResult) {
+        val scene = _scene.value as? CelebrationScene.Full ?: return
+        if (scene.celebration !is Celebration.ChestAvailable || scene.reward != null || opening) return
+        val opened = day.player.chests.any { it.earnedOn == scene.celebration.date && it.openedOn != null }
+        if (opened) _scene.value = null
     }
 
     /** Termine [scene] et passe à la suivante. Sans effet si elle n'est déjà plus à l'écran. */

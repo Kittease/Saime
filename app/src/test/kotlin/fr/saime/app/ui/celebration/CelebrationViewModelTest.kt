@@ -62,7 +62,9 @@ class CelebrationViewModelTest {
         holder.setUpToDate(true)
     }
 
-    private fun viewModel() = CelebrationViewModel(holder, RewardActions(clock, player, refreshDay, gesture), setOf(CelebrationFeed { feed }))
+    private val rewards = RewardActions(clock, player, refreshDay, gesture)
+
+    private fun viewModel() = CelebrationViewModel(holder, rewards, setOf(CelebrationFeed { feed }))
 
     private fun TestScope.show(model: CelebrationViewModel): Job =
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.present() }
@@ -166,6 +168,33 @@ class CelebrationViewModelTest {
         model.dismiss()
         assertNull(model.scene.value)
         assertNull(player.get().chests.single().openedOn)
+    }
+
+    /** La carte d'Aujourd'hui montre déjà le contenu. */
+    @Test
+    fun `un coffre ouvert depuis sa carte ne se montre pas en plein écran`() = runTest {
+        readingOnly()
+        val earnedOn = today.minusDays(1)
+        player.update { it.copy(chests = listOf(Chest(earnedOn))) }
+        player.enqueueCelebrations(listOf(Celebration.ChestAvailable(earnedOn)))
+        val model = viewModel()
+        rewards.openChest(earnedOn)
+        show(model)
+        assertNull(model.scene.value)
+    }
+
+    @Test
+    fun `un coffre ouvert depuis sa carte ferme le plein écran qui l'annonçait`() = runTest {
+        readingOnly()
+        val earnedOn = today.minusDays(1)
+        player.update { it.copy(chests = listOf(Chest(earnedOn))) }
+        player.enqueueCelebrations(listOf(Celebration.ChestAvailable(earnedOn)))
+        val model = viewModel()
+        show(model)
+        refreshDay()
+        assertIs<Celebration.ChestAvailable>(model.full.celebration)
+        rewards.openChest(earnedOn)
+        assertNull(model.scene.value)
     }
 
     @Test
