@@ -152,7 +152,8 @@ Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
 - Démarrage du service autorisé depuis une activité visible, un récepteur `BOOT_COMPLETED`, une alarme
   exacte, un tap sur une notification ou un widget [O].
 - Compte à rebours sans mise à jour chaque seconde : notification permanente avec
-  `setUsesChronometer(true)`, `setChronometerCountDown(true)` et `setWhen(échéance)`.
+  `setUsesChronometer(true)`, `setChronometerCountDown(true)` et `setWhen(échéance)`. HyperOS l'affiche à droite du titre [T].
+- Le service `specialUse` tourne, et survit à un balayage de l'application des récentes [T].
 
 ## 6. Rappels fiables sur HyperOS
 
@@ -167,6 +168,15 @@ Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
 - Dans le volet, HyperOS montre l'icône de l'application à la place de la petite icône, visible seulement dans la barre
   d'état. Il replie les notifications et, dès deux, les groupe par application : les boutons n'apparaissent qu'une fois
   la notification dépliée [T].
+- Une grande icône ou l'heure prennent la place du titre, coupé au bout d'une dizaine de lettres : s'en passer quand le titre
+  compte [T].
+- **Service tué** : sans démarrage automatique, HyperOS refuse la relance `START_STICKY` (« Reject RestartService »), et
+  parfois un service lancé directement par une alarme (« not found »). Une alarme qui passe par une diffusion le relance [T].
+- Sans démarrage automatique, Saime ne revient pas seule après une mise à jour par ADB : l'ouvrir [T].
+- **Gel** (« GreezeManager ») : sans batterie « sans restriction », HyperOS peut suspendre Saime quand une autre application
+  s'ouvre, service de premier plan compris. Constaté quand le processus a été relancé sans que Saime soit ouverte. Toutes ses
+  alarmes, même `setExactAndAllowWhileIdle` avec réveil, attendent le dégel (« cached alarm! »), par exemple le retour à
+  l'accueil [T]. Le réglage devrait l'éviter [?]. Diagnostic : `adb shell dumpsys greezer`.
 - WorkManager : période minimale de 15 min, inexacte. Pour la synchro, pas pour les rappels.
 - **Démarrage automatique** (opération MIUI 10008) :
   - écran général : `adb shell am start -a miui.intent.action.OP_AUTO_START` [T] ;

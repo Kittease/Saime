@@ -219,6 +219,7 @@ cachée. Ils reçoivent l'heure en paramètre.
 |---|---|
 | `DayEvaluator` | réglages + entrées du jour + étape de sport due + journée clôturée ou non → `DayEvaluation` : `List<GoalProgress>`, `metCount`, seuil, journée validée / parfaite |
 | `ScreenTimeEngine` | événements d'usage + applications suivies + jours → minutes par jour et par application ; un jour passé que le journal ne couvre plus est absent, pas à 0. `ForegroundState` : application à l'écran |
+| `LiveWatchEngine` | réglages + application à l'écran → application à surveiller ; temps utilisé + dernière alerte → alerte due ; premier déverrouillage du jour. `LiveWatchTexts` : résumé du jour, compte à rebours, alertes |
 | `SleepEngine` | sessions de sommeil de la montre → nuit principale de chaque jour : coucher, réveil, temps endormi ; siestes écartées |
 | `SportCycleEngine` | cycle + position + séances du jour → étape due, objectif atteint, nouvelle position à la clôture ; aperçu des jours à venir |
 | `SuggestionEngine` | séances de la montre + jours encore modifiables → suggestions ; moins de 10 min écartées |
@@ -479,6 +480,17 @@ Paquet `notif` :
 - Le service de veille fournit l'heure du premier déverrouillage avec un `@Binds` vers `FirstUnlockSource`, puis
   rafraîchit la journée. Sans lui, le brief part 45 min après l'heure de lever.
 
+Paquet `screentime` :
+
+- `WatchStarter` est un `DayListener` : tout rafraîchissement lance `WatchService` s'il ne tourne pas. Une alarme de garde,
+  chaque minute et sans réveiller le téléphone, relance un service tué.
+- `LiveWatcher` sonde l'application à l'écran toutes les 2 s, écran allumé seulement, et tient la notification permanente :
+  résumé du jour, ou compte à rebours dans une application suivie.
+- Les relances comptent les minutes passées dans l'application au-delà de la limite. Quitter l'application retire l'alerte.
+- Le service s'arrête seul quand `liveWatch` passe à faux. Après l'avoir remis à vrai, rafraîchir la journée pour le
+  relancer ; `LiveWatchCard`, la carte de réglage, fait les deux.
+- **Limite connue** : HyperOS peut geler Saime, qui n'alerte alors plus ([plateforme.md](plateforme.md) §6).
+
 ## 8. Outils de debug (builds debug uniquement)
 
 Pilotables en ADB, pour valider sur le téléphone sans attendre des jours ni dépendre de la montre :
@@ -507,6 +519,7 @@ la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi da
 | `PIN_WIDGET --es which water` | Demande au lanceur d'ajouter un widget, application ouverte ; à confirmer sur le téléphone ([plateforme.md](plateforme.md) §7) |
 | `USAGE` | Relit le temps d'écran : accès, application au premier plan, minutes d'aujourd'hui et d'hier par application suivie, durée des lectures |
 | `RECAP` | Ouvre le bilan de la semaine en cours, à l'heure de l'application ; elle doit être à l'écran |
+| `APP_LIMIT --ei minutes 2` | Change la limite d'Instagram, ou d'une autre application suivie avec `--es package …` ; remettre 15 ensuite |
 | `CELEBRATE --es kind day_validated` | Montre cette célébration, sans toucher à la file (un `kind` inconnu affiche la liste). Options : `--ei streak`, `--ei level`, `--ei count`, `--es badge READER`, `--es goal WATER`. `chest_available` ajoute un vrai coffre, avec `--es reward xp` ou `freeze` |
 
 Pour lire le JSON : `… -a fr.saime.app.debug.DUMP | sed -n 's/.*data="\(.*\)"$/\1/p' | jq .streak`. Dans logcat, un JSON
@@ -547,6 +560,9 @@ La clé `steps` de `DUMP` liste les mesures de pas d'hier et d'aujourd'hui, avec
 - `DUMP`, clé `notifications` : prochaine alarme à l'heure de l'application (`nextAlarm`) et du téléphone
   (`nextAlarmSystemTime`, celle de `dumpsys alarm`), notifications affichées, fin du journal. L'alarme ne suit pas un
   `SET_TIME` tant que `REFRESH` n'est pas passé.
+- `DUMP`, clé `watch` : service actif, premier déverrouillage, dernière alerte par application. Le journal du service a le tag
+  `SaimeWatch` ; `adb shell setprop log.tag.SaimeWatch DEBUG` y ajoute chaque sonde.
+- Une alerte de temps d'écran ne part qu'une fois par jour et par limite : changer de limite pour la revoir.
 - Le système ignore ce décalage : une alarme se pose à l'heure réelle plus `échéance - clock.now()`, jamais à
   l'échéance elle-même.
 - Le temps d'écran suit lui aussi l'heure réelle, celle des événements d'usage : décaler l'horloge n'allonge pas une
