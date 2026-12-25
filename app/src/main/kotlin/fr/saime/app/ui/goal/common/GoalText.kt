@@ -1,0 +1,93 @@
+package fr.saime.app.ui.goal.common
+
+import android.content.res.Resources
+import fr.saime.app.R
+import fr.saime.domain.engine.history.GoalDay
+import fr.saime.domain.model.GoalId
+import fr.saime.domain.time.minutesToBedtime
+import java.text.NumberFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.math.roundToInt
+
+private const val MINUTES_PER_HOUR = 60
+private const val ML_PER_LITRE = 1_000
+private const val ML_PER_CL = 10.0
+
+private val Resources.locale: Locale get() = configuration.locales[0]
+
+/** Une valeur ou une cible avec son unité : « 6 200 pas », « 7 h 50 », « 1,25 L ». */
+fun Resources.goalValue(goal: GoalId, value: Double): String {
+    val rounded = value.roundToInt()
+    return when (goal) {
+        GoalId.STEPS -> getQuantityString(R.plurals.goal_value_steps, rounded, rounded)
+        GoalId.SCREEN_TIME, GoalId.SLEEP_DURATION -> duration(rounded)
+        GoalId.READING -> getQuantityString(R.plurals.goal_value_chapters, rounded, rounded)
+        GoalId.SPORT -> getQuantityString(R.plurals.goal_value_sessions, rounded, rounded)
+        GoalId.BEDTIME -> minutesToBedtime(rounded).let { getString(R.string.goal_value_time, it.hour, it.minute) }
+        GoalId.WATER -> volume(value)
+    }
+}
+
+/** « 45 min », « 1 h 05 ». */
+fun Resources.duration(minutes: Int): String =
+    if (minutes < MINUTES_PER_HOUR) {
+        getString(R.string.goal_value_minutes, minutes)
+    } else {
+        getString(R.string.goal_value_time, minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR)
+    }
+
+/** « 75 cL », « 1,25 L ». */
+fun Resources.volume(ml: Double): String {
+    val format = NumberFormat.getNumberInstance(locale)
+    return if (ml < ML_PER_LITRE) {
+        format.maximumFractionDigits = 0
+        getString(R.string.goal_value_centilitres, format.format(ml / ML_PER_CL))
+    } else {
+        format.maximumFractionDigits = 2
+        getString(R.string.goal_value_litres, format.format(ml / ML_PER_LITRE))
+    }
+}
+
+/** Valeur au centre de l'anneau. L'unité est dans [ringTarget] quand elle prendrait trop de place. */
+internal fun Resources.ringValue(goal: GoalId, day: GoalDay): String {
+    val value = day.value ?: return getString(R.string.goal_no_value)
+    return when (goal) {
+        GoalId.SPORT if day.isRest -> getString(R.string.goal_rest)
+        GoalId.STEPS, GoalId.READING, GoalId.SPORT -> NumberFormat.getIntegerInstance(locale).format(value.roundToInt())
+        else -> goalValue(goal, value)
+    }
+}
+
+/** Cible sous la valeur de l'anneau : « sur 2 L », « limite 15 min ». */
+internal fun Resources.ringTarget(goal: GoalId, day: GoalDay): String? {
+    val progress = day.progress ?: return null
+    if (day.isRest) return getString(R.string.goal_rest_target)
+    val target = goalValue(goal, progress.target)
+    return when (goal) {
+        GoalId.SCREEN_TIME -> getString(R.string.goal_target_limit, target)
+        GoalId.BEDTIME -> getString(R.string.goal_target_before, target)
+        else -> getString(R.string.goal_target_of, target)
+    }
+}
+
+/** Le détail d'un jour de la courbe : « 8 937 pas · cible 10 000 pas ». */
+internal fun Resources.dayDetail(goal: GoalId, day: GoalDay): String {
+    val progress = day.progress ?: return getString(R.string.goal_day_untracked)
+    val value = day.value ?: return getString(R.string.goal_day_not_received)
+    if (day.isRest) return if (value > 0) goalValue(goal, value) else getString(R.string.goal_rest)
+    return getString(R.string.goal_day_value, goalValue(goal, value), goalValue(goal, progress.target))
+}
+
+/** Sport : un jour de repos n'a pas de cible. */
+private val GoalDay.isRest: Boolean get() = progress?.let { it.goal == GoalId.SPORT && it.target <= 0 } == true
+
+/** « Mardi 22 décembre ». */
+internal fun Resources.dayTitle(date: LocalDate): String = date
+    .format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale))
+    .replaceFirstChar { it.titlecase(locale) }
+
+/** Repère sous la courbe : « mar. » sur une semaine, « 22/12 » sur un mois. */
+internal fun Resources.axisLabel(date: LocalDate, range: ChartRange): String =
+    date.format(DateTimeFormatter.ofPattern(if (range == ChartRange.WEEK) "EEE" else "dd/MM", locale))
