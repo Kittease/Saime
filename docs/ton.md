@@ -77,6 +77,52 @@ et ce qu'il reste à faire. Pas de devinette, pas de reproche, pas de « Hé ! �
 - « Série en danger » → « Série de 6 jours : il manque 1 objectif avant minuit. »
 - « Ton verre d'eau t'attend ! » → « 75 cL sur 2 L. Un verre ? »
 
+## Qui parle
+
+La mascotte et les notifications disent « je ». Partout ailleurs, l'écran est neutre : « Saime n'a pas le droit de lire tes
+pas », « Aucun rappel ne s'affiche ». Un titre ou un bouton se passe de possessif (« Objectifs », « Exporter les données ») ;
+« ton », « ta », « tes » servent dans les phrases, quand il faut dire à qui est la chose.
+
+## Lexique
+
+Un seul mot par chose, dans les écrans, les widgets et les notifications.
+
+| Terme | Ce que c'est | À ne pas écrire |
+|---|---|---|
+| objectif | Ce que l'on suit chaque jour : Pas, Temps d'écran, Lecture, Sport, Sommeil, Coucher, Hydratation (« Eau » là où la place manque) | habitude, défi |
+| cible | La valeur à atteindre pour un objectif | but |
+| coucher visé, heure visée | La cible de l'objectif Coucher | endormi avant |
+| marge | Le retard toléré sur le coucher visé | tolérance |
+| limite | La durée à ne pas dépasser dans une application suivie | quota |
+| atteint, raté | Le résultat d'un objectif | réussi, perdu, c'est fait |
+| sous la limite | Temps d'écran respecté, journée pas encore finie | en bonne voie |
+| pas encore mesuré | La mesure n'est pas arrivée | en attente de données |
+| journée validée | Assez d'objectifs atteints | journée gagnée, réussie |
+| seuil | Le nombre d'objectifs qui valide la journée | |
+| journée parfaite | Tous les objectifs actifs atteints | |
+| série | Les journées validées à la suite | flamme |
+| record | La plus longue série | meilleur score |
+| gel, en stock | Protège la série un jour raté | en réserve, joker |
+| réparer, série réparée | Retrouver la série après une rupture | rattraper, sauver |
+| coffre | Gagné par une journée parfaite, à ouvrir le lendemain | cadeau |
+| XP, niveau, stade | Les points, le niveau, la taille de la plante | |
+| badge | Récompense gardée pour de bon | trophée |
+| pause, mode pause | La série est conservée, aucun rappel ne part | |
+| engagement | Le nombre de jours d'affilée choisi à l'accueil | promesse |
+| rappel | Une notification envoyée par Saime | relance |
+| résumé du matin | Le premier rappel de la journée | brief |
+| bilan de la semaine | Le résumé du dimanche | récap |
+| plan | Le geste choisi dans le bilan pour la semaine suivante | |
+| veille en direct | La notification permanente et les alertes de temps d'écran | suivi en direct, service de veille |
+| heures de silence | La plage sans rappel | ne pas déranger |
+| lever, coucher ; réveil | Lever et coucher sont réglés ; le réveil est l'heure mesurée | |
+| cycle, étape, séance | L'ordre du sport, une case de cet ordre, un entraînement fait | |
+| séance bonus | Une séance un jour de repos | séance en bonus |
+| mesure | Ce que la montre ou le téléphone envoie ; « données » désigne l'ensemble de ce qui est enregistré | donnée reçue |
+| application | Toute application, Saime comprise | appli, app |
+| Santé Connect | Le nom français de Health Connect ; « Health Connect » seulement quand on cite l'écran de Mi Fitness | |
+| données d'utilisation | L'accès qui donne le temps d'écran | statistiques d'usage |
+
 ## Vérifier
 
 - Lis chaque texte modifié à voix haute.

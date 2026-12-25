@@ -9,27 +9,27 @@
     <string name="journey_stage_shrub">Arbuste</string>
     <string name="journey_stage_young_tree">Jeune arbre</string>
     <string name="journey_stage_blooming_tree">Arbre en fleurs</string>
-    <string name="journey_level">Niveau %1$d</string>
-    <string name="journey_xp_remaining">Plus que %1$,d XP avant le niveau %2$d</string>
+    <string name="journey_level">Niveau\u00A0%1$d</string>
+    <string name="journey_xp_remaining">Plus que %1$,d\u00A0XP avant le niveau\u00A0%2$d</string>
 
     <!-- Série -->
     <plurals name="journey_days">
-        <item quantity="one">%1$d jour</item>
-        <item quantity="many">%1$d jours</item>
-        <item quantity="other">%1$d jours</item>
+        <item quantity="one">%1$d\u00A0jour</item>
+        <item quantity="many">%1$d\u00A0jours</item>
+        <item quantity="other">%1$d\u00A0jours</item>
     </plurals>
     <string name="journey_streak_current">Série en cours</string>
     <string name="journey_streak_best">Record</string>
     <string name="journey_freezes">Gels en stock</string>
     <string name="journey_freezes_value">%1$d sur %2$d</string>
     <plurals name="journey_next_freeze">
-        <item quantity="one">Encore %1$d jour avant un gel</item>
-        <item quantity="many">Encore %1$d jours avant un gel</item>
-        <item quantity="other">Encore %1$d jours avant un gel</item>
+        <item quantity="one">Encore %1$d\u00A0jour avant un gel</item>
+        <item quantity="many">Encore %1$d\u00A0jours avant un gel</item>
+        <item quantity="other">Encore %1$d\u00A0jours avant un gel</item>
     </plurals>
-    <string name="journey_freezes_full">Ta réserve de gels est pleine</string>
-    <string name="journey_streak_restart">Ta prochaine journée validée lance une nouvelle série.</string>
-    <string name="journey_commitment">Ton engagement : %1$d jours</string>
+    <string name="journey_freezes_full">Stock de gels plein</string>
+    <string name="journey_streak_restart">La série repart à la prochaine journée validée.</string>
+    <string name="journey_commitment">Engagement\u00A0: %1$d\u00A0jours</string>
     <string name="journey_commitment_progress">%1$d sur %2$d</string>
     <string name="journey_commitment_kept">Tenu</string>
 
@@ -44,8 +44,8 @@
     <string name="journey_day_missed">Ratée</string>
     <string name="journey_day_in_progress">En cours</string>
     <string name="journey_day_upcoming">À venir</string>
-    <string name="journey_day_untracked">Avant tes débuts</string>
-    <string name="journey_day_description">%1$s : %2$s</string>
+    <string name="journey_day_untracked">Avant Saime</string>
+    <string name="journey_day_description">%1$s\u00A0: %2$s</string>
 
     <!-- Détail d'une journée -->
     <plurals name="journey_detail_goals">
@@ -53,24 +53,24 @@
         <item quantity="many">%1$d objectifs sur %2$d</item>
         <item quantity="other">%1$d objectifs sur %2$d</item>
     </plurals>
-    <string name="journey_detail_xp">%1$,d XP</string>
-    <string name="journey_goal_unknown">En attente</string>
+    <string name="journey_detail_xp">%1$,d\u00A0XP</string>
+    <string name="journey_goal_unknown">Pas encore mesuré</string>
     <!-- Application la plus proche de sa limite, puis son temps. -->
-    <string name="journey_value_app">%1$s : %2$s</string>
+    <string name="journey_value_app">%1$s\u00A0: %2$s</string>
 
     <!-- Séries par objectif -->
     <string name="journey_goal_streaks">Séries par objectif</string>
-    <string name="journey_goal_record">Record : %1$d</string>
-    <string name="journey_goal_record_rate">Record : %1$d · %2$d %% sur 30 jours</string>
+    <string name="journey_goal_record">Record\u00A0: %1$d</string>
+    <string name="journey_goal_record_rate">Record\u00A0: %1$d · %2$d\u00A0%% sur 30\u00A0jours</string>
 
     <!-- Bilans -->
-    <string name="journey_recaps">Bilans de la semaine</string>
-    <string name="journey_recaps_empty">Ton premier bilan arrive à la fin de la semaine.</string>
+    <string name="journey_recaps">Bilans</string>
+    <string name="journey_recaps_empty">Premier bilan à la fin de la semaine.</string>
     <string name="journey_recap_title">Du %1$s au %2$s</string>
     <plurals name="journey_recap_validated">
-        <item quantity="one">%1$d journée validée sur %2$d · %3$,d XP</item>
-        <item quantity="many">%1$d journées validées sur %2$d · %3$,d XP</item>
-        <item quantity="other">%1$d journées validées sur %2$d · %3$,d XP</item>
+        <item quantity="one">%1$d journée validée sur %2$d · %3$,d\u00A0XP</item>
+        <item quantity="many">%1$d journées validées sur %2$d · %3$,d\u00A0XP</item>
+        <item quantity="other">%1$d journées validées sur %2$d · %3$,d\u00A0XP</item>
     </plurals>
     <string name="journey_recap_paused">Semaine en pause</string>
 </resources>

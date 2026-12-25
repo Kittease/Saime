@@ -6,7 +6,7 @@
     <string name="sport_settings_resume">Reprendre ici</string>
     <string name="sport_settings_resume_description">Reprendre à %1$s, étape %2$d</string>
     <string name="sport_settings_remove">Retirer %1$s, étape %2$d</string>
-    <string name="sport_settings_last_step">Ton cycle garde au moins une étape\u00A0: celle-ci ne se retire pas.</string>
+    <string name="sport_settings_last_step">Dernière étape du cycle\u00A0: elle ne peut pas être retirée.</string>
     <string name="sport_settings_position">étape %1$d sur %2$d</string>
 
     <!-- Déplacement d'une étape ; « monter » et « descendre » pour les lecteurs d'écran -->
@@ -16,7 +16,7 @@
 
     <string name="sport_settings_add">Ajouter une étape</string>
 
-    <string name="sport_settings_preview_title">Tes deux prochaines semaines</string>
+    <string name="sport_settings_preview_title">Les 14\u00A0prochains jours</string>
     <string name="sport_settings_preview_explanation">Si chaque séance est faite à temps.</string>
     <string name="sport_settings_preview_pause">pause</string>
     <!-- « Vendredi 25 décembre : cardio » -->

@@ -5,17 +5,17 @@
     <string name="screen_time_usage">%1$s sur %2$s</string>
     <string name="screen_time_not_measured">Pas encore mesuré</string>
     <string name="screen_time_exceeded">Limite dépassée</string>
-    <string name="screen_time_choose">Choisir mes applications</string>
+    <string name="screen_time_choose">Choisir les applications</string>
 
     <!-- Limite dépassée -->
-    <string name="screen_time_lost_validated">L\'objectif du jour est perdu, mais ta journée reste validée.</string>
-    <string name="screen_time_lost_winnable">L\'objectif du jour est perdu, mais ta journée reste gagnable à %1$d/%2$d.</string>
-    <string name="screen_time_lost_out_of_reach">L\'objectif du jour est perdu. On se rattrape demain.</string>
+    <string name="screen_time_lost_validated">Objectif raté, mais la journée reste validée.</string>
+    <string name="screen_time_lost_winnable">Objectif raté. Tu peux encore valider la journée à %1$d/%2$d.</string>
+    <string name="screen_time_lost_out_of_reach">Objectif raté. La journée ne peut plus être validée.</string>
 
     <!-- Accès aux statistiques d'usage -->
-    <string name="screen_time_access_title">Je ne vois plus ton temps d\'écran</string>
-    <string name="screen_time_access_never">Pour le mesurer, j\'ai besoin de l\'accès aux données d\'utilisation. Ouvre les réglages, active-le pour Saime, puis reviens ici.</string>
-    <string name="screen_time_access_lost">L\'accès aux données d\'utilisation est coupé. Ta dernière mesure compte encore, mais rien ne s\'y ajoute. Ouvre les réglages, active-le pour Saime, puis reviens ici.</string>
+    <string name="screen_time_access_title">Aucun accès à ton temps d\'écran</string>
+    <string name="screen_time_access_never">Saime a besoin de l\'accès aux données d\'utilisation. Active-le dans les réglages, puis reviens ici.</string>
+    <string name="screen_time_access_lost">L\'accès aux données d\'utilisation est coupé. La dernière mesure compte encore, mais elle ne bouge plus. Réactive-le dans les réglages, puis reviens ici.</string>
     <string name="screen_time_access_open">Ouvrir les réglages</string>
 
     <!-- Choix des applications -->
@@ -31,10 +31,10 @@
 
     <!-- Limite d'une application -->
     <string name="tracked_apps_limit_label">Limite par jour</string>
-    <string name="tracked_apps_less">−%1$d min</string>
-    <string name="tracked_apps_more">+%1$d min</string>
+    <string name="tracked_apps_less">−%1$d\u00A0min</string>
+    <string name="tracked_apps_more">+%1$d\u00A0min</string>
     <string name="tracked_apps_start">Suivre cette application</string>
     <string name="tracked_apps_save">Enregistrer</string>
     <string name="tracked_apps_stop">Ne plus suivre</string>
-    <string name="tracked_apps_last">C\'est ta dernière application suivie. Sans elle, l\'objectif Temps d\'écran ne comptera plus dans ta journée.</string>
+    <string name="tracked_apps_last">Dernière application suivie\u00A0: sans elle, l\'objectif Temps d\'écran ne compte plus dans ta journée.</string>
 </resources>

@@ -88,12 +88,12 @@ class OnboardingContentTest {
         tap("Commencer")
         assertEquals("Camille", state.settings.firstName)
 
-        reveal("Salut, Camille")
+        reveal("Bonjour Camille")
         tap("Continuer")
-        reveal("Endormi avant")
+        reveal("Coucher visé")
         tap("Continuer")
-        reveal("Combien de jours d'affilée, Camille")
-        tap("14 jours")
+        reveal("Camille, tu vises combien de jours")
+        tap("14\u00A0jours")
         tap("Je m'engage")
         assertEquals(14, state.settings.streakCommitmentDays)
         tap("Passer pour l'instant")
@@ -103,9 +103,9 @@ class OnboardingContentTest {
         tap("Plus tard")
         reveal("Pas encore ajouté")
         tap("Plus tard")
-        reveal("+20 XP")
-        reveal("Plus que 80 XP")
-        tap("C'est parti")
+        reveal("+20\u00A0XP")
+        reveal("Plus que 80\u00A0XP")
+        tap("Terminer")
         assertEquals(1, finished)
     }
 
@@ -125,8 +125,8 @@ class OnboardingContentTest {
     @Test
     fun `chaque acces manquant dit les objectifs qu'il laisse vides`() {
         show(OnboardingStep.PERMISSIONS)
-        reveal("remplir\u00A0: Pas, Sommeil, Coucher.")
-        reveal("remplir\u00A0: Temps d'écran.")
+        reveal("sans cet accès\u00A0: Pas, Sommeil, Coucher.")
+        reveal("sans cet accès\u00A0: Temps d'écran.")
         compose.onAllNodesWithText("Autoriser")[0].performScrollTo().performClick()
         compose.onAllNodesWithText("Autoriser")[1].performScrollTo().performClick()
         compose.onNodeWithText("Ouvrir le réglage").performScrollTo().performClick()
@@ -138,7 +138,7 @@ class OnboardingContentTest {
         show(OnboardingStep.PERMISSIONS)
         state = state.copy(phone = phone(everything - CheckItem.SLEEP))
         reveal("En partie")
-        reveal("remplir\u00A0: Sommeil, Coucher.")
+        reveal("sans cet accès\u00A0: Sommeil, Coucher.")
         compose.onNodeWithText("Passer pour l'instant").assertIsDisplayed()
 
         state = state.copy(phone = phone(everything))
@@ -154,7 +154,7 @@ class OnboardingContentTest {
         show(OnboardingStep.PERMISSIONS)
         compose.onNodeWithText("Notifications").assertExists()
         compose.onNodeWithText("Santé Connect").assertDoesNotExist()
-        compose.onNodeWithText("Statistiques d'usage").assertDoesNotExist()
+        compose.onNodeWithText("Données d'utilisation").assertDoesNotExist()
     }
 
     @Test
@@ -193,7 +193,7 @@ class OnboardingContentTest {
     fun `les applications suivies et le cycle s'ouvrent depuis les objectifs`() {
         show(OnboardingStep.GOALS)
         compose.onNodeWithContentDescription("Ouvrir\u00A0: Applications suivies").performScrollTo().performClick()
-        compose.onNodeWithContentDescription("Ouvrir\u00A0: Ton cycle").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Ouvrir\u00A0: Cycle").performScrollTo().performClick()
         assertEquals(listOf<Route>(Route.AppsSettings, Route.SportSettings), opened)
     }
 }

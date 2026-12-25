@@ -59,24 +59,24 @@ class WaterInputTest {
         }
         compose.onNodeWithText("Annuler le dernier verre").assertIsNotEnabled()
         compose.onNodeWithText("Encore 8 verres").assertExists()
-        compose.onNodeWithText("+1 verre (25 cL)").performScrollTo().performClick()
+        compose.onNodeWithText("+1\u00A0verre (25\u00A0cL)").performScrollTo().performClick()
         assertEquals(1, added)
 
         day = day(3)
         compose.onNodeWithText("Annuler le dernier verre").assertIsEnabled()
         compose.onNodeWithContentDescription("Verres pleins\u00A0: 3 sur 8").assertExists()
-        compose.onAllNodesWithText("25 cL", substring = false, useUnmergedTree = true)
+        compose.onAllNodesWithText("25\u00A0cL", substring = false, useUnmergedTree = true)
             .fetchSemanticsNodes().let { assertEquals(3, it.size) }
         compose.onNodeWithText("11\u00A0h\u00A005", useUnmergedTree = true).assertExists()
 
         day = day(7)
         compose.onNodeWithText("Encore 1 verre").assertExists()
         day = day(9)
-        compose.onNodeWithText("Objectif atteint\u00A0!").assertExists()
+        compose.onNodeWithText("Objectif atteint").assertExists()
         compose.onNodeWithContentDescription("Verres pleins\u00A0: 9 sur 9").assertExists()
 
         day = day(1, glassSizeMl = 500, enteredOn = date.plusDays(1))
-        compose.onNodeWithText("+1 verre (50 cL)").assertExists()
+        compose.onNodeWithText("+1\u00A0verre (50\u00A0cL)").assertExists()
         compose.onNodeWithText("Noté aujourd'hui à 9\u00A0h\u00A005", useUnmergedTree = true).assertExists()
     }
 }

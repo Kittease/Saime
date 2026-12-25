@@ -2,7 +2,7 @@
 <!-- Description de la mascotte pour les lecteurs d'écran, selon son humeur. -->
 <resources>
     <string name="mascot_asleep">La mascotte dort</string>
-    <string name="mascot_neutral">La mascotte t\'attend tranquillement</string>
+    <string name="mascot_neutral">La mascotte est calme</string>
     <string name="mascot_happy">La mascotte est contente</string>
     <string name="mascot_radiant">La mascotte est radieuse</string>
     <string name="mascot_wilting">La mascotte fane</string>

@@ -140,13 +140,7 @@ internal fun CelebrationScreen(
                 )
             } else {
                 SaimeButton(
-                    stringResource(
-                        if (celebration is Celebration.StreakLost) {
-                            R.string.celebration_restart
-                        } else {
-                            R.string.celebration_continue
-                        },
-                    ),
+                    stringResource(R.string.celebration_continue),
                     guarded(onDismiss),
                     Modifier.fillMaxWidth(),
                 )
@@ -218,17 +212,15 @@ private fun ColumnScope.Details(scene: CelebrationScene.Full) {
             )
             scene.badge?.let { BadgeChip(it) }
         }
-        is Celebration.ChestAvailable -> BodyText(
-            when (scene.reward) {
-                null -> stringResource(R.string.celebration_chest_body)
-                is ChestReward.Xp -> stringResource(R.string.celebration_chest_xp_body)
-                ChestReward.Freeze -> stringResource(R.string.celebration_chest_freeze_body)
-            },
-        )
+        is Celebration.ChestAvailable -> when (scene.reward) {
+            null -> BodyText(stringResource(R.string.celebration_chest_body))
+            is ChestReward.Xp -> Unit
+            ChestReward.Freeze -> BodyText(stringResource(R.string.celebration_chest_freeze_body))
+        }
         is Celebration.LevelUp -> {
             val stage = XpEngine.stageOf(celebration.level)
             val grown = stage != XpEngine.stageOf(celebration.level - 1)
-            BodyText(stringResource(if (grown) stage.arrival else R.string.celebration_level_body))
+            if (grown) BodyText(stringResource(stage.arrival))
             // Un coffre ou une réparation peut faire franchir plusieurs niveaux d'un coup.
             if (facts.level == celebration.level) {
                 BodyText(
@@ -241,10 +233,7 @@ private fun ColumnScope.Details(scene: CelebrationScene.Full) {
             BodyText(stringResource(R.string.celebration_badge_body))
             BodyText(celebration.badge.definition.earnedDescription, muted = true)
         }
-        is Celebration.StreakMilestone -> {
-            BodyText(stringResource(R.string.celebration_milestone_body))
-            scene.badge?.let { BadgeChip(it) }
-        }
+        is Celebration.StreakMilestone -> scene.badge?.let { BadgeChip(it) }
         is Celebration.FreezeEarned -> {
             BodyText(stringResource(R.string.celebration_freeze_earned_body))
             FreezeStock(facts.freezeStock)

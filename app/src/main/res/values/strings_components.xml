@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Textes portés par les composants partagés (ui.components). -->
 <resources>
-    <string name="xp_bar_level">Niveau %1$d</string>
-    <string name="xp_bar_remaining">Plus que %1$,d XP</string>
+    <string name="xp_bar_level">Niveau\u00A0%1$d</string>
+    <string name="xp_bar_remaining">Plus que %1$,d\u00A0XP</string>
     <plurals name="streak_badge_description">
-        <item quantity="one">Série de %1$d jour</item>
-        <item quantity="many">Série de %1$d jours</item>
-        <item quantity="other">Série de %1$d jours</item>
+        <item quantity="one">Série de %1$d\u00A0jour</item>
+        <item quantity="many">Série de %1$d\u00A0jours</item>
+        <item quantity="other">Série de %1$d\u00A0jours</item>
     </plurals>
     <plurals name="day_gauge_description">
         <item quantity="one">%1$d objectif atteint sur %2$d, %3$d pour valider</item>

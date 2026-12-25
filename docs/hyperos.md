@@ -14,7 +14,7 @@ sans doute [?].
 1. Dans Saime : **Réglages → Autorisations et sources**.
 2. « Batterie sans restriction » → **Ouvrir le réglage** → choisir **Pas de restriction**.
 3. « Démarrage automatique » → **Ouvrir le réglage** → allumer l'interrupteur de **Saime**. Elle passe alors en haut de la liste.
-4. Revenir dans Saime : « Batterie sans restriction » et « Service de veille » doivent afficher **OK**. Le démarrage
+4. Revenir dans Saime : « Batterie sans restriction » et « Veille en direct » doivent afficher **OK**. Le démarrage
    automatique reste toujours « À vérifier à la main », car HyperOS ne dit pas à une application s'il est accordé.
 
 ## Les réglages
@@ -27,7 +27,7 @@ sans doute [?].
 | Notifications flottantes | **Activé** (d'origine) | Paramètres → Notifications → Saime, ou la commande ci-dessous | Pas de bandeau pour la série en danger et les limites de temps d'écran |
 | Notifications de l'écran de verrouillage | **Activé** (d'origine) | Idem | Rappels invisibles tant que le téléphone est verrouillé |
 | Notifications permanentes | **Activé** (d'origine) | Idem | Effet non essayé [?]. Même activé, le résumé du jour s'efface d'un geste ; le service continue, et le résumé revient dès que son contenu change [T] |
-| Statistiques d'usage | **Autorisé** | Autorisations et sources, ou `adb shell am start -a android.settings.USAGE_ACCESS_SETTINGS` | Ni temps d'écran, ni veille en direct |
+| Données d'utilisation | **Autorisé** | Autorisations et sources, ou `adb shell am start -a android.settings.USAGE_ACCESS_SETTINGS` | Ni temps d'écran, ni veille en direct |
 | Alarmes exactes | Accordées d'office (`USE_EXACT_ALARM`) | Rien à faire | — |
 
 Page des notifications de Saime :
@@ -90,7 +90,7 @@ rouvrir.
 **Brief du matin**
 1. Le matin, déverrouiller le téléphone après l'heure de lever réglée dans Saime (7 h 30 par défaut).
 2. Le brief doit arriver dans les secondes qui suivent. S'il n'arrive que 45 min après l'heure de lever, le déverrouillage n'a
-   pas été vu : noter l'heure et regarder « Service de veille » dans Autorisations et sources.
+   pas été vu : noter l'heure et regarder « Veille en direct » dans Autorisations et sources.
 
 Le service voit bien le premier déverrouillage et rafraîchit la journée dans la seconde [T], mais l'essai a eu lieu à 17:24, trop
 tard pour un brief : son envoi reste à voir.

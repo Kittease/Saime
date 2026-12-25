@@ -3,13 +3,13 @@
      sont dans :domain (engine.notif.NotificationTexts). -->
 <resources>
     <string name="notif_channel_reminders">Rappels</string>
-    <string name="notif_channel_reminders_description">Le brief du matin et les rappels d\'objectifs</string>
+    <string name="notif_channel_reminders_description">Résumé du matin et rappels d\'objectifs</string>
     <string name="notif_channel_streak">Série en danger</string>
     <string name="notif_channel_streak_description">Le soir, quand la journée peut encore être validée</string>
     <string name="notif_channel_recap">Bilan de la semaine</string>
     <string name="notif_channel_recap_description">Le dimanche soir</string>
     <string name="notif_channel_screen_live">Alertes de temps d\'écran</string>
     <string name="notif_channel_screen_live_description">Quand une application suivie approche de sa limite</string>
-    <string name="notif_channel_watch">Suivi en direct</string>
-    <string name="notif_channel_watch_description">La notification permanente et silencieuse qui résume ta journée</string>
+    <string name="notif_channel_watch">Veille en direct</string>
+    <string name="notif_channel_watch_description">Notification permanente et silencieuse qui résume ta journée</string>
 </resources>

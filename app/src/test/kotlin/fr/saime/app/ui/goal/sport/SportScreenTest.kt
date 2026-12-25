@@ -71,22 +71,22 @@ class SportScreenTest {
         compose.onNodeWithText("Séance faite").assertIsEnabled()
 
         day = day(0, session(SportStepType.STRENGTH, minutes = 45, key = "hc"))
-        assertShown("Renfo, 45 min", "18\u00A0h\u00A005, vue par ta montre", "Objectif atteint, mais ton cardio reste à faire.")
+        assertShown("Renfo, 45\u00A0min", "18\u00A0h\u00A005, vue par ta montre", "Objectif atteint, mais ton cardio reste à faire.")
         compose.onNodeWithText("Séance faite").assertIsEnabled()
 
         day = day(0, session(SportStepType.CARDIO))
-        assertShown("C'est fait\u00A0! Prochaine étape\u00A0: renfo.", "18\u00A0h\u00A005", "Ajouter une autre séance")
+        assertShown("Séance faite. Prochaine étape\u00A0: renfo.", "18\u00A0h\u00A005", "Ajouter une autre séance")
         compose.onNodeWithText("Séance faite").assertIsNotEnabled()
         compose.onNodeWithContentDescription("Supprimer la séance").performScrollTo().performClick()
         assertEquals(listOf(1L), removed)
 
         day = day(2, session(SportStepType.CARDIO))
-        assertShown("Aujourd'hui\u00A0: repos, c'est mérité", "Bonus", "Ajouter une séance bonus")
+        assertShown("Aujourd'hui\u00A0: repos", "Bonus", "Ajouter une séance bonus")
         compose.onNodeWithText("Séance faite").assertDoesNotExist()
 
         day = day(1)
         today = false
-        assertShown("Hier\u00A0: renfo", "Séance oubliée\u00A0? Note-la ici.")
+        assertShown("Hier\u00A0: renfo", "Tu peux encore noter la séance d'hier.")
         compose.onNodeWithText("Modifier").assertDoesNotExist()
     }
 
@@ -96,11 +96,11 @@ class SportScreenTest {
         compose.setContent { SaimeTheme { SessionEditor(SportStepType.CARDIO, onSave = { saved += it }) } }
         fun tap(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
 
-        compose.onNodeWithText("−5 min").assertIsNotEnabled()
+        compose.onNodeWithText("−5\u00A0min").assertIsNotEnabled()
         tap("Enregistrer")
         tap("Renfo")
-        tap("45 min")
-        tap("+5 min")
+        tap("45\u00A0min")
+        tap("+5\u00A0min")
         tap("Enregistrer")
 
         assertEquals(listOf(SessionInput(SportStepType.CARDIO), SessionInput(SportStepType.STRENGTH, 50)), saved)
@@ -114,10 +114,10 @@ class SportScreenTest {
         compose.setContent {
             SaimeTheme { WatchSessionCard(suggestion, date, onAccept = { accepted += it }, onDismiss = {}) }
         }
-        assertShown("Course, 32 min. Je valide ton renfo\u00A0?")
+        assertShown("Course, 32\u00A0min. Valider le renfo\u00A0?")
         compose.onNodeWithText("Valider").performClick()
         compose.onNodeWithText("Cardio").performClick()
-        assertShown("Course, 32 min. Je valide ton cardio\u00A0?")
+        assertShown("Course, 32\u00A0min. Valider le cardio\u00A0?")
         compose.onNodeWithText("Valider").performClick()
 
         assertEquals(listOf(SportStepType.STRENGTH, SportStepType.CARDIO), accepted)

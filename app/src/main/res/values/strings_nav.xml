@@ -9,15 +9,15 @@
     <string name="settings_goals_title">Objectifs et rythme</string>
     <string name="settings_goals_summary">Cibles, seuil de validation, lever, pause</string>
     <string name="settings_sport_title">Cycle de sport</string>
-    <string name="settings_sport_summary">L\'ordre de tes séances et de tes repos</string>
+    <string name="settings_sport_summary">Ordre des séances et des jours de repos</string>
     <string name="settings_apps_title">Applications suivies</string>
-    <string name="settings_apps_summary">Ce que tu surveilles, et ta limite par jour</string>
+    <string name="settings_apps_summary">Applications et limite par jour</string>
     <string name="settings_notifications_title">Notifications</string>
     <string name="settings_notifications_summary">Intensité, heures de silence, types de rappel</string>
     <string name="settings_sources_title">Autorisations et sources</string>
-    <string name="settings_sources_summary">Ce qui alimente tes objectifs, et ce qui bloque</string>
+    <string name="settings_sources_summary">Montre, Santé Connect, accès du téléphone</string>
     <string name="settings_data_title">Export et import</string>
-    <string name="settings_data_summary">Sauvegarde et restaure tes données</string>
+    <string name="settings_data_summary">Sauvegarder ou restaurer tes données</string>
 
     <string name="nav_recap_title">Semaine du %1$s</string>
 </resources>

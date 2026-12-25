@@ -13,13 +13,13 @@
     <string name="today_gauge_count">%1$d/%2$d</string>
 
     <string name="today_achieved_title">Atteints</string>
-    <string name="today_no_goal">Aucun objectif actif pour l\'instant.</string>
-    <string name="today_choose_goals">Choisir mes objectifs</string>
+    <string name="today_no_goal">Aucun objectif actif.</string>
+    <string name="today_choose_goals">Choisir les objectifs</string>
 
     <!-- Mode pause -->
     <string name="today_pause_title">Mode pause</string>
-    <string name="today_pause">Ta série est protégée jusqu\'à ce que tu reprennes.</string>
-    <string name="today_pause_until">Ta série est protégée jusqu\'au %1$s inclus.</string>
+    <string name="today_pause">Ta série est conservée jusqu\'à la reprise.</string>
+    <string name="today_pause_until">Ta série est conservée jusqu\'au %1$s inclus.</string>
     <string name="today_pause_resume">Reprendre</string>
 
     <!-- États -->
@@ -35,7 +35,7 @@
 
     <!-- Valeur et cible -->
     <string name="today_amount">%1$s\u00A0/\u00A0%2$s</string>
-    <string name="today_target">Objectif\u00A0: %1$s</string>
+    <string name="today_target">Cible\u00A0: %1$s</string>
     <string name="today_count">%1$,d</string>
     <string name="today_screen_time">%1$s %2$d\u00A0/\u00A0%3$d\u00A0min</string>
     <string name="today_screen_time_limit">%1$s\u00A0: %2$d\u00A0min\u00A0max</string>
@@ -45,7 +45,7 @@
     <string name="today_sport_strength">Renfo\u00A0à\u00A0faire</string>
     <string name="today_sport_done">Séance faite</string>
     <string name="today_sport_rest">Jour de repos</string>
-    <string name="today_sport_rest_bonus">Repos, séance en bonus</string>
+    <string name="today_sport_rest_bonus">Repos, séance bonus</string>
     <string name="today_book">«\u00A0%1$s\u00A0»</string>
 
     <!-- Actions rapides -->
@@ -58,24 +58,24 @@
     <string name="today_action_access">Réglages</string>
 
     <!-- Coffre -->
-    <string name="today_chest_title">Un coffre t\'attend</string>
-    <string name="today_chest_earned">Gagné par ta journée parfaite du %1$s</string>
+    <string name="today_chest_title">Coffre à ouvrir</string>
+    <string name="today_chest_earned">Gagné par ta journée parfaite du %1$s.</string>
     <string name="today_chest_open">Ouvrir</string>
     <string name="today_chest_opened_title">Coffre ouvert</string>
-    <string name="today_chest_xp">+%1$d\u00A0XP pour toi</string>
-    <string name="today_chest_freeze">Un gel pour protéger ta série</string>
-    <string name="today_chest_close">Merci\u00A0!</string>
+    <string name="today_chest_xp">+%1$d\u00A0XP</string>
+    <string name="today_chest_freeze">+1\u00A0gel</string>
+    <string name="today_chest_close">Fermer</string>
 
     <!-- Plan choisi dans le bilan hebdomadaire, rappelé le lundi -->
-    <string name="today_plan_title">Ton plan de la semaine</string>
+    <string name="today_plan_title">Plan de la semaine</string>
 
     <!-- Séance vue par la montre -->
     <string name="today_suggestion_title">Séance détectée</string>
     <string name="today_suggestion_title_yesterday">Séance détectée hier</string>
     <string name="today_suggestion_activity">%1$s, %2$s.</string>
-    <string name="today_suggestion_no_activity">%1$s d\'effort.</string>
-    <string name="today_suggestion_cardio">Je valide ton cardio\u00A0?</string>
-    <string name="today_suggestion_strength">Je valide ton renfo\u00A0?</string>
+    <string name="today_suggestion_no_activity">Durée\u00A0: %1$s.</string>
+    <string name="today_suggestion_cardio">Valider le cardio\u00A0?</string>
+    <string name="today_suggestion_strength">Valider le renfo\u00A0?</string>
     <string name="today_suggestion_accept">Valider</string>
     <string name="today_suggestion_dismiss">Ignorer</string>
 </resources>

@@ -41,14 +41,14 @@ class DataSettingsContentTest {
     fun `l'aperçu montre la période, la série et le niveau, et attend une réponse`() {
         show(preview)
 
-        for (text in listOf("1er décembre 2026 au 25 décembre 2026", "5 jours", "6", "25 jours, 1 mesure")) {
+        for (text in listOf("1er décembre 2026 au 25 décembre 2026", "5\u00A0jours", "6", "25\u00A0jours, 1 mesure")) {
             compose.onNodeWithText(text).assertIsDisplayed()
         }
         compose.onNodeWithText("n'y est pas", substring = true).assertDoesNotExist()
         assertEquals(emptyList(), actions)
 
         compose.onNodeWithText("Annuler").performClick()
-        compose.onNodeWithText("Remplacer mes données").performClick()
+        compose.onNodeWithText("Remplacer les données").performClick()
         assertEquals(listOf("annuler", "importer"), actions)
     }
 
@@ -64,7 +64,7 @@ class DataSettingsContentTest {
     fun `pendant un import, les boutons attendent`() {
         compose.setContent { SaimeTheme { DataSettingsContent(DataSettingsState(busy = true), {}, {}) } }
 
-        compose.onNodeWithText("Exporter mes données").assertIsNotEnabled()
+        compose.onNodeWithText("Exporter les données").assertIsNotEnabled()
         compose.onNodeWithText("Choisir un fichier").assertIsNotEnabled()
     }
 }

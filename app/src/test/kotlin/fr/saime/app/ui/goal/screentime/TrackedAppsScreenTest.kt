@@ -48,7 +48,7 @@ class TrackedAppsScreenTest {
     fun `chercher une application puis la suivre`() {
         val tracked = mutableListOf<TrackedApp>()
         show { TrackedAppsContent(choices, loadIcon = { null }, onTrack = { tracked += it }, onUntrack = {}) }
-        compose.onNodeWithText("15 min par jour", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("15\u00A0min par jour", useUnmergedTree = true).assertExists()
 
         compose.onNode(hasSetTextAction()).performTextInput("you")
         compose.onNodeWithText("Instagram", useUnmergedTree = true).assertDoesNotExist()
@@ -78,7 +78,7 @@ class TrackedAppsScreenTest {
         compose.onNodeWithText("Suivre cette application").performScrollTo().performClick()
 
         compose.onNodeWithText("Suivies").assertIsDisplayed()
-        compose.onNodeWithText("30 min par jour", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("30\u00A0min par jour", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
@@ -98,14 +98,14 @@ class TrackedAppsScreenTest {
         show {
             LimitEditor(insta, tracked = true, last = true, { null }, onSave = { saved += it }, { untracked++ })
         }
-        compose.onNodeWithText("+5 min").performClick()
+        compose.onNodeWithText("+5\u00A0min").performClick()
         compose.onNodeWithText("Enregistrer").performScrollTo().performClick()
-        compose.onNodeWithText("30 min").performClick()
-        compose.onNodeWithText("−5 min").performClick()
+        compose.onNodeWithText("30\u00A0min").performClick()
+        compose.onNodeWithText("−5\u00A0min").performClick()
         compose.onNodeWithText("Enregistrer").performScrollTo().performClick()
         assertEquals(listOf(20, 25), saved)
 
-        compose.onNodeWithText("C'est ta dernière application suivie.", substring = true).assertExists()
+        compose.onNodeWithText("Dernière application suivie", substring = true).assertExists()
         compose.onNodeWithText("Ne plus suivre").performScrollTo().performClick()
         assertEquals(1, untracked)
     }

@@ -67,16 +67,16 @@ class CelebrationLayerTest {
     @Test
     fun `chaque célébration a son titre, avec ou sans animations`() {
         val cases = listOf(
-            full(Celebration.DayValidated(today, 7)) to "Journée validée\u00A0!",
-            full(Celebration.DayPerfect(today)) to "Journée parfaite\u00A0!",
-            full(Celebration.ChestAvailable(today.minusDays(1))) to "Un coffre pour toi",
-            full(Celebration.LevelUp(today, 4)) to "Niveau 4\u00A0!",
-            full(Celebration.StreakMilestone(today, 30)) to "30\u00A0jours d'affilée\u00A0!",
-            full(Celebration.FreezeEarned(today)) to "Gel gagné\u00A0!",
-            full(Celebration.FreezeUsed(today.minusDays(1), 12)) to "Ton gel a sauvé ta série",
-            full(Celebration.FreezeUsed(today.minusDays(1), 12), count = 2) to "2 gels ont sauvé ta série",
-            full(Celebration.StreakRepaired(today, 5)) to "Série réparée\u00A0!",
-            full(Celebration.StreakLost(today.minusDays(1), 12)) to "On repart ensemble",
+            full(Celebration.DayValidated(today, 7)) to "Journée validée",
+            full(Celebration.DayPerfect(today)) to "Journée parfaite",
+            full(Celebration.ChestAvailable(today.minusDays(1))) to "Coffre à ouvrir",
+            full(Celebration.LevelUp(today, 4)) to "Niveau\u00A04",
+            full(Celebration.StreakMilestone(today, 30)) to "30\u00A0jours d'affilée",
+            full(Celebration.FreezeEarned(today)) to "Gel gagné",
+            full(Celebration.FreezeUsed(today.minusDays(1), 12)) to "Un gel a protégé ta série",
+            full(Celebration.FreezeUsed(today.minusDays(1), 12), count = 2) to "2\u00A0gels ont protégé ta série",
+            full(Celebration.StreakRepaired(today, 5)) to "Série réparée",
+            full(Celebration.StreakLost(today.minusDays(1), 12)) to "Ta série s'est arrêtée",
         ) + BadgeId.entries.map { full(Celebration.BadgeEarned(today, it)) to null }
         show(cases.first().first)
         for ((next, title) in cases) {
@@ -106,7 +106,7 @@ class CelebrationLayerTest {
         compose.mainClock.autoAdvance = false
         show(CelebrationScene.Goals(++lastId, listOf(GoalId.WATER), date = today, today = today), reduced = false)
         compose.mainClock.advanceTimeBy(500)
-        compose.onNodeWithText("Hydratation\u00A0: c'est fait\u00A0!").assertIsDisplayed()
+        compose.onNodeWithText("Hydratation\u00A0: objectif atteint").assertIsDisplayed()
         compose.onNodeWithText("Hier").assertDoesNotExist()
         compose.onNodeWithText("Dessous").performClick()
         compose.mainClock.advanceTimeBy(500)
@@ -140,9 +140,9 @@ class CelebrationLayerTest {
     fun `une série perdue montre le record et les deux offres`() {
         val offer = RepairOffer(lostStreak = 5, goalsNeeded = 6, lastChance = false)
         show(full(Celebration.StreakLost(today.minusDays(1), 5), facts.copy(repairOffer = offer, comeback = true)))
-        compose.onNodeWithText("Ton record\u00A0: 17\u00A0jours").assertIsDisplayed()
-        compose.onNodeWithText("Atteins 6 objectifs aujourd'hui ou demain, et tu la retrouves à 5.").assertIsDisplayed()
-        compose.onNodeWithText("Retour gagnant").assertIsDisplayed()
+        compose.onNodeWithText("Record\u00A0: 17\u00A0jours").assertIsDisplayed()
+        compose.onNodeWithText("Atteins 6 objectifs aujourd'hui ou demain pour la ramener à 5.").assertIsDisplayed()
+        compose.onNodeWithText("XP doublé").assertIsDisplayed()
         compose.onNode(hasText("Hier")).assertIsDisplayed()
     }
 }

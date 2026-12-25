@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Détail de la lecture (ui.goal.reading). -->
 <resources>
-    <string name="reading_add">+1 chapitre</string>
+    <string name="reading_add">+1\u00A0chapitre</string>
     <string name="reading_remove">Retirer un chapitre</string>
     <plurals name="reading_total">
         <item quantity="one">%1$d chapitre lu depuis le début</item>

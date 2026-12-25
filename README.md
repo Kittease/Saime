@@ -319,7 +319,7 @@ Le sommeil et les séances suivent le même chemin. Détails dans [docs/mi-fitne
 2. Réglages → Notifications : regarde l'intensité, les types coupés et la « Journée type », qui montre les rappels prévus.
 3. Autorisations et sources : « Notifications », « Alarmes exactes » et « Batterie sans restriction » doivent être OK.
    Vérifie aussi le démarrage automatique.
-4. Pas de compte à rebours dans une application suivie : c'est presque toujours la batterie. « Service de veille » doit être
+4. Pas de compte à rebours dans une application suivie : c'est presque toujours la batterie. « Veille en direct » doit être
    OK, et « Veille en direct » allumée dans Réglages → Notifications.
 
 Avec le téléphone branché :

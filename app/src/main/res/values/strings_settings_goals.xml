@@ -13,25 +13,25 @@
     <string name="goals_settings_raise_description">Augmenter\u00A0: %1$s</string>
 
     <!-- Objectifs -->
-    <string name="goals_settings_goals_title">Tes objectifs</string>
+    <string name="goals_settings_goals_title">Objectifs</string>
     <string name="goals_settings_per_day">Par jour</string>
     <string name="goals_settings_per_night">Par nuit</string>
     <string name="goals_settings_apps">Applications suivies</string>
-    <string name="goals_settings_apps_none">Aucune pour l\'instant</string>
-    <string name="goals_settings_cycle">Ton cycle</string>
+    <string name="goals_settings_apps_none">Aucune</string>
+    <string name="goals_settings_cycle">Cycle</string>
     <plurals name="goals_settings_cycle_steps">
         <item quantity="one">%1$d étape</item>
         <item quantity="many">%1$d étapes</item>
         <item quantity="other">%1$d étapes</item>
     </plurals>
-    <string name="goals_settings_bedtime">Endormi avant</string>
-    <string name="goals_settings_tolerance">Marge acceptée</string>
-    <string name="goals_settings_glass">Ton verre</string>
-    <string name="goals_settings_last_goal">Garde au moins un objectif actif, sinon aucune journée ne pourra compter.</string>
+    <string name="goals_settings_bedtime">Coucher visé</string>
+    <string name="goals_settings_tolerance">Marge</string>
+    <string name="goals_settings_glass">Taille du verre</string>
+    <string name="goals_settings_last_goal">Dernier objectif actif\u00A0: il ne peut pas être désactivé.</string>
 
     <!-- Seuil -->
-    <string name="goals_settings_threshold_title">Valider ta journée</string>
-    <string name="goals_settings_threshold">Il te faut</string>
+    <string name="goals_settings_threshold_title">Journée validée</string>
+    <string name="goals_settings_threshold">Seuil</string>
     <string name="goals_settings_threshold_subject">Seuil de validation</string>
     <plurals name="goals_settings_threshold_value">
         <item quantity="one">%1$d objectif</item>
@@ -39,26 +39,26 @@
         <item quantity="other">%1$d objectifs</item>
     </plurals>
     <plurals name="goals_settings_threshold_explanation">
-        <item quantity="one">Sur %1$d objectif actif. Une journée validée fait avancer ta série d\'un jour.</item>
-        <item quantity="many">Sur %1$d objectifs actifs. Une journée validée fait avancer ta série d\'un jour. Si tu les atteins tous, la journée est parfaite et te donne un coffre.</item>
-        <item quantity="other">Sur %1$d objectifs actifs. Une journée validée fait avancer ta série d\'un jour. Si tu les atteins tous, la journée est parfaite et te donne un coffre.</item>
+        <item quantity="one">Sur %1$d objectif actif. Une journée validée ajoute un jour à ta série.</item>
+        <item quantity="many">Sur %1$d objectifs actifs. Une journée validée ajoute un jour à ta série. Tous les objectifs atteints, c\'est une journée parfaite et un coffre.</item>
+        <item quantity="other">Sur %1$d objectifs actifs. Une journée validée ajoute un jour à ta série. Tous les objectifs atteints, c\'est une journée parfaite et un coffre.</item>
     </plurals>
 
     <!-- Rythme -->
-    <string name="goals_settings_rhythm_title">Ton rythme</string>
+    <string name="goals_settings_rhythm_title">Rythme</string>
     <string name="goals_settings_wake">Lever</string>
     <string name="goals_settings_wake_explanation">Pas de rappel avant cette heure.</string>
-    <string name="goals_settings_name">Ton prénom</string>
+    <string name="goals_settings_name">Prénom</string>
     <string name="goals_settings_name_placeholder">Facultatif</string>
     <string name="goals_settings_name_clear">Effacer le prénom</string>
-    <string name="goals_settings_bedtime_title">Ton heure de coucher</string>
-    <string name="goals_settings_wake_title">Ton heure de lever</string>
+    <string name="goals_settings_bedtime_title">Coucher visé</string>
+    <string name="goals_settings_wake_title">Heure de lever</string>
     <string name="goals_settings_time_range">Choisis une heure entre %1$s et %2$s.</string>
 
     <!-- Pause -->
-    <string name="goals_settings_pause_title">Besoin de souffler\u00A0?</string>
+    <string name="goals_settings_pause_title">Pause</string>
     <string name="goals_settings_pause">Mode pause</string>
-    <string name="goals_settings_pause_explanation">Pour une maladie ou un voyage. Tes journées en pause ne comptent pas\u00A0: ta série n\'avance pas, mais ne casse pas non plus. Je ne t\'envoie pas de rappel.</string>
+    <string name="goals_settings_pause_explanation">Pour une maladie ou un voyage. Pendant la pause, ta série est conservée et aucun rappel ne part.</string>
     <string name="goals_settings_pause_last_day">Dernier jour</string>
     <string name="goals_settings_pause_no_end">Sans date de fin</string>
     <string name="goals_settings_pause_clear_end">Retirer la date de fin</string>

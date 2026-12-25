@@ -79,8 +79,8 @@ class SourcesContentTest {
         text("À vérifier à la main").assertExists()
         text("À corriger").assertDoesNotExist()
         compose.onAllNodesWithText("OK").assertCountEquals(CheckItem.entries.size - 1)
-        text("Dernière donnée : aujourd'hui à 14 h 00").assertExists()
-        compose.onAllNodesWithText("Aucune donnée reçue de ta montre").assertCountEquals(2)
+        text("Dernière mesure : aujourd'hui à 14 h 00").assertExists()
+        compose.onAllNodesWithText("Aucune mesure reçue de la montre").assertCountEquals(2)
     }
 
     @Test
@@ -88,7 +88,7 @@ class SourcesContentTest {
         facts = healthy.copy(granted = healthy.granted - CheckItem.STEPS)
         show()
         text("1 point à corriger").assertExists()
-        text("Je n'ai pas le droit de lire tes pas.").assertExists()
+        text("Saime n'a pas le droit de lire tes pas.").assertExists()
         compose.onNodeWithText("Autoriser").performScrollTo().performClick()
 
         refused = true
@@ -125,7 +125,7 @@ class SourcesContentTest {
         show()
         text("2 points à corriger").assertExists()
         compose.onNodeWithText("pas de compte à rebours ni d'alerte", substring = true).assertExists()
-        compose.onNodeWithText("Je surveille ton temps d'écran en direct.").assertDoesNotExist()
+        compose.onNodeWithText("Le temps d'écran est suivi en direct.").assertDoesNotExist()
     }
 
     @Test

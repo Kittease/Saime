@@ -75,14 +75,14 @@ class ReadingInputTest {
     @Test
     fun `le compteur, le total et le retrait suivent la journee`() {
         show()
-        compose.onNodeWithText("0 chapitre").assertExists()
+        compose.onNodeWithText("0\u00A0chapitre").assertExists()
         compose.onNodeWithText("41 chapitres lus depuis le début").assertExists()
         compose.onNodeWithText("Retirer un chapitre").assertIsNotEnabled()
-        compose.onNodeWithText("+1 chapitre").performScrollTo().performClick()
+        compose.onNodeWithText("+1\u00A0chapitre").performScrollTo().performClick()
         compose.runOnIdle { assertEquals(1, added) }
 
         day = ReadingDay(chapters = 2, total = 43, canRemove = true)
-        compose.onNodeWithText("2 chapitres").assertExists()
+        compose.onNodeWithText("2\u00A0chapitres").assertExists()
         compose.onNodeWithText("Retirer un chapitre").assertIsEnabled()
     }
 

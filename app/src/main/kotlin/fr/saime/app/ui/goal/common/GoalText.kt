@@ -39,9 +39,9 @@ fun Resources.duration(minutes: Int): String =
         getString(R.string.goal_value_time, minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR)
     }
 
-/** « 75 cL », « 1,25 L ». */
+/** « 75 cL », « 1,25 L », insécable : le nombre et son unité ne se séparent pas en fin de ligne. */
 @Suppress("UnusedReceiverParameter")
-fun Resources.volume(ml: Double): String = volumeText(ml)
+fun Resources.volume(ml: Double): String = volumeText(ml).replace(' ', '\u00A0')
 
 /** Valeur au centre de l'anneau. L'unité est dans [ringTarget] quand elle prendrait trop de place. */
 internal fun Resources.ringValue(goal: GoalId, day: GoalDay): String {

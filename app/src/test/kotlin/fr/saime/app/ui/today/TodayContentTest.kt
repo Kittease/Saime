@@ -129,7 +129,7 @@ class TodayContentTest {
         show()
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Nuit trop courte"))
         compose.onNodeWithText("Record", substring = true).assertExists()
-        compose.onNodeWithContentDescription("Série de 3 jours").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Série de 3\u00A0jours").assertDoesNotExist()
     }
 
     @Test
@@ -141,7 +141,7 @@ class TodayContentTest {
         val day = state.day.copy(today = state.day.today.copy(paused = true))
         val pause = PausePeriod(clock.today(), until = clock.today().plusDays(9))
         state = state.copy(day = day, settings = Settings(pause = pause))
-        compose.onNodeWithText("Ta série est protégée jusqu'au 3 janvier inclus.").assertIsDisplayed()
+        compose.onNodeWithText("Ta série est conservée jusqu'au 3 janvier inclus.").assertIsDisplayed()
         compose.onNodeWithText("pour valider", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Reprendre").performClick()
         assertEquals(1, resumed)
@@ -153,7 +153,7 @@ class TodayContentTest {
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Hydratation"))
         compose.onNodeWithText("+1\u00A0verre").assertExists()
         state = state.copy(settings = Settings(glassSizeMl = 330))
-        compose.onNodeWithText("+1\u00A0verre (33 cL)").performClick()
+        compose.onNodeWithText("+1\u00A0verre (33\u00A0cL)").performClick()
         assertEquals(listOf(QuickAction.ADD_GLASS), actions)
     }
 

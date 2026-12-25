@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Détail de l'hydratation (ui.goal.water). -->
 <resources>
-    <string name="water_add">+1 verre (%1$s)</string>
+    <string name="water_add">+1\u00A0verre (%1$s)</string>
     <string name="water_undo">Annuler le dernier verre</string>
     <plurals name="water_remaining">
         <item quantity="one">Encore %1$d verre</item>
         <item quantity="many">Encore %1$d verres</item>
         <item quantity="other">Encore %1$d verres</item>
     </plurals>
-    <string name="water_reached">Objectif atteint\u00A0!</string>
+    <string name="water_reached">Objectif atteint</string>
     <string name="water_glasses_description">Verres pleins\u00A0: %1$d sur %2$d</string>
     <!-- Verre d'hier, ajouté après coup : l'heure est celle de la saisie. -->
     <string name="water_added_later">Noté aujourd\'hui à %1$s</string>

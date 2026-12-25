@@ -4,5 +4,5 @@
     <string name="about_title">À propos</string>
     <!-- « Saime, version 0.1.0 » -->
     <string name="about_version">%1$s, version %2$s</string>
-    <string name="about_privacy">Tout reste sur ton téléphone\u00A0: ni compte, ni serveur.</string>
+    <string name="about_privacy">Tes données restent sur ce téléphone.</string>
 </resources>

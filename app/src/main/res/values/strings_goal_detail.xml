@@ -3,21 +3,21 @@
 <resources>
     <!-- Valeurs et cibles -->
     <plurals name="goal_value_steps">
-        <item quantity="one">%1$,d pas</item>
-        <item quantity="many">%1$,d pas</item>
-        <item quantity="other">%1$,d pas</item>
+        <item quantity="one">%1$,d\u00A0pas</item>
+        <item quantity="many">%1$,d\u00A0pas</item>
+        <item quantity="other">%1$,d\u00A0pas</item>
     </plurals>
     <plurals name="goal_value_chapters">
-        <item quantity="one">%1$d chapitre</item>
-        <item quantity="many">%1$d chapitres</item>
-        <item quantity="other">%1$d chapitres</item>
+        <item quantity="one">%1$d\u00A0chapitre</item>
+        <item quantity="many">%1$d\u00A0chapitres</item>
+        <item quantity="other">%1$d\u00A0chapitres</item>
     </plurals>
     <plurals name="goal_value_sessions">
-        <item quantity="one">%1$d séance</item>
-        <item quantity="many">%1$d séances</item>
-        <item quantity="other">%1$d séances</item>
+        <item quantity="one">%1$d\u00A0séance</item>
+        <item quantity="many">%1$d\u00A0séances</item>
+        <item quantity="other">%1$d\u00A0séances</item>
     </plurals>
-    <string name="goal_value_minutes">%1$d min</string>
+    <string name="goal_value_minutes">%1$d\u00A0min</string>
     <!-- Insécable : une heure ne se coupe pas en fin de ligne. -->
     <string name="goal_value_time">%1$d\u00A0h\u00A0%2$02d</string>
     <string name="goal_no_value">–</string>
@@ -25,17 +25,17 @@
     <string name="goal_target_limit">limite %1$s</string>
     <string name="goal_target_before">avant %1$s</string>
     <string name="goal_rest">Repos</string>
-    <string name="goal_rest_target">c\'est mérité</string>
+    <string name="goal_rest_target">rien à faire</string>
 
     <!-- Journée affichée -->
     <string name="goal_day_today">Aujourd\'hui</string>
     <string name="goal_day_yesterday">Hier</string>
     <string name="goal_status_met">Atteint</string>
-    <string name="goal_status_on_track">En bonne voie</string>
+    <string name="goal_status_on_track">Sous la limite</string>
     <string name="goal_status_pending">En cours</string>
     <string name="goal_status_missed">Raté</string>
     <string name="goal_status_short_night">Nuit trop courte</string>
-    <string name="goal_status_unknown">En attente de données</string>
+    <string name="goal_status_unknown">Pas encore mesuré</string>
     <string name="goal_status_disabled">Objectif désactivé</string>
 
     <!-- Statistiques -->
@@ -48,23 +48,23 @@
         <item quantity="many">jours</item>
         <item quantity="other">jours</item>
     </plurals>
-    <string name="goal_stats_rate_value">%1$d %%</string>
-    <string name="goal_stats_rate_window">sur 30 jours</string>
+    <string name="goal_stats_rate_value">%1$d\u00A0%%</string>
+    <string name="goal_stats_rate_window">sur 30\u00A0jours</string>
 
     <!-- Courbe -->
     <string name="goal_chart_title">Historique</string>
-    <string name="goal_chart_week">7 jours</string>
-    <string name="goal_chart_month">30 jours</string>
+    <string name="goal_chart_week">7\u00A0jours</string>
+    <string name="goal_chart_month">30\u00A0jours</string>
     <!-- Repère de l'axe vertical du coucher -->
-    <string name="goal_chart_hour">%1$d h</string>
-    <string name="goal_chart_target">Cible : %1$s</string>
+    <string name="goal_chart_hour">%1$d\u00A0h</string>
+    <string name="goal_chart_target">Cible\u00A0: %1$s</string>
     <string name="goal_day_value">%1$s · cible %2$s</string>
     <string name="goal_day_untracked">Pas encore suivi ce jour-là</string>
-    <string name="goal_day_not_received">Aucune donnée reçue</string>
-    <string name="goal_result_reached">Réussi</string>
+    <string name="goal_day_not_received">Aucune mesure reçue</string>
+    <string name="goal_result_reached">Atteint</string>
     <string name="goal_result_missed">Raté</string>
     <string name="goal_result_open">En cours</string>
     <string name="goal_result_paused">En pause</string>
-    <string name="goal_result_no_data">Pas de donnée</string>
+    <string name="goal_result_no_data">Pas de mesure</string>
     <string name="goal_chart_bar_description">%1$s, %2$s, %3$s</string>
 </resources>

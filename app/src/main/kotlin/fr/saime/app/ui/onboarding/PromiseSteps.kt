@@ -141,7 +141,6 @@ internal fun CommitmentStep(settings: Settings, onCommit: (Int?) -> Unit) {
 
 @Composable
 private fun CommitmentCard(days: Int, selected: Boolean, onSelect: () -> Unit) {
-    val colors = SaimeTheme.colors
     SaimeCard(
         Modifier
             .fillMaxWidth()
@@ -155,24 +154,12 @@ private fun CommitmentCard(days: Int, selected: Boolean, onSelect: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    pluralStringResource(R.plurals.onboarding_commitment_days, days, days),
-                    color = colors.text,
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                Text(
-                    stringResource(
-                        when (days) {
-                            7 -> R.string.onboarding_commitment_week
-                            14 -> R.string.onboarding_commitment_two_weeks
-                            else -> R.string.onboarding_commitment_month
-                        },
-                    ),
-                    color = colors.textMuted,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
+            Text(
+                pluralStringResource(R.plurals.onboarding_commitment_days, days, days),
+                Modifier.weight(1f),
+                color = SaimeTheme.colors.text,
+                style = MaterialTheme.typography.titleLarge,
+            )
             RadioButton(selected, onClick = null)
         }
     }

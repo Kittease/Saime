@@ -88,7 +88,7 @@ class GoalDetailContentTest {
     @Test
     fun `une série à zéro est accompagnée du record et du taux`() {
         show(state(untracked(1), water(0, 1_000, GoalDayResult.OPEN)))
-        listOf("Série", "0", "Record", "12", "Réussite", "63 %").forEach {
+        listOf("Série", "0", "Record", "12", "Réussite", "63\u00A0%").forEach {
             compose.onNodeWithText(it, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         }
     }
@@ -98,7 +98,7 @@ class GoalDetailContentTest {
         show(state(untracked(2), water(1, 1_250, GoalDayResult.MISSED), water(0, 2_000, GoalDayResult.REACHED)))
         compose.onNodeWithContentDescription("Jeudi 24 décembre", substring = true).performScrollTo().performClick()
         compose.onNodeWithText("Jeudi 24 décembre").assertExists()
-        compose.onNodeWithText("1,25 L · cible 2 L").assertExists()
+        compose.onNodeWithText("1,25\u00A0L · cible 2\u00A0L").assertExists()
 
         compose.onNodeWithContentDescription("Mercredi 23 décembre", substring = true).performClick()
         compose.onNodeWithText("Pas encore suivi ce jour-là").assertExists()
@@ -178,9 +178,9 @@ class GoalDetailContentTest {
             GoalId.BEDTIME to 750.0,
             GoalId.WATER to 750.0,
         ).map { (goal, value) -> resources.goalValue(goal, value) }
-        assertEquals(listOf("1\u00A0h\u00A005", "1 chapitre", "2 séances", "7\u00A0h\u00A050", "0\u00A0h\u00A030", "75 cL"), written)
-        assertEquals("45 min", resources.duration(45))
-        assertEquals("2 L", resources.volume(2_000.0))
+        assertEquals(listOf("1\u00A0h\u00A005", "1\u00A0chapitre", "2\u00A0séances", "7\u00A0h\u00A050", "0\u00A0h\u00A030", "75\u00A0cL"), written)
+        assertEquals("45\u00A0min", resources.duration(45))
+        assertEquals("2\u00A0L", resources.volume(2_000.0))
         // L'espace des milliers est insécable.
         assertEquals("10 000 pas", resources.goalValue(GoalId.STEPS, 10_000.0).replace(Regex("[\\u00A0\\u202F]"), " "))
     }

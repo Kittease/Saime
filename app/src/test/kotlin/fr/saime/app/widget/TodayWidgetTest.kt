@@ -135,12 +135,12 @@ class TodayWidgetTest {
 
     @Test
     fun `un verre d'une autre taille que d'habitude dit la sienne`() = runTest {
-        assertContains(view().descriptions(), "Ajouter un verre de 25 cL")
+        assertContains(view().descriptions(), "Ajouter un verre de 25\u00A0cL")
         settings.update { it.copy(glassSizeMl = 330) }
         view().run {
-            assertContains(texts(), "+33 cL")
+            assertContains(texts(), "+33\u00A0cL")
             assertFalse("+1\u00A0verre" in texts())
-            assertContains(descriptions(), "Ajouter un verre de 33 cL")
+            assertContains(descriptions(), "Ajouter un verre de 33\u00A0cL")
         }
     }
 
@@ -186,6 +186,6 @@ class TodayWidgetTest {
 
         settings.update { it.copy(enabledGoals = emptySet()) }
         refreshDay()
-        assertEquals(listOf("Aucun objectif actif pour l'instant."), view().texts())
+        assertEquals(listOf("Aucun objectif actif."), view().texts())
     }
 }

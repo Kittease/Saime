@@ -131,7 +131,7 @@ class SportSettingsContentTest {
         compose.onNodeWithContentDescription("Retirer repos, étape 3").assertIsEnabled().performClick()
         compose.onNodeWithContentDescription("Retirer cardio, étape 1").performClick()
         compose.onNodeWithContentDescription("Retirer renfo, étape 1").assertIsNotEnabled().performClick()
-        compose.onNodeWithText("Ton cycle garde au moins une étape\u00A0: celle-ci ne se retire pas.").assertExists()
+        compose.onNodeWithText("Dernière étape du cycle\u00A0: elle ne peut pas être retirée.").assertExists()
         assertEquals(listOf(SportStepType.STRENGTH), steps())
         assertEquals(2, edits.size)
     }

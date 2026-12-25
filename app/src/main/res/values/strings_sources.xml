@@ -17,9 +17,9 @@
     <string name="sources_check_all">Tout vérifier</string>
     <string name="sources_checking">Vérification…</string>
 
-    <string name="sources_section_watch">Ta montre</string>
+    <string name="sources_section_watch">Montre</string>
     <string name="sources_section_health">Santé Connect</string>
-    <string name="sources_section_phone">Ton téléphone</string>
+    <string name="sources_section_phone">Téléphone</string>
     <string name="sources_section_background">En arrière-plan</string>
 
     <!-- États -->
@@ -33,9 +33,9 @@
     <string name="sources_moment_today">aujourd\'hui à %1$s</string>
     <string name="sources_moment_yesterday">hier à %1$s</string>
     <string name="sources_moment_date">le %1$s à %2$s</string>
-    <string name="sources_last_data">Dernière donnée\u00A0: %1$s</string>
+    <string name="sources_last_data">Dernière mesure\u00A0: %1$s</string>
     <string name="sources_last_measure">Dernière mesure\u00A0: %1$s</string>
-    <string name="sources_no_data">Aucune donnée reçue de ta montre</string>
+    <string name="sources_no_data">Aucune mesure reçue de la montre</string>
 
     <!-- Boutons -->
     <string name="sources_action_allow">Autoriser</string>
@@ -52,51 +52,51 @@
     <string name="sources_mi_fitness_received">Dernier envoi de ta montre\u00A0: %1$s</string>
     <string name="sources_mi_fitness_none">Ta montre n\'a encore rien envoyé.</string>
     <string name="sources_mi_fitness_late">Mi Fitness n\'envoie souvent tes mesures qu\'à son ouverture. Ouvre-le, puis reviens ici.</string>
-    <string name="sources_mi_fitness_unreadable">Je ne peux pas lire Santé Connect\u00A0: impossible de savoir quand ta montre a transmis.</string>
-    <string name="sources_mi_fitness_not_installed">C\'est lui qui transmet les mesures de ta montre, et il n\'est pas installé sur ce téléphone.</string>
-    <string name="sources_mi_fitness_not_connected">Il n\'a pas le droit d\'écrire tes pas, ton sommeil et tes séances dans Santé Connect. Le guide montre comment le relier.</string>
+    <string name="sources_mi_fitness_unreadable">Saime n\'a pas accès à Santé Connect, et ne sait donc pas quand la montre a envoyé ses mesures.</string>
+    <string name="sources_mi_fitness_not_installed">Mi Fitness transmet les mesures de ta montre. Il n\'est pas installé sur ce téléphone.</string>
+    <string name="sources_mi_fitness_not_connected">Mi Fitness n\'a pas le droit d\'écrire dans Santé Connect. Le guide explique comment le relier.</string>
 
     <!-- Santé Connect -->
     <string name="sources_steps_title">Pas</string>
     <string name="sources_sleep_title">Sommeil et coucher</string>
     <string name="sources_exercise_title">Séances de sport</string>
     <string name="sources_background_title">Lecture en arrière-plan</string>
-    <string name="sources_background_ok">Tes mesures arrivent même quand Saime est fermée.</string>
-    <string name="sources_steps_missing">Je n\'ai pas le droit de lire tes pas.</string>
-    <string name="sources_sleep_missing">Je n\'ai pas le droit de lire ton sommeil.</string>
-    <string name="sources_exercise_missing">Je n\'ai pas le droit de lire tes séances.</string>
-    <string name="sources_background_missing">Je ne peux lire tes mesures que lorsque Saime est ouverte\u00A0: widgets et rappels seront en retard.</string>
-    <string name="sources_health_refused">Si la demande ne s\'affiche plus, ouvre Santé Connect et choisis Saime dans les applis.</string>
+    <string name="sources_background_ok">Les mesures arrivent même quand l\'application est fermée.</string>
+    <string name="sources_steps_missing">Saime n\'a pas le droit de lire tes pas.</string>
+    <string name="sources_sleep_missing">Saime n\'a pas le droit de lire ton sommeil.</string>
+    <string name="sources_exercise_missing">Saime n\'a pas le droit de lire tes séances.</string>
+    <string name="sources_background_missing">Les mesures n\'arrivent que quand l\'application est ouverte\u00A0: widgets et rappels seront en retard.</string>
+    <string name="sources_health_refused">Si la demande ne s\'affiche plus, ouvre Santé Connect et choisis Saime dans les applications.</string>
     <string name="sources_health_unavailable">Santé Connect est absent ou doit être mis à jour sur ce téléphone.</string>
-    <string name="sources_steps_not_counted">Des pas sont bien arrivés, mais Santé Connect ne les additionne pas. Dans «\u00A0Sources de données et priorité\u00A0», ajoute Mi Fitness aux sources d\'activité.</string>
+    <string name="sources_steps_not_counted">Des pas sont arrivés, mais Santé Connect ne les additionne pas. Dans «\u00A0Sources de données et priorité\u00A0», ajoute Mi Fitness aux sources d\'activité.</string>
     <string name="sources_read_failed">L\'accès est accordé, mais la dernière lecture a échoué.</string>
 
     <!-- Téléphone -->
-    <string name="sources_usage_title">Statistiques d\'usage</string>
-    <string name="sources_usage_missing">Je ne peux plus mesurer ton temps d\'écran. Ta dernière mesure compte encore, mais elle ne bouge plus.</string>
+    <string name="sources_usage_title">Données d\'utilisation</string>
+    <string name="sources_usage_missing">Le temps d\'écran n\'est plus mesuré. La dernière mesure compte encore, mais elle ne bouge plus.</string>
     <string name="sources_notifications_title">Notifications</string>
-    <string name="sources_notifications_ok">Je peux t\'envoyer des rappels.</string>
-    <string name="sources_notifications_missing">Je ne peux t\'envoyer aucun rappel.</string>
+    <string name="sources_notifications_ok">Les rappels peuvent s\'afficher.</string>
+    <string name="sources_notifications_missing">Aucun rappel ne peut s\'afficher.</string>
     <string name="sources_notifications_muted">Au moins une catégorie de rappels est coupée dans les réglages du téléphone.</string>
     <string name="sources_alarms_title">Alarmes exactes</string>
-    <string name="sources_alarms_ok">Tes rappels partent à l\'heure.</string>
-    <string name="sources_alarms_missing">Tes rappels peuvent arriver en retard.</string>
+    <string name="sources_alarms_ok">Les rappels partent à l\'heure.</string>
+    <string name="sources_alarms_missing">Les rappels peuvent arriver en retard.</string>
 
     <!-- Arrière-plan -->
     <string name="sources_autostart_title">Démarrage automatique</string>
-    <string name="sources_autostart_advice">HyperOS ne me dit pas s\'il est accordé. Ouvre la liste et vérifie que l\'interrupteur de Saime est allumé\u00A0: sans lui, le téléphone peut m\'empêcher de redémarrer.</string>
+    <string name="sources_autostart_advice">HyperOS ne dit pas s\'il est accordé. Vérifie dans la liste que l\'interrupteur de Saime est allumé\u00A0: sans lui, Saime peut ne pas redémarrer avec le téléphone.</string>
     <string name="sources_battery_title">Batterie sans restriction</string>
-    <string name="sources_battery_ok">Le téléphone ne m\'endort pas en arrière-plan.</string>
-    <string name="sources_battery_missing">Le téléphone peut m\'endormir en arrière-plan. Choisis «\u00A0Pas de restriction\u00A0».</string>
-    <string name="sources_live_watch_title">Service de veille</string>
-    <string name="sources_live_watch_ok">Je surveille ton temps d\'écran en direct.</string>
-    <string name="sources_live_watch_stopped">Il devrait tourner, mais il est arrêté\u00A0: pas d\'alerte quand tu approches d\'une limite.</string>
-    <string name="sources_live_watch_freezable">Le téléphone peut me suspendre quand tu ouvres une appli\u00A0: pas de compte à rebours ni d\'alerte. Choisis «\u00A0Pas de restriction\u00A0» pour la batterie.</string>
-    <string name="sources_live_watch_off">Tu l\'as coupé dans les réglages de notifications.</string>
+    <string name="sources_battery_ok">Le téléphone n\'arrête pas Saime en arrière-plan.</string>
+    <string name="sources_battery_missing">Le téléphone peut arrêter Saime en arrière-plan. Choisis «\u00A0Pas de restriction\u00A0».</string>
+    <string name="sources_live_watch_title">Veille en direct</string>
+    <string name="sources_live_watch_ok">Le temps d\'écran est suivi en direct.</string>
+    <string name="sources_live_watch_stopped">Elle est arrêtée\u00A0: pas d\'alerte à l\'approche d\'une limite.</string>
+    <string name="sources_live_watch_freezable">Le téléphone peut suspendre Saime quand tu ouvres une application\u00A0: pas de compte à rebours ni d\'alerte. Choisis «\u00A0Pas de restriction\u00A0» pour la batterie.</string>
+    <string name="sources_live_watch_off">Coupée dans les réglages de notifications.</string>
 
     <!-- Guide Mi Fitness -->
-    <string name="sources_guide_title">Relier ta montre</string>
-    <string name="sources_guide_intro">Mi Fitness range les mesures de ta montre dans Santé Connect, où je les lis.</string>
+    <string name="sources_guide_title">Relier la montre</string>
+    <string name="sources_guide_intro">Mi Fitness copie les mesures de ta montre dans Santé Connect, où Saime les lit.</string>
     <string name="sources_guide_connect_title">Activer la synchro</string>
     <string-array name="sources_guide_connect_steps">
         <item>Dans Mi Fitness, ouvre l\'onglet Profil, puis Données de tiers.</item>

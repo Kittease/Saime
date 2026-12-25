@@ -57,9 +57,9 @@ class GoalTextsTest {
 
     @Test
     fun `une donnee pas encore recue ne s'affiche jamais comme un zero`() {
-        assertEquals("Objectif : 10 000 pas", text(GoalId.STEPS))
+        assertEquals("Cible : 10 000 pas", text(GoalId.STEPS))
         assertEquals("Instagram : 15 min max", text(GoalId.SCREEN_TIME))
-        assertEquals("Objectif : 7 h 30", text(GoalId.SLEEP_DURATION))
+        assertEquals("Cible : 7 h 30", text(GoalId.SLEEP_DURATION))
         assertEquals("Visé : 23 h 00", text(GoalId.BEDTIME))
     }
 
@@ -69,6 +69,6 @@ class GoalTextsTest {
         assertEquals("Renfo à faire", text(GoalId.SPORT, step = SportStepType.STRENGTH))
         assertEquals("Séance faite", text(GoalId.SPORT, 0.0))
         assertEquals("Jour de repos", text(GoalId.SPORT, step = SportStepType.REST))
-        assertEquals("Repos, séance en bonus", text(GoalId.SPORT, 30.0, step = SportStepType.REST))
+        assertEquals("Repos, séance bonus", text(GoalId.SPORT, 30.0, step = SportStepType.REST))
     }
 }

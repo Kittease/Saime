@@ -33,7 +33,7 @@ Un objectif désactivé disparaît de l'écran et ne compte plus dans la journé
 | `GoalId` | Nom affiché | Cible par défaut | Source | Saisie rapide |
 |---|---|---|---|---|
 | `STEPS` | Pas | 10 000 pas | Health Connect (Mi Fitness) | aucune |
-| `SCREEN_TIME` | Temps d'écran | Instagram 15 min au plus ; autres applications au choix | Statistiques d'usage Android | aucune |
+| `SCREEN_TIME` | Temps d'écran | Instagram 15 min au plus ; autres applications au choix | Données d'utilisation Android | aucune |
 | `READING` | Lecture | ≥ 1 chapitre | Manuelle | +1 chapitre |
 | `SPORT` | Sport | Cycle cardio → renfo → repos | Manuelle, suggestions de la montre | Séance faite |
 | `SLEEP_DURATION` | Sommeil | ≥ 7 h 30 | Health Connect, correction manuelle | aucune |
@@ -72,7 +72,7 @@ suivie, l'objectif ne compte pas.
 - À la clôture de la journée, la position avance si l'étape était `REST`, ou si une séance du type dû a été
   faite. Sinon elle ne bouge pas : la séance reste due le lendemain. Elle ne bouge pas non plus un jour de pause,
   ou si l'objectif est désactivé.
-- Une séance d'au moins 10 min lue dans Health Connect crée une **suggestion** (« Course, 32 min. Je valide ton
+- Une séance d'au moins 10 min lue dans Health Connect crée une **suggestion** (« Course, 32 min. Valider le
   cardio ? ») que l'utilisateur accepte ou écarte en un tap. Acceptée, elle remplace la séance du même type déjà
   notée à la main ce jour-là.
 
@@ -312,7 +312,7 @@ autorisations et des sources, export / import, à propos.
 engagement (« Je m'engage » sur une série de 7, 14 ou 30 jours, ou « Pas maintenant ») → autorisations
 (notifications, Health Connect, accès aux statistiques d'usage ; les alarmes exactes sont accordées d'office) →
 réglages HyperOS (batterie sans restriction, puis démarrage automatique) → activation de la synchro Health Connect
-dans Mi Fitness → proposition d'ajouter le widget → « graine plantée », +20 XP.
+dans Mi Fitness → proposition d'ajouter le widget → « C'est prêt », +20 XP.
 
 **Célébrations.** Retour immédiat à chaque action (animation, vibration). Un objectif atteint s'annonce dans un
 bandeau. Plein écran pour : journée validée (la flamme prend +1), journée parfaite, coffre, passage de niveau, badge,

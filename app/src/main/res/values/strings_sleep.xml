@@ -19,25 +19,25 @@
     <string name="sleep_bedtime_late">%1$s après l\'heure visée</string>
 
     <!-- Sans donnée -->
-    <string name="sleep_waiting">En attente de ta montre</string>
-    <string name="sleep_waiting_hint">Ouvre Mi Fitness pour lancer la synchro, ou saisis ta nuit toi-même.</string>
+    <string name="sleep_waiting">En attente de la montre</string>
+    <string name="sleep_waiting_hint">Ouvre Mi Fitness pour lancer la synchro, ou saisis la nuit à la main.</string>
 
     <!-- Sans accès à Santé Connect -->
-    <string name="sleep_access_title">Je ne vois plus tes nuits</string>
-    <string name="sleep_access_explanation">Ta montre les range dans Santé Connect, et je ne peux pas les lire. Rends-moi l\'accès, ou saisis ta nuit toi-même.</string>
+    <string name="sleep_access_title">Aucun accès à ton sommeil</string>
+    <string name="sleep_access_explanation">Saime n\'a pas le droit de lire ton sommeil dans Santé Connect. Autorise l\'accès, ou saisis la nuit à la main.</string>
 
-    <string name="sleep_enter">Saisir ma nuit</string>
-    <string name="sleep_correct">Corriger ma nuit</string>
-    <string name="sleep_back_to_watch">Revenir à la donnée de la montre</string>
-    <string name="sleep_clear">Effacer ma saisie</string>
+    <string name="sleep_enter">Saisir la nuit</string>
+    <string name="sleep_correct">Corriger la nuit</string>
+    <string name="sleep_back_to_watch">Reprendre la mesure de la montre</string>
+    <string name="sleep_clear">Effacer la saisie</string>
     <string name="sleep_tonight">Ta nuit de ce soir comptera pour demain.</string>
 
     <!-- Saisie -->
-    <string name="sleep_editor_enter">Saisis ta nuit</string>
-    <string name="sleep_editor_correct">Corrige ta nuit</string>
+    <string name="sleep_editor_enter">Saisir la nuit</string>
+    <string name="sleep_editor_correct">Corriger la nuit</string>
     <string name="sleep_editor_duration">%1$s de sommeil</string>
-    <string name="sleep_error_order">Ton réveil doit être après ton coucher.</string>
-    <string name="sleep_error_too_long">Plus de %1$d h de sommeil\u00A0: vérifie tes deux heures.</string>
+    <string name="sleep_error_order">Le réveil doit être après le coucher.</string>
+    <string name="sleep_error_too_long">Plus de %1$d\u00A0h de sommeil\u00A0: vérifie les deux heures.</string>
     <string name="sleep_error_not_over">Cette heure de réveil n\'est pas encore passée.</string>
     <string name="sleep_save">Enregistrer</string>
 </resources>

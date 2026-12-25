@@ -106,7 +106,7 @@ class NotificationsSettingsContentTest {
     fun `lever et coucher visé sont rappelés et mènent au rythme`() {
         show()
         compose.onNodeWithText("23\u00A0h\u00A000").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithContentDescription("Changer\u00A0: Fin, à ton lever").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Changer\u00A0: Fin (heure de lever)").performScrollTo().performClick()
         assertEquals(listOf<Any>(Route.GoalsSettings), calls)
     }
 
@@ -137,7 +137,7 @@ class NotificationsSettingsContentTest {
     @Test
     fun `notifications bloquées - demander l'autorisation ou ouvrir les réglages`() {
         show(SystemBlock.All)
-        compose.onNodeWithText("Tes notifications sont bloquées").assertIsDisplayed()
+        compose.onNodeWithText("Notifications bloquées").assertIsDisplayed()
         compose.onNodeWithText("Autoriser les notifications").performClick()
         compose.onNodeWithText("Ouvrir les réglages du téléphone").performClick()
         assertEquals(listOf<Any>("autoriser", "réglages"), calls)

@@ -62,10 +62,10 @@ class GoalsSettingsContentTest {
     @Test
     fun `desactiver la lecture retire sa cible et borne le seuil a six`() {
         show()
-        shown("1 chapitre")
+        shown("1\u00A0chapitre")
         switch("Lecture").performScrollTo().performClick()
         switch("Lecture").assertIsOff()
-        compose.onNodeWithText("1 chapitre").assertDoesNotExist()
+        compose.onNodeWithText("1\u00A0chapitre").assertDoesNotExist()
 
         shown("Sur 6 objectifs actifs").assertIsDisplayed()
         compose.onNodeWithContentDescription("Augmenter\u00A0: Seuil de validation").performScrollTo().performClick()
@@ -89,7 +89,7 @@ class GoalsSettingsContentTest {
         settings = Settings(enabledGoals = setOf(GoalId.WATER))
         show()
         switch("Hydratation").performScrollTo().assertIsNotEnabled()
-        shown("Garde au moins un objectif actif").assertIsDisplayed()
+        shown("Dernier objectif actif").assertIsDisplayed()
     }
 
     @Test
@@ -142,7 +142,7 @@ class GoalsSettingsContentTest {
     fun `les applications et le cycle ont leur propre page`() {
         show()
         compose.onNodeWithContentDescription("Ouvrir\u00A0: Applications suivies").performScrollTo().performClick()
-        compose.onNodeWithContentDescription("Ouvrir\u00A0: Ton cycle").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Ouvrir\u00A0: Cycle").performScrollTo().performClick()
         assertEquals(listOf<Route>(Route.AppsSettings, Route.SportSettings), opened)
     }
 }

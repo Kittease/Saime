@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Veille en direct (screentime). Les textes des notifications sont dans :domain (engine.screentime.LiveWatchTexts). -->
 <resources>
-    <string name="watch_starting">Je prépare ta journée…</string>
+    <string name="watch_starting">Chargement…</string>
     <string name="watch_setting_title">Veille en direct</string>
-    <string name="watch_setting_summary">Une notification silencieuse résume ta journée. Elle décompte le temps qu\'il te reste dans une application suivie, et je t\'alerte près de la limite.</string>
+    <string name="watch_setting_summary">Une notification silencieuse résume ta journée et décompte le temps restant dans une application suivie. Une alerte part à l\'approche de la limite.</string>
 </resources>

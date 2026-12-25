@@ -110,8 +110,8 @@ class RecapScreenTest {
         fun row(goal: String, days: String, change: String) = compose
             .onNode(hasText(goal) and hasText(days) and hasContentDescription(change))
             .assertExists()
-        row("Lecture", "4 jours réussis sur 7", "3 jours de plus que la semaine précédente")
-        row("Hydratation", "2 jours réussis sur 7", "3 jours de moins que la semaine précédente")
+        row("Lecture", "Atteint 4\u00A0jours sur 7", "3\u00A0jours de plus que la semaine précédente")
+        row("Hydratation", "Atteint 2\u00A0jours sur 7", "3\u00A0jours de moins que la semaine précédente")
     }
 
     @Test
@@ -120,7 +120,7 @@ class RecapScreenTest {
         show(monday)
         scrollTo("Meilleur progrès")
         compose.onNode(hasText("Meilleur progrès") and hasText("Lecture")).assertExists()
-        compose.onNode(hasText("À arroser un peu plus") and hasText("Hydratation")).assertExists()
+        compose.onNode(hasText("À améliorer") and hasText("Hydratation")).assertExists()
     }
 
     @Test
@@ -129,7 +129,7 @@ class RecapScreenTest {
         show(monday)
         val plans = WeeklyPlans.forGoal(GoalId.WATER)
         for (plan in plans.take(2)) {
-            scrollTo("Ton plan pour la semaine du 28 décembre")
+            scrollTo("Plan pour la semaine du 28 décembre")
             compose.onNodeWithText(plan.text).performScrollTo().performClick()
             compose.waitUntil(5_000) {
                 runBlocking { player.get().weeklyPlans } == listOf(ChosenPlan(monday, plan.id))
@@ -139,7 +139,7 @@ class RecapScreenTest {
         }
         compose.onNodeWithText(plans[0].text)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, false))
-        compose.onNodeWithText("C'est noté. Je te le rappelle lundi.").assertExists()
+        compose.onNodeWithText("Plan enregistré. Il s'affichera lundi sur Aujourd'hui.").assertExists()
     }
 
     @Test
@@ -156,7 +156,7 @@ class RecapScreenTest {
         start(monday)
         show(monday.plusWeeks(1))
         compose.onNodeWithText("Cette semaine n'a pas encore commencé", substring = true).assertExists()
-        compose.onNodeWithText("Objectif par objectif").assertDoesNotExist()
+        compose.onNodeWithText("Par objectif").assertDoesNotExist()
         assertEquals(0, compose.onAllNodes(isSelectable()).fetchSemanticsNodes().size)
     }
 

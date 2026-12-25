@@ -65,23 +65,23 @@ class ScreenTimeScreenTest {
                 }
             }
         }
-        assertShown("Instagram", "14 min sur 15 min")
+        assertShown("Instagram", "14\u00A0min sur 15\u00A0min")
         assertHidden("Limite dépassée", "Ouvrir les réglages")
 
         state = state.copy(apps = listOf(AppScreenTime(insta, 20.0)), today = day(GoalStatus.MISSED))
         assertShown(
-            "20 min sur 15 min",
+            "20\u00A0min sur 15\u00A0min",
             "Limite dépassée",
-            "L'objectif du jour est perdu, mais ta journée reste gagnable à 5/7.",
+            "Objectif raté. Tu peux encore valider la journée à 5/7.",
         )
 
         state = ScreenTimeState(listOf(AppScreenTime(insta, 3.0)), day(GoalStatus.ON_TRACK), accessLost = true)
-        compose.onNodeWithText("Ta dernière mesure compte encore", substring = true).assertExists()
+        compose.onNodeWithText("La dernière mesure compte encore", substring = true).assertExists()
         assertHidden("Limite dépassée")
 
         state = ScreenTimeState(listOf(AppScreenTime(insta, null)), day(GoalStatus.UNKNOWN), accessLost = true)
         assertShown("Pas encore mesuré")
-        compose.onNodeWithText("Pour le mesurer", substring = true).assertExists()
+        compose.onNodeWithText("Saime a besoin de l'accès", substring = true).assertExists()
         compose.onNodeWithText("Ouvrir les réglages").performScrollTo().performClick()
         assertEquals(1, opened)
     }

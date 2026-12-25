@@ -2,8 +2,8 @@
 <!-- Réglages des notifications (ui.settings.notifications). -->
 <resources>
     <!-- Bloquées par le téléphone -->
-    <string name="notif_settings_blocked_title">Tes notifications sont bloquées</string>
-    <string name="notif_settings_blocked_text">Ton téléphone n\'affiche aucun de mes rappels. Les réglages ci-dessous ne serviront qu\'une fois les notifications autorisées.</string>
+    <string name="notif_settings_blocked_title">Notifications bloquées</string>
+    <string name="notif_settings_blocked_text">Aucun rappel ne s\'affiche. Les réglages ci-dessous seront sans effet tant que les notifications ne sont pas autorisées.</string>
     <string name="notif_settings_allow">Autoriser les notifications</string>
     <string name="notif_settings_open_phone_settings">Ouvrir les réglages du téléphone</string>
     <string name="notif_settings_channels_blocked_title">Des notifications sont coupées</string>
@@ -13,12 +13,12 @@
     <string name="notif_settings_intensity_title">Intensité</string>
     <string name="notif_settings_intensity_name">%1$s · %2$d par jour au plus</string>
     <string name="notif_settings_gentle">Douce</string>
-    <string name="notif_settings_gentle_explanation">L\'essentiel\u00A0: ta série en danger et l\'heure du coucher.</string>
+    <string name="notif_settings_gentle_explanation">Série en danger et heure du coucher.</string>
     <string name="notif_settings_standard">Standard</string>
-    <string name="notif_settings_standard_explanation">En plus, le brief du matin et un rappel d\'habitude.</string>
+    <string name="notif_settings_standard_explanation">En plus, le résumé du matin et un rappel d\'habitude.</string>
     <string name="notif_settings_intense">Intense</string>
-    <string name="notif_settings_intense_explanation">Tous tes rappels, y compris quand tu prends du retard.</string>
-    <string name="notif_settings_intensity_note">Une de plus les jours où ta série est en danger. Je ne te rappelle jamais un objectif déjà atteint.</string>
+    <string name="notif_settings_intense_explanation">Tous les rappels, y compris les retards sur l\'eau et les pas.</string>
+    <string name="notif_settings_intensity_note">Une de plus quand ta série est en danger. Jamais de rappel pour un objectif déjà atteint.</string>
 
     <!-- Journée type -->
     <string name="notif_settings_preview_title">Journée type</string>
@@ -29,10 +29,10 @@
     <!-- Silence -->
     <string name="notif_settings_quiet_title">Heures de silence</string>
     <string name="notif_settings_quiet_start">Début du silence</string>
-    <string name="notif_settings_quiet_end">Fin, à ton lever</string>
+    <string name="notif_settings_quiet_end">Fin (heure de lever)</string>
     <string name="notif_settings_bedtime">Coucher visé</string>
-    <string name="notif_settings_quiet_explanation">Aucun rappel pendant le silence. Celui du coucher part 45 min avant l\'heure visée, ou juste avant le silence.</string>
-    <string name="notif_settings_quiet_explanation_no_bedtime">Aucun rappel pendant le silence. Ton objectif Coucher est désactivé\u00A0: je ne te rappelle pas l\'heure visée.</string>
+    <string name="notif_settings_quiet_explanation">Aucun rappel pendant le silence. Celui du coucher part 45\u00A0min avant l\'heure visée, ou juste avant le silence.</string>
+    <string name="notif_settings_quiet_explanation_no_bedtime">Aucun rappel pendant le silence. Pas de rappel du coucher non plus\u00A0: cet objectif est désactivé.</string>
     <string name="notif_settings_quiet_start_title">Début du silence</string>
     <string name="notif_settings_quiet_range">Silence de %1$s à %2$s</string>
     <string name="notif_settings_quiet_same">Le silence finit à %1$s\u00A0: il ne peut pas commencer à la même heure.</string>
@@ -42,22 +42,22 @@
     <!-- Types de rappel -->
     <string name="notif_settings_kinds_title">Types de rappel</string>
     <string name="notif_settings_kind_goal_off">Objectif %1$s désactivé</string>
-    <string name="notif_settings_kind_morning_brief">Brief du matin</string>
+    <string name="notif_settings_kind_morning_brief">Résumé du matin</string>
     <string name="notif_settings_kind_morning_brief_explanation">Au réveil\u00A0: ta nuit, ta séance du jour et ta série</string>
     <string name="notif_settings_kind_reading">Lecture</string>
-    <string name="notif_settings_kind_reading_explanation">30 min avant ton heure habituelle</string>
+    <string name="notif_settings_kind_reading_explanation">30\u00A0min avant ton heure habituelle</string>
     <string name="notif_settings_kind_sport">Sport</string>
-    <string name="notif_settings_kind_sport_explanation">30 min avant ton heure habituelle, si une séance est due</string>
+    <string name="notif_settings_kind_sport_explanation">30\u00A0min avant ton heure habituelle, si une séance est due</string>
     <string name="notif_settings_kind_water">Retard sur l\'eau</string>
-    <string name="notif_settings_kind_water_explanation">Vers 15 h, si tu n\'es pas à la moitié</string>
+    <string name="notif_settings_kind_water_explanation">Vers 15\u00A0h, si tu n\'es pas à la moitié</string>
     <string name="notif_settings_kind_steps">Retard sur les pas</string>
-    <string name="notif_settings_kind_steps_explanation">Vers 17 h, si tu n\'es pas à la moitié et que le rappel sur l\'eau n\'est pas parti</string>
+    <string name="notif_settings_kind_steps_explanation">Vers 17\u00A0h, si tu n\'es pas à la moitié et que le rappel sur l\'eau n\'est pas parti</string>
     <string name="notif_settings_kind_streak">Série en danger</string>
-    <string name="notif_settings_kind_streak_explanation">Vers 21 h, si ta journée peut encore être validée</string>
+    <string name="notif_settings_kind_streak_explanation">Vers 21\u00A0h, si ta journée peut encore être validée</string>
     <string name="notif_settings_kind_wind_down">Heure du coucher</string>
-    <string name="notif_settings_kind_wind_down_explanation">45 min avant l\'heure visée</string>
+    <string name="notif_settings_kind_wind_down_explanation">45\u00A0min avant l\'heure visée</string>
     <string name="notif_settings_kind_recap">Bilan de la semaine</string>
-    <string name="notif_settings_kind_recap_explanation">Le dimanche vers 19 h</string>
+    <string name="notif_settings_kind_recap_explanation">Le dimanche vers 19\u00A0h</string>
     <string name="notif_settings_kind_fresh_start">Nouveau départ</string>
     <string name="notif_settings_kind_fresh_start_explanation">Le lundi matin, après plus d\'une semaine sans ouvrir l\'application</string>
     <string name="notif_settings_kind_farewell">Fin des rappels</string>

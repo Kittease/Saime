@@ -87,20 +87,20 @@ class JourneyScreenTest {
 
     @Test
     fun `serie, prochain gel et engagement`() {
-        scrollTo("Encore 1 jour avant un gel").assertExists()
-        compose.onNodeWithText("Ton engagement : 14 jours").assertExists()
+        scrollTo("Encore 1\u00A0jour avant un gel").assertExists()
+        compose.onNodeWithText("Engagement\u00A0: 14\u00A0jours").assertExists()
         compose.onNodeWithText("6 sur 14").assertExists()
     }
 
     @Test
     fun `toucher un jour montre ses objectifs`() {
         scrollTo("Décembre 2026")
-        compose.onNodeWithContentDescription("Mercredi 2 décembre : Validée").performClick()
+        compose.onNodeWithContentDescription("Mercredi 2 décembre\u00A0: Validée").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("5 objectifs sur 7").assertExists()
-        compose.onNodeWithText("Instagram : 8 min · cible 15 min", substring = true).assertExists()
+        compose.onNodeWithText("Instagram\u00A0: 8\u00A0min · cible 15\u00A0min", substring = true).assertExists()
         // La nuit n'a pas d'heure de coucher : ce n'est pas un coucher à midi.
-        compose.onNodeWithText("Aucune donnée reçue", substring = true).assertExists()
+        compose.onNodeWithText("Aucune mesure reçue", substring = true).assertExists()
     }
 
     @Test
@@ -112,8 +112,8 @@ class JourneyScreenTest {
             runCatching { compose.onNodeWithText("Novembre 2026").assertExists() }.isSuccess
         }
         compose.onNodeWithContentDescription("Mois précédent").assertIsNotEnabled()
-        compose.onNodeWithContentDescription("Vendredi 27 novembre : Avant tes débuts").assertExists()
-        compose.onNodeWithContentDescription("Samedi 28 novembre : Validée").assertExists()
+        compose.onNodeWithContentDescription("Vendredi 27 novembre\u00A0: Avant Saime").assertExists()
+        compose.onNodeWithContentDescription("Samedi 28 novembre\u00A0: Validée").assertExists()
         compose.onNodeWithContentDescription("Mois suivant").performClick()
         compose.waitUntil(5_000) {
             runCatching { compose.onNodeWithText("Décembre 2026").assertExists() }.isSuccess

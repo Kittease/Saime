@@ -69,12 +69,12 @@ class StepsContentTest {
         show()
         text("6 200 / 10 000 pas").assertExists()
         text("Encore 3 800 pas, environ 35 min de marche").assertExists()
-        text("Dernière donnée reçue à 14 h 05").assertExists()
+        text("Dernière mesure reçue à 14 h 05").assertExists()
         text("Ouvrir Mi Fitness").assertDoesNotExist()
         text("Autoriser").assertDoesNotExist()
 
         day = fresh.copy(steps = 10_400)
-        text("Objectif atteint !").assertExists()
+        text("Objectif atteint").assertExists()
     }
 
     @Test
@@ -94,7 +94,7 @@ class StepsContentTest {
         day = nothing.copy(lastDataAt = LocalDateTime.parse("2026-12-24T22:30"))
         show()
         text("Aucun pas reçu aujourd'hui").assertExists()
-        text("Dernière donnée reçue hier à 22 h 30").assertExists()
+        text("Dernière mesure reçue hier à 22 h 30").assertExists()
         text("0 / 10 000 pas").assertDoesNotExist()
         text("Ouvrir Mi Fitness").assertExists()
     }
@@ -104,7 +104,7 @@ class StepsContentTest {
         day = nothing
         canRead = false
         show()
-        text("Je ne vois pas tes pas").assertExists()
+        text("Aucun accès à tes pas").assertExists()
         text("Aucun pas reçu aujourd'hui").assertDoesNotExist()
         text("Ouvrir Mi Fitness").assertDoesNotExist()
         text("Ouvrir Santé Connect").assertDoesNotExist()
@@ -121,6 +121,6 @@ class StepsContentTest {
         canRead = false
         show()
         text("6 200 / 10 000 pas").assertExists()
-        text("Je ne vois pas tes pas").assertExists()
+        text("Aucun accès à tes pas").assertExists()
     }
 }

@@ -6,107 +6,103 @@
     <string name="celebration_yesterday">Hier</string>
 
     <!-- Objectif atteint, sans interrompre -->
-    <string name="celebration_goal_met">%1$s\u00A0: c\'est fait\u00A0!</string>
+    <string name="celebration_goal_met">%1$s\u00A0: objectif atteint</string>
     <plurals name="celebration_goals_met">
-        <item quantity="one">%1$d objectif atteint\u00A0!</item>
-        <item quantity="many">%1$d objectifs atteints\u00A0!</item>
-        <item quantity="other">%1$d objectifs atteints\u00A0!</item>
+        <item quantity="one">%1$d objectif atteint</item>
+        <item quantity="many">%1$d objectifs atteints</item>
+        <item quantity="other">%1$d objectifs atteints</item>
     </plurals>
 
     <!-- Journée -->
-    <string name="celebration_day_validated">Journée validée\u00A0!</string>
+    <string name="celebration_day_validated">Journée validée</string>
     <plurals name="celebration_streak_now">
-        <item quantity="one">Ta flamme est allumée\u00A0: %1$d\u00A0jour de série.</item>
-        <item quantity="many">Ta série passe à %1$d\u00A0jours.</item>
-        <item quantity="other">Ta série passe à %1$d\u00A0jours.</item>
+        <item quantity="one">Série de %1$d\u00A0jour.</item>
+        <item quantity="many">Série de %1$d\u00A0jours.</item>
+        <item quantity="other">Série de %1$d\u00A0jours.</item>
     </plurals>
-    <string name="celebration_day_perfect">Journée parfaite\u00A0!</string>
-    <string name="celebration_perfect_body">Tous tes objectifs sont atteints. Bravo, et merci\u00A0!</string>
-    <string name="celebration_perfect_chest_tomorrow">Un coffre t\'attend demain matin.</string>
-    <string name="celebration_perfect_chest_screen_time">Garde ton temps d\'écran sous la limite jusqu\'à minuit, et un coffre t\'attend demain matin.</string>
-    <string name="celebration_perfect_chest_ready">Elle t\'a fait gagner un coffre.</string>
+    <string name="celebration_day_perfect">Journée parfaite</string>
+    <string name="celebration_perfect_body">Tous tes objectifs sont atteints.</string>
+    <string name="celebration_perfect_chest_tomorrow">Tu auras un coffre à ouvrir demain.</string>
+    <string name="celebration_perfect_chest_screen_time">Tu auras un coffre à ouvrir demain si ton temps d\'écran reste sous la limite jusqu\'à minuit.</string>
+    <string name="celebration_perfect_chest_ready">Tu as un coffre à ouvrir.</string>
 
     <!-- Coffre -->
-    <string name="celebration_chest">Un coffre pour toi</string>
-    <string name="celebration_chest_body">C\'est la récompense de ta journée parfaite. Ouvre-le\u00A0!</string>
+    <string name="celebration_chest">Coffre à ouvrir</string>
+    <string name="celebration_chest_body">Gagné par ta journée parfaite.</string>
     <string name="celebration_chest_open">Ouvrir le coffre</string>
     <string name="celebration_chest_xp">+%1$d\u00A0XP</string>
-    <string name="celebration_chest_xp_body">De quoi me faire grandir un peu plus.</string>
-    <string name="celebration_chest_freeze">Un gel de série</string>
-    <string name="celebration_chest_freeze_body">Il protégera ta série si tu rates une journée.</string>
+    <string name="celebration_chest_freeze">+1\u00A0gel</string>
+    <string name="celebration_chest_freeze_body">Il protège ta série si tu rates une journée.</string>
 
     <!-- Niveau -->
-    <string name="celebration_level">Niveau %1$d\u00A0!</string>
-    <string name="celebration_level_body">Je grandis grâce à toi.</string>
+    <string name="celebration_level">Niveau\u00A0%1$d</string>
     <string name="celebration_level_next">Plus que %1$,d\u00A0XP avant le niveau\u00A0%2$d.</string>
-    <string name="celebration_stage_seed">Je suis une graine.</string>
-    <string name="celebration_stage_sprout">J\'ai germé\u00A0!</string>
-    <string name="celebration_stage_shoot">Je suis maintenant une pousse\u00A0!</string>
-    <string name="celebration_stage_seedling">Je suis maintenant une plantule\u00A0!</string>
-    <string name="celebration_stage_shrub">Je suis maintenant un arbuste\u00A0!</string>
-    <string name="celebration_stage_young_tree">Je suis maintenant un jeune arbre\u00A0!</string>
-    <string name="celebration_stage_blooming_tree">Je suis maintenant un arbre en fleurs\u00A0!</string>
+    <string name="celebration_stage_seed">Nouveau stade\u00A0: graine</string>
+    <string name="celebration_stage_sprout">Nouveau stade\u00A0: germe</string>
+    <string name="celebration_stage_shoot">Nouveau stade\u00A0: pousse</string>
+    <string name="celebration_stage_seedling">Nouveau stade\u00A0: plantule</string>
+    <string name="celebration_stage_shrub">Nouveau stade\u00A0: arbuste</string>
+    <string name="celebration_stage_young_tree">Nouveau stade\u00A0: jeune arbre</string>
+    <string name="celebration_stage_blooming_tree">Nouveau stade\u00A0: arbre en fleurs</string>
 
     <!-- Badge -->
-    <string name="celebration_badge_body">Nouveau badge\u00A0!</string>
+    <string name="celebration_badge_body">Nouveau badge</string>
     <string name="celebration_badge_chip">Badge «\u00A0%1$s\u00A0»</string>
 
     <!-- Série -->
     <plurals name="celebration_milestone">
-        <item quantity="one">%1$d\u00A0jour de série\u00A0!</item>
-        <item quantity="many">%1$d\u00A0jours d\'affilée\u00A0!</item>
-        <item quantity="other">%1$d\u00A0jours d\'affilée\u00A0!</item>
+        <item quantity="one">%1$d\u00A0jour de série</item>
+        <item quantity="many">%1$d\u00A0jours d\'affilée</item>
+        <item quantity="other">%1$d\u00A0jours d\'affilée</item>
     </plurals>
-    <string name="celebration_milestone_body">Quel palier\u00A0! Tu tiens le rythme, un jour après l\'autre.</string>
-    <string name="celebration_freeze_earned">Gel gagné\u00A0!</string>
-    <string name="celebration_freeze_earned_body">Si tu rates une journée, il protégera ta série.</string>
+    <string name="celebration_freeze_earned">Gel gagné</string>
+    <string name="celebration_freeze_earned_body">Il protège ta série si tu rates une journée.</string>
     <plurals name="celebration_freeze_stock">
-        <item quantity="one">%1$d\u00A0gel en réserve</item>
-        <item quantity="many">%1$d\u00A0gels en réserve</item>
-        <item quantity="other">%1$d\u00A0gels en réserve</item>
+        <item quantity="one">%1$d\u00A0gel en stock</item>
+        <item quantity="many">%1$d\u00A0gels en stock</item>
+        <item quantity="other">%1$d\u00A0gels en stock</item>
     </plurals>
     <plurals name="celebration_freeze_used">
-        <item quantity="one">Ton gel a sauvé ta série</item>
-        <item quantity="many">%1$d gels ont sauvé ta série</item>
-        <item quantity="other">%1$d gels ont sauvé ta série</item>
+        <item quantity="one">Un gel a protégé ta série</item>
+        <item quantity="many">%1$d\u00A0gels ont protégé ta série</item>
+        <item quantity="other">%1$d\u00A0gels ont protégé ta série</item>
     </plurals>
     <plurals name="celebration_freeze_used_body">
-        <item quantity="one">Ta flamme brûle toujours\u00A0: %1$d\u00A0jour.</item>
-        <item quantity="many">Ta flamme brûle toujours\u00A0: %1$d\u00A0jours.</item>
-        <item quantity="other">Ta flamme brûle toujours\u00A0: %1$d\u00A0jours.</item>
+        <item quantity="one">Elle reste à %1$d\u00A0jour.</item>
+        <item quantity="many">Elle reste à %1$d\u00A0jours.</item>
+        <item quantity="other">Elle reste à %1$d\u00A0jours.</item>
     </plurals>
-    <string name="celebration_repaired">Série réparée\u00A0!</string>
+    <string name="celebration_repaired">Série réparée</string>
     <plurals name="celebration_repaired_body">
-        <item quantity="one">Bien rattrapé\u00A0! Ta série de %1$d\u00A0jour est de retour.</item>
-        <item quantity="many">Bien rattrapé\u00A0! Ta série de %1$d\u00A0jours est de retour.</item>
-        <item quantity="other">Bien rattrapé\u00A0! Ta série de %1$d\u00A0jours est de retour.</item>
+        <item quantity="one">Elle est de nouveau à %1$d\u00A0jour.</item>
+        <item quantity="many">Elle est de nouveau à %1$d\u00A0jours.</item>
+        <item quantity="other">Elle est de nouveau à %1$d\u00A0jours.</item>
     </plurals>
 
     <!-- Lendemain d'une rupture : jamais de reproche -->
-    <string name="celebration_lost">On repart ensemble</string>
+    <string name="celebration_lost">Ta série s\'est arrêtée</string>
     <plurals name="celebration_lost_body">
-        <item quantity="one">Ta série s\'est arrêtée après %1$d\u00A0jour. Ça arrive à tout le monde, et ce que tu as fait reste acquis.</item>
-        <item quantity="many">Ta série s\'est arrêtée après %1$d\u00A0jours. Ça arrive à tout le monde, et ce que tu as fait reste acquis.</item>
-        <item quantity="other">Ta série s\'est arrêtée après %1$d\u00A0jours. Ça arrive à tout le monde, et ce que tu as fait reste acquis.</item>
+        <item quantity="one">Elle a duré %1$d\u00A0jour. Tu gardes ton XP et tes badges.</item>
+        <item quantity="many">Elle a duré %1$d\u00A0jours. Tu gardes ton XP et tes badges.</item>
+        <item quantity="other">Elle a duré %1$d\u00A0jours. Tu gardes ton XP et tes badges.</item>
     </plurals>
     <plurals name="celebration_lost_best">
-        <item quantity="one">Ton record\u00A0: %1$d\u00A0jour</item>
-        <item quantity="many">Ton record\u00A0: %1$d\u00A0jours</item>
-        <item quantity="other">Ton record\u00A0: %1$d\u00A0jours</item>
+        <item quantity="one">Record\u00A0: %1$d\u00A0jour</item>
+        <item quantity="many">Record\u00A0: %1$d\u00A0jours</item>
+        <item quantity="other">Record\u00A0: %1$d\u00A0jours</item>
     </plurals>
-    <string name="celebration_repair">Ta série peut revenir</string>
+    <string name="celebration_repair">Réparer la série</string>
     <!-- %1$d : objectifs à atteindre ; %2$d : jours de la série perdue. -->
     <plurals name="celebration_repair_two_days">
-        <item quantity="one">Atteins %1$d objectif aujourd\'hui ou demain, et tu la retrouves à %2$d.</item>
-        <item quantity="many">Atteins %1$d objectifs aujourd\'hui ou demain, et tu la retrouves à %2$d.</item>
-        <item quantity="other">Atteins %1$d objectifs aujourd\'hui ou demain, et tu la retrouves à %2$d.</item>
+        <item quantity="one">Atteins %1$d objectif aujourd\'hui ou demain pour la ramener à %2$d.</item>
+        <item quantity="many">Atteins %1$d objectifs aujourd\'hui ou demain pour la ramener à %2$d.</item>
+        <item quantity="other">Atteins %1$d objectifs aujourd\'hui ou demain pour la ramener à %2$d.</item>
     </plurals>
     <plurals name="celebration_repair_today">
-        <item quantity="one">Atteins %1$d objectif aujourd\'hui, et tu la retrouves à %2$d.</item>
-        <item quantity="many">Atteins %1$d objectifs aujourd\'hui, et tu la retrouves à %2$d.</item>
-        <item quantity="other">Atteins %1$d objectifs aujourd\'hui, et tu la retrouves à %2$d.</item>
+        <item quantity="one">Atteins %1$d objectif aujourd\'hui pour la ramener à %2$d.</item>
+        <item quantity="many">Atteins %1$d objectifs aujourd\'hui pour la ramener à %2$d.</item>
+        <item quantity="other">Atteins %1$d objectifs aujourd\'hui pour la ramener à %2$d.</item>
     </plurals>
-    <string name="celebration_comeback">Retour gagnant</string>
-    <string name="celebration_comeback_body">Aujourd\'hui, tout ton XP compte double.</string>
-    <string name="celebration_restart">C\'est reparti</string>
+    <string name="celebration_comeback">XP doublé</string>
+    <string name="celebration_comeback_body">Valable aujourd\'hui, après une journée ratée.</string>
 </resources>

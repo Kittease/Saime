@@ -53,22 +53,22 @@ class SleepScreenTest {
         compose.setContent {
             SaimeTheme { Column { NightContent(night, progress, today, onEdit = {}, onClear = {}) } }
         }
-        assertShown("En attente de ta montre", "Saisir ma nuit", "Ta nuit de ce soir comptera pour demain.")
+        assertShown("En attente de la montre", "Saisir la nuit", "Ta nuit de ce soir comptera pour demain.")
 
         night = watch
         progress = progress(GoalId.SLEEP_DURATION, GoalStatus.MET, 470, 450)
-        assertShown("22\u00A0h\u00A050", "6\u00A0h\u00A040", "7\u00A0h\u00A050", "Montre", "20 min de plus que ta cible", "Corriger ma nuit")
-        assertHidden("En attente de ta montre", "Revenir à la donnée de la montre")
+        assertShown("22\u00A0h\u00A050", "6\u00A0h\u00A040", "7\u00A0h\u00A050", "Montre", "20\u00A0min de plus que ta cible", "Corriger la nuit")
+        assertHidden("En attente de la montre", "Reprendre la mesure de la montre")
 
         night = watch.copy(origin = NightOrigin.MANUAL)
         progress = progress(GoalId.BEDTIME, GoalStatus.MISSED, 750, 660)
         today = false
-        assertShown("Saisie", "Revenir à la donnée de la montre", "1\u00A0h\u00A030 après l'heure visée")
-        assertHidden("Ta nuit de ce soir comptera pour demain.", "Effacer ma saisie")
+        assertShown("Saisie", "Reprendre la mesure de la montre", "1\u00A0h\u00A030 après l'heure visée")
+        assertHidden("Ta nuit de ce soir comptera pour demain.", "Effacer la saisie")
 
         night = night.copy(fromWatch = false)
         progress = progress(GoalId.BEDTIME, GoalStatus.MET, 670, 660)
-        assertShown("Effacer ma saisie", "10 min après l'heure visée, dans ta marge")
+        assertShown("Effacer la saisie", "10\u00A0min après l'heure visée, dans ta marge")
     }
 
     @Test
@@ -89,14 +89,14 @@ class SleepScreenTest {
                 }
             }
         }
-        assertShown("Je ne vois plus tes nuits", "Saisir ma nuit")
-        assertHidden("En attente de ta montre")
+        assertShown("Aucun accès à ton sommeil", "Saisir la nuit")
+        assertHidden("En attente de la montre")
         compose.onNodeWithText("Autorisations et sources").performClick()
         assertEquals(1, restored)
 
         // La nuit déjà reçue reste affichée : c'est la prochaine qui manquerait.
         night = watch
-        assertShown("Je ne vois plus tes nuits", "7\u00A0h\u00A050", "Montre")
+        assertShown("Aucun accès à ton sommeil", "7\u00A0h\u00A050", "Montre")
     }
 
     @Test
@@ -114,8 +114,8 @@ class SleepScreenTest {
         assertEquals(listOf(input), saved)
 
         mapOf(
-            NightCheck.Invalid.WAKE_BEFORE_BEDTIME to "Ton réveil doit être après ton coucher.",
-            NightCheck.Invalid.TOO_LONG to "Plus de 16 h de sommeil\u00A0: vérifie tes deux heures.",
+            NightCheck.Invalid.WAKE_BEFORE_BEDTIME to "Le réveil doit être après le coucher.",
+            NightCheck.Invalid.TOO_LONG to "Plus de 16\u00A0h de sommeil\u00A0: vérifie les deux heures.",
             NightCheck.Invalid.NOT_OVER to "Cette heure de réveil n'est pas encore passée.",
         ).forEach { (invalid, message) ->
             result = invalid
