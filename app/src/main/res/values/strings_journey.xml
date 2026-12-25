@@ -8,7 +8,7 @@
     <string name="journey_stage_seedling">Plantule</string>
     <string name="journey_stage_shrub">Arbuste</string>
     <string name="journey_stage_young_tree">Jeune arbre</string>
-    <string name="journey_stage_blooming_tree">Arbre en fleurs</string>
+    <string name="journey_stage_blooming_tree">Arbre fruitier</string>
     <string name="journey_level">Niveau\u00A0%1$d</string>
     <string name="journey_xp_remaining">Plus que %1$,d\u00A0XP avant le niveau\u00A0%2$d</string>
 

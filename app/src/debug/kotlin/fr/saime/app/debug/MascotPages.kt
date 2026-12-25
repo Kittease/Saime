@@ -40,7 +40,7 @@ private val PlantStage.title: String
         PlantStage.SEEDLING -> "Plantule"
         PlantStage.SHRUB -> "Arbuste"
         PlantStage.YOUNG_TREE -> "Jeune arbre"
-        PlantStage.BLOOMING_TREE -> "Arbre en fleurs"
+        PlantStage.BLOOMING_TREE -> "Arbre fruitier"
     }
 
 private val MascotMood.title: String

@@ -470,11 +470,19 @@ function ring(goal, size) {
    ===================================================================== */
 const PALETTE = {
   seed: '#DDA268', seedLight: '#EDBF8C', seedOutline: '#8A5530', soil: '#A66F48', soilOutline: '#6F452A',
-  ink: '#33201A', blush: '#FF6B5E', flower: '#FF8F9C', flowerOutline: '#C94F60', sun: '#FFC53D', sunOutline: '#B97A00',
+  ink: '#33201A', blush: '#FF6B5E', sun: '#FFC53D', sunOutline: '#B97A00',
   tear: '#6CC5F8', tearOutline: '#2B7FB5', sleep: '#7B6CF6',
 };
-const GREEN = { heart: '#7ED796', heartLight: '#B4EDC1', leaf: '#4CAF6A', leafLight: '#6CC687', outline: '#24703F' };
-const WILTED = { heart: '#D6C768', heartLight: '#E8DD96', leaf: '#AFA24E', leafLight: '#C4B866', outline: '#756A2B' };
+const GREEN = {
+  heart: '#7ED796', heartLight: '#B4EDC1', leaf: '#4CAF6A', leafLight: '#6CC687', leafShade: '#379556', outline: '#24703F',
+  flower: '#FF8F9C', flowerLight: '#FFC2C9', flowerShade: '#EE6678', flowerOutline: '#C94F60', pollen: '#FFC53D', pollenOutline: '#B97A00',
+  fruit: '#FF6B5E', fruitLight: '#FFB3AB', fruitOutline: '#A83A32',
+};
+const WILTED = {
+  heart: '#D6C768', heartLight: '#E8DD96', leaf: '#AFA24E', leafLight: '#C4B866', leafShade: '#938638', outline: '#756A2B',
+  flower: '#DDA49C', flowerLight: '#ECC9C2', flowerShade: '#C2847C', flowerOutline: '#8F544F', pollen: '#C9A65A', pollenOutline: '#85683A',
+  fruit: '#C77F62', fruitLight: '#DDA88F', fruitOutline: '#7C4430',
+};
 
 const POSES = {
   ASLEEP:  { stretch: 0.9,  bend: 52,  heartWidth: 0.88, droop: 42,  arms: -62, eyeOpen: 0,    eyeArc: -1,   worry: 0, smile: 0.35, mouthOpen: 0,    blush: 0.45, sleep: 1 },
@@ -485,20 +493,29 @@ const POSES = {
 };
 const MOOD_TEXT = { ASLEEP: 'La mascotte dort', NEUTRAL: 'La mascotte est calme', HAPPY: 'La mascotte est contente', RADIANT: 'La mascotte est radieuse', WILTING: 'La mascotte fane' };
 
-/** Ce qui pousse au-dessus de la graine (PlantShape.kt). Feuilles : [place, côté, longueur]. Ronds : [x, y, rayon]. */
+/**
+ * Ce qui pousse au-dessus de la graine (PlantShape.kt). Un stade porte une feuille en cœur (`heart`), une fleur en cœur
+ * (`flower`) ou un feuillage en cœur (`crown`). Feuilles : [place, côté, longueur]. Fruits, dans le repère du feuillage :
+ * [x, y, inclinaison].
+ */
 const STAGES = {
   graine:      { name: 'Graine', stem: 3, width: 2.4, heart: 16, flex: 0.72 },
   germe:       { name: 'Germe', stem: 9, width: 2.8, heart: 20, flex: 0.8 },
   pousse:      { name: 'Pousse', stem: 17, width: 3, heart: 24, leaves: [[0.45, -1, 13]] },
-  plantule:    { name: 'Plantule', stem: 26, width: 3.4, heart: 25, leaves: [[0.25, 1, 16], [0.4, -1, 17], [0.68, 1, 13], [0.82, -1, 12]] },
-  arbuste:     { name: 'Arbuste', stem: 2, width: 5, heart: 24, crown: 15, woody: true, foliage: [[-16, 4, 8], [16, 4, 8], [-9, -5, 9.5], [9, -5, 9.5], [0, -8, 10]] },
-  jeunearbre:  { name: 'Jeune arbre', stem: 13, width: 7, heart: 20, crown: 18, woody: true, foliage: [[-11, -5, 8], [11, -5, 8], [0, -6, 9], [-6, -13, 8.5], [6, -13, 8.5]] },
-  arbrefleuri: { name: 'Arbre en fleurs', stem: 11, width: 8.5, heart: 21, crown: 20, woody: true,
-    foliage: [[-21, -4, 9], [21, -4, 9], [-11, -7, 11], [11, -7, 11], [-11, -15, 9], [11, -15, 9], [0, -13, 11]],
-    flowers: [[-22, -5, 3.6], [-13, -16, 3.8], [-7, -4, 3.4], [7, -9, 3.6], [15, -17, 3.4], [21, -3, 3.8]] },
+  plantule:    { name: 'Plantule', stem: 23, width: 3.4, flower: 27, leaves: [[0.2, 1, 16], [0.36, -1, 17], [0.58, 1, 12]] },
+  arbuste:     { name: 'Arbuste', stem: 4, width: 5, crown: [43, 35], leaves: [[0.5, 1, 14], [0.5, -1, 14]] },
+  jeunearbre:  { name: 'Jeune arbre', stem: 13, width: 6.5, crown: [46, 39], branches: true },
+  arbrefleuri: { name: 'Arbre fruitier', stem: 10.5, width: 9.5, crown: [58, 40.5], branches: true,
+    fruits: [[-0.27, -0.72, -8], [0.02, -0.57, 3], [0.3, -0.74, 8], [-0.27, -0.39, 6], [0.26, -0.38, -6]] },
 };
 
 const HEART = 'M0,0C-0.15,-0.18 -0.56,-0.42 -0.56,-0.7C-0.56,-0.9 -0.42,-1 -0.28,-1C-0.14,-1 -0.04,-0.92 0,-0.8C0.04,-0.92 0.14,-1 0.28,-1C0.42,-1 0.56,-0.9 0.56,-0.7C0.56,-0.42 0.15,-0.18 0,0z';
+/** Feuillage en cœur, plus dodu que la feuille : dressé, puis affaissé vers la droite. Mêmes points dans le même ordre. */
+const CROWN_UP = [0, 0, -0.1, -0.1, -0.5, -0.32, -0.5, -0.66, -0.5, -0.87, -0.39, -1, -0.26, -1, -0.13, -1, -0.04, -0.93, 0, -0.8,
+  0.04, -0.93, 0.13, -1, 0.26, -1, 0.39, -1, 0.5, -0.87, 0.5, -0.66, 0.5, -0.32, 0.1, -0.1, 0, 0];
+const CROWN_DOWN = [0, 0, -0.1, -0.09, -0.52, -0.2, -0.56, -0.48, -0.58, -0.69, -0.46, -0.85, -0.3, -0.85, -0.16, -0.85, -0.03, -0.75, 0.01, -0.58,
+  0.08, -0.74, 0.19, -0.81, 0.33, -0.79, 0.5, -0.76, 0.62, -0.6, 0.6, -0.39, 0.57, -0.15, 0.15, -0.09, 0, 0];
+const PETAL = 'M0,0C0.1,-0.5 0.8,-0.6 1,-0.1C1.1,0.4 0.3,0.5 0,0z';
 const HEART_VEINS = 'M0,-0.06L0,-0.6M0,-0.26L0.2,-0.46M0,-0.26L-0.2,-0.46';
 const LEAF = 'M0,0Q0.45,-0.55 1,0Q0.45,0.55 0,0z';
 const SEED = 'M0,-36C7,-36 21,-25.92 21,-13.68C21,-2.88 12.6,0 0,0C-12.6,0 -21,-2.88 -21,-13.68C-21,-25.92 -7,-36 0,-36z';
@@ -529,6 +546,75 @@ function stemAt(top, length, bend, part) {
 function drawLeaf(x, y, angle, length, colors) {
   return group(`translate(${x} ${y}) rotate(${angle}) scale(${length})`,
     line(LEAF, colors.outline, OUTLINE * 1.6 / length) + shape(LEAF, colors.leaf) + line('M0.1,0L0.68,0', colors.outline, 0.06, 0.55));
+}
+
+/** Fleur en cœur d'une unité de haut, vue de côté, la pointe dans son calice. */
+function drawFlower(size, pose, colors) {
+  const w = pose.heartWidth < 1 ? 2 * pose.heartWidth - 1 : pose.heartWidth;
+  const edge = OUTLINE * 2 / size;
+  const sepals = 'M-0.2,-0.2Q-0.17,0.04 0,0.05Q0.17,0.04 0.2,-0.2Q0.1,-0.14 0,-0.02Q-0.1,-0.14 -0.2,-0.2z';
+  const petal = (d, fill) => line(d, colors.flowerOutline, edge) + shape(d, fill);
+  const both = f => f(-1) + f(1);
+  return group(`scale(${size * w} ${size})`,
+    line(sepals, colors.outline, edge) + shape(sepals, colors.leaf)
+    + both(m => petal(`M0,-0.5C${m * 0.3},-0.62 ${m * 0.56},-0.62 ${m * 0.49},-0.43C${m * 0.43},-0.29 ${m * 0.27},-0.17 ${m * 0.12},-0.17C0,-0.2 0,-0.3 0,-0.5z`, colors.flowerShade))
+    + petal('M0,-0.5C-0.25,-0.36 -0.24,-0.2 0,0C0.24,-0.2 0.25,-0.36 0,-0.5z', colors.flower)
+    + both(m => petal(`M0,-0.5C0,-0.62 ${m * 0.01},-0.72 ${m * 0.02},-0.8C${m * 0.06},-0.93 ${m * 0.16},-1 ${m * 0.29},-1C${m * 0.46},-1 ${m * 0.59},-0.88 ${m * 0.57},-0.7C${m * 0.55},-0.52 ${m * 0.3},-0.44 0,-0.5z`, colors.flower))
+    + oval(-0.45, -0.91, 0.22, 0.17, colors.flowerLight)
+    + dot(0, -0.52, 0.17, colors.pollenOutline) + dot(0, -0.52, 0.115, colors.pollen));
+}
+
+/** Fruit en cœur, centré, la pointe en bas. */
+const drawFruit = (size, colors) => group(`translate(0 ${size * 0.55}) scale(${size})`,
+  line('M0,-0.8Q0.02,-1 0.12,-1.12', colors.outline, 0.13)
+  + line(HEART, colors.fruitOutline, 2.4 / size) + shape(HEART, colors.fruit) + oval(-0.42, -0.88, 0.24, 0.22, colors.fruitLight));
+
+const mix = (a, b, part) => a + (b - a) * part;
+
+/** Le feuillage en cœur : une masse taillée net, éclairée en haut à gauche comme la graine. */
+function drawCrown(plant, pose, colors) {
+  const [width, height] = plant.crown;
+  const sag = Math.min(1, Math.max(0, (pose.droop - 8) / 60));
+  const n = CROWN_UP.map((up, i) => mix(up, CROWN_DOWN[i], sag) * (i % 2 ? height : width * pose.heartWidth));
+  const d = `M${n[0]},${n[1]}` + [0, 1, 2, 3, 4, 5].map(i => `C${n.slice(2 + i * 6, 8 + i * 6).join(' ')}`).join('') + 'z';
+  const at = (x, y) => {
+    // Un détail suit l'affaissement du bord : le côté droit descend plus que le gauche.
+    return [x * (1 + 0.15 * sag) * width * pose.heartWidth, y * (1 - sag * (0.2 + 0.25 * x)) * height];
+  };
+  const id = `crown-${++drawFace.count}`;
+  let out = line(d, colors.outline, OUTLINE * 2) + shape(d, colors.leafShade)
+    + `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${group('translate(-2.6 -2.8)', shape(d, colors.leaf))}${dot(...at(-0.04, -0.84), width * 0.17, colors.leaf)}</g>`;
+  if (plant.fruits) {
+    // Les fruits cacheraient des reflets ronds : la lumière suit le bord.
+    for (const arc of [[-0.44, -0.62, -0.44, -0.9, -0.28, -0.94], [0.12, -0.88, 0.17, -0.95, 0.27, -0.95]]) {
+      const [a, b, c] = [0, 2, 4].map(k => at(arc[k], arc[k + 1]).join());
+      out += line(`M${a}Q${b} ${c}`, colors.leafLight, 2);
+    }
+  } else {
+    for (const [x, y, r] of [[-0.27, -0.78, 0.13], [0.2, -0.82, 0.1]]) {
+      const [cx, cy] = at(x, y);
+      out += `<ellipse cx="${cx}" cy="${cy}" rx="${r * width}" ry="${r * width * 0.72}" transform="rotate(-18 ${cx} ${cy})" fill="${colors.leafLight}"/>`;
+    }
+    const tufts = [[-0.32, -0.5], [-0.04, -0.6], [0.28, -0.56], [-0.14, -0.36], [0.14, -0.36], [0, -0.17]];
+    for (const [x, y] of plant.branches ? tufts.slice(0, 3) : tufts) {
+      const [cx, cy] = at(x, y);
+      out += line(`M${cx - 2.6},${cy - 0.6}Q${cx - 1.4},${cy + 1.6} ${cx},${cy - 0.2}Q${cx + 1.4},${cy + 1.6} ${cx + 2.6},${cy - 0.6}`, colors.outline, 1.1, 0.5);
+    }
+  }
+  if (plant.branches) {
+    const [lx, ly] = at(-0.17, -0.34), [rx, ry] = at(0.17, -0.34), [mx, my] = at(0, -0.46), [fx, fy] = at(0, -0.16);
+    // Le tronc s'effile dans le feuillage, puis se divise comme les nervures de la feuille en cœur.
+    const half = plant.width / 2;
+    const taper = `M${-half},0Q${-half * 0.35},-1 ${fx - 1},${fy}L${fx + 1},${fy}Q${half * 0.35},-1 ${half},0`;
+    const twigs = `M${fx},${fy}L${mx},${my}M${fx},${fy}L${lx},${ly}M${fx},${fy}L${rx},${ry}`;
+    out += line(taper, PALETTE.seedOutline, OUTLINE * 2) + line(twigs, PALETTE.seedOutline, 2 + OUTLINE * 2)
+      + shape(`${taper}L${half},2.4L${-half},2.4z`, PALETTE.seed) + line(twigs, PALETTE.seed, 2);
+  }
+  for (const [x, y, tilt] of plant.fruits ?? []) {
+    const [cx, cy] = at(x, y);
+    out += group(`translate(${cx} ${cy}) rotate(${tilt})`, drawFruit(pose.wilted ? 9.5 : pose.sparkle ? 11.7 : 10.5, colors));
+  }
+  return out;
 }
 
 function drawFace(pose) {
@@ -569,10 +655,9 @@ function mascot(stageId, mood, size) {
   const colors = pose.wilted ? WILTED : GREEN;
   const stretch = pose.stretch;
   const bend = pose.bend * (plant.flex ?? 1);
-  const stemBend = bend * (plant.woody ? 0.16 : 0.75);
+  const stemBend = bend * (plant.crown ? 0.24 : 0.75);
   const top = -36 * stretch + 1.5;
   const tip = stemAt(top, plant.stem, stemBend, 1);
-  const slump = pose.droop / 500;
   let out = '';
 
   // Les deux petites feuilles qui servent de bras
@@ -584,7 +669,7 @@ function mascot(stageId, mood, size) {
   const radians = stemBend * Math.PI / 180;
   const control = Math.abs(radians) < 1e-3 ? plant.stem / 2 : plant.stem / radians * Math.tan(radians / 2);
   const stem = `M0,${top}Q0,${top - control} ${tip.x},${tip.y}`;
-  out += plant.woody
+  out += plant.crown
     ? line(stem, PALETTE.seedOutline, plant.width + OUTLINE * 2) + line(stem, PALETTE.seed, plant.width)
     : line(stem, colors.outline, plant.width + OUTLINE) + line(stem, colors.leaf, plant.width - OUTLINE / 2);
   for (const [at, side, length] of plant.leaves ?? []) {
@@ -592,27 +677,26 @@ function mascot(stageId, mood, size) {
     const lift = 32 - pose.droop;
     out += drawLeaf(joint.x, joint.y, (side > 0 ? -lift : 180 + lift) + joint.angle * 0.4, length, colors);
   }
-  if (plant.foliage) {
-    let foliage = plant.foliage.map(([x, y, r]) => dot(x, y, r + OUTLINE / 2, colors.outline)).join('')
-      + plant.foliage.map(([x, y, r]) => dot(x, y, r - OUTLINE / 2, colors.leaf)).join('')
-      + plant.foliage.map(([x, y, r]) => dot(x - r * 0.25, y - r * 0.3, r * 0.42, colors.leafLight)).join('');
-    for (const [x, y, r] of plant.flowers ?? []) {
-      const petals = [0, 1, 2, 3, 4].map(i => i * 2 * Math.PI / 5 - Math.PI / 2).map(a => [x + Math.cos(a) * r * 0.58, y + Math.sin(a) * r * 0.58]);
-      foliage += petals.map(([px, py]) => dot(px, py, r * 0.5 + 0.6, PALETTE.flowerOutline)).join('')
-        + petals.map(([px, py]) => dot(px, py, r * 0.5, PALETTE.flower)).join('') + dot(x, y, r * 0.36, PALETTE.sun);
-    }
-    out += group(`translate(${tip.x} ${tip.y}) rotate(${tip.angle}) scale(${1 + slump} ${1 - slump})`, foliage);
-  }
 
   // La graine et son visage
   out += group(`scale(${1 / stretch} ${stretch})`,
     line(SEED, PALETTE.seedOutline, OUTLINE * 2) + shape(SEED, PALETTE.seed) + oval(-13, -29, 9, 6, PALETTE.seedLight, 0.8) + drawFace(pose));
 
-  // La feuille en cœur passe devant la graine
-  out += group(`translate(${tip.x} ${tip.y}) rotate(${tip.angle}) translate(0 ${-(plant.crown ?? 0) * (1 - slump)}) rotate(${bend - tip.angle}) scale(${plant.heart * pose.heartWidth} ${plant.heart})`,
-    line(HEART, colors.outline, OUTLINE * 2 / plant.heart) + shape(HEART, colors.heart) + oval(-0.42, -0.88, 0.22, 0.2, colors.heartLight) + line(HEART_VEINS, colors.outline, 0.055, 0.55));
+  // Le cœur passe devant la graine : la feuille, la fleur ou le feuillage
+  const heart = plant.heart
+    ? group(`scale(${plant.heart * pose.heartWidth} ${plant.heart})`,
+      line(HEART, colors.outline, OUTLINE * 2 / plant.heart) + shape(HEART, colors.heart) + oval(-0.42, -0.88, 0.22, 0.2, colors.heartLight) + line(HEART_VEINS, colors.outline, 0.055, 0.55))
+    : plant.flower ? drawFlower(plant.flower, pose, colors) : drawCrown(plant, pose, colors);
+  out += group(`translate(${tip.x} ${tip.y}) rotate(${plant.crown ? tip.angle : bend})`, heart);
 
   out += line(SOIL, PALETTE.soilOutline, OUTLINE * 2) + shape(SOIL, PALETTE.soil);
+  if (pose.wilted && !plant.heart) {
+    // Ce qu'elle perd : l'un déjà au sol, l'autre en train de tomber
+    const lost = (x, y, angle) => group(`translate(${x} ${y}) rotate(${angle})`,
+      plant.flower ? group('scale(9)', line(PETAL, colors.flowerOutline, OUTLINE * 2 / 9) + shape(PETAL, colors.flower))
+        : plant.fruits ? drawFruit(8.5, colors) : drawLeaf(0, 0, 0, 9, colors));
+    out += lost(-21, -1, -20) + lost(-34, -29, 60);
+  }
   if (pose.sparkle) {
     [[-39, -52, 5.5], [38, -60, 6.5], [-36, -14, 4], [39, -22, 5]].forEach(([x, y, r], i) => {
       const radius = r * (0.85 + 0.15 * Math.sin(i * 0.27 * 2 * Math.PI));

@@ -15,11 +15,11 @@ import kotlin.math.sin
 internal data class MascotPose(
     /** Hauteur de la graine : au-dessus de 1 elle s'étire, au-dessous elle s'affaisse. */
     val stretch: Float,
-    /** De combien la tige se courbe et la feuille en cœur retombe, vers la droite. */
+    /** De combien la tige se courbe et le cœur retombe, vers la droite. */
     val bend: Float,
-    /** Largeur de la feuille en cœur : moins de 1 quand elle se replie. */
+    /** Largeur du cœur : moins de 1 quand la feuille ou la fleur se replie. */
     val heartWidth: Float,
-    /** De combien les autres feuilles pendent sous leur position de repos. */
+    /** De combien les autres feuilles pendent sous leur position de repos, et le feuillage s'affaisse. */
     val droop: Float,
     /** Les deux petites feuilles qui servent de bras : 0 à l'horizontale, positif vers le haut. */
     val arms: Float,
@@ -32,7 +32,7 @@ internal data class MascotPose(
     val smile: Float,
     val mouthOpen: Float,
     val blush: Float,
-    /** Couleur du feuillage : 1 bien vert, 0 fané. */
+    /** Couleurs de la plante : 1 bien vives, 0 fanées. */
     val vitality: Float,
     /** Ampleur de la respiration et du balancement. */
     val energy: Float,
@@ -122,6 +122,9 @@ internal value class MascotIdle(
 
     /** Trajet de la larme, de 0 à 1. */
     val fall: Float get() = (loop * 4) % 1f
+
+    /** Chute de ce que perd la plante fanée, de 0 à 1. Immobile, elle est en l'air, à mi-chemin. */
+    val shedding: Float get() = (loop * 2 + 0.45f) % 1f
 
     private fun wave(turns: Int, offset: Float = 0f): Float = sin((loop * turns + offset) * 2 * PI.toFloat())
 

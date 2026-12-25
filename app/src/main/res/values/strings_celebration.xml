@@ -43,7 +43,7 @@
     <string name="celebration_stage_seedling">Nouveau stade\u00A0: plantule</string>
     <string name="celebration_stage_shrub">Nouveau stade\u00A0: arbuste</string>
     <string name="celebration_stage_young_tree">Nouveau stade\u00A0: jeune arbre</string>
-    <string name="celebration_stage_blooming_tree">Nouveau stade\u00A0: arbre en fleurs</string>
+    <string name="celebration_stage_blooming_tree">Nouveau stade\u00A0: arbre fruitier</string>
 
     <!-- Badge -->
     <string name="celebration_badge_body">Nouveau badge</string>

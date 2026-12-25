@@ -157,15 +157,15 @@ contenu des coffres.
 **Niveaux.** XP nécessaire pour passer du niveau n au niveau n+1 : `arrondi(100 × n^1,5)`.
 L'écran montre toujours « plus que X XP ». Le niveau donne le stade de la plante :
 
-| Niveaux | Stade |
-|---|---|
-| 1 | Graine |
-| 2–3 | Germe |
-| 4–6 | Pousse |
-| 7–10 | Plantule |
-| 11–15 | Arbuste |
-| 16–24 | Jeune arbre |
-| 25 et plus | Arbre en fleurs |
+| Niveaux | Stade | Son cœur |
+|---|---|---|
+| 1 | Graine | une feuille |
+| 2–3 | Germe | une feuille |
+| 4–6 | Pousse | une feuille |
+| 7–10 | Plantule | une fleur rose |
+| 11–15 | Arbuste | tout le feuillage |
+| 16–24 | Jeune arbre | tout le feuillage, porté par un tronc |
+| 25 et plus | Arbre fruitier | le feuillage et ses cinq fruits |
 
 **Coffre.** Une journée parfaite donne un coffre, disponible le lendemain (la journée n'est
 confirmée parfaite qu'à minuit). Contenu tiré d'un hasard reproductible (graine = la date) :
@@ -192,8 +192,10 @@ Un badge obtenu ne se reprend pas : le temps d'écran du jour n'aide donc à en 
 ## 5. La mascotte
 
 La mascotte est le logo vivant : une graine d'où sort une pousse dont la feuille a la forme d'un cœur.
-Elle grandit avec le niveau (sept stades) et change d'humeur avec la journée. Elle ne meurt jamais et ne
-rétrécit jamais.
+Elle grandit avec le niveau (sept stades) et change d'humeur avec la journée. Son cœur grandit avec elle : une feuille,
+puis une fleur, puis le feuillage entier et enfin des fruits (§4). Il penche quand elle dort et s'élargit quand elle est
+radieuse ; fanée, il s'affaisse, perd ses couleurs et, à partir de la plantule, un pétale, une feuille ou un fruit tombe.
+Elle ne meurt jamais et ne rétrécit jamais.
 
 | Humeur | Quand |
 |---|---|

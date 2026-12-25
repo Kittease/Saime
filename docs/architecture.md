@@ -665,7 +665,9 @@ La clé `steps` de `DUMP` liste les mesures de pas d'hier et d'aujourd'hui, avec
   `:domain` (`BadgeId.definition`). Page `Badges` de la galerie : les 18 obtenus.
 - Mascotte (`ui.mascot`) : `Mascot(stage, mood, modifier)` dans un écran, à qui l'on donne une taille ;
   `MascotBubble(text)` à sa droite ; `MascotBitmapRenderer.render(stage, mood, sizePx)` pour un widget ou une
-  notification, avec `mood.description` comme texte alternatif. Ses couleurs sont les mêmes dans les deux
+  notification, avec `mood.description` comme texte alternatif. Un stade est un `PlantShape`, dont le `PlantHeart` est une
+  feuille, une fleur ou un feuillage ; une humeur est une `MascotPose`. `prototypes/widget-aujourdhui/index.html` recopie
+  ce dessin en SVG (partie « 2. Mascotte ») : le changer aux deux endroits. Ses couleurs sont les mêmes dans les deux
   thèmes (`MascotPalette`) : une image convient donc à tous les fonds. `MascotVoice` garde la réplique affichée : seul
   `TodayViewModel` la fait parler, à chaque passage sur l'écran. `DUMP` la donne (`mascot.line`), `null` si l'écran n'a pas
   encore été montré ; `RESET` ne remet pas son tour à zéro.
