@@ -24,10 +24,12 @@ import fr.saime.app.data.usage.UsageAccess
 import fr.saime.app.data.usage.UsageSource
 import fr.saime.app.notif.NotificationAccess
 import fr.saime.app.notif.SaimeChannel
+import fr.saime.app.screentime.WatchStarter
 import fr.saime.domain.engine.checkup.CheckFacts
 import fr.saime.domain.engine.checkup.CheckIssue
 import fr.saime.domain.engine.checkup.CheckItem
 import fr.saime.domain.engine.checkup.WatchAppLink
+import fr.saime.domain.engine.screentime.LiveWatchEngine
 import fr.saime.domain.model.EntrySource
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.repo.EntryRepository
@@ -46,6 +48,7 @@ class PhoneCheck @Inject constructor(
     private val notifications: NotificationAccess,
     private val entries: EntryRepository,
     private val settings: SettingsRepository,
+    private val liveWatch: WatchStarter,
     private val clock: Clock,
 ) {
     /** @param sources résultat de chaque source au dernier rafraîchissement de la journée. */
@@ -65,8 +68,8 @@ class PhoneCheck @Inject constructor(
             watchReceivedAt = records.values.maxOfOrNull { it.receivedAt },
             watchReadable = reads.values.any { it.succeeded },
             channelMuted = channelMuted(),
-            liveWatchOn = settings.get().notifications.liveWatch,
-            liveWatchRunning = false,
+            liveWatchOn = LiveWatchEngine.isOn(settings.get()),
+            liveWatchRunning = liveWatch.running,
         )
     }
 

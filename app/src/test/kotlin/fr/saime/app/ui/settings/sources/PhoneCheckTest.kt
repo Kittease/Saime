@@ -26,6 +26,7 @@ import fr.saime.app.data.usage.UsageSource
 import fr.saime.app.notif.NotificationAccess
 import fr.saime.app.notif.NotificationChannels
 import fr.saime.app.notif.SaimeChannel
+import fr.saime.app.screentime.WatchStarter
 import fr.saime.domain.engine.checkup.CheckIssue
 import fr.saime.domain.engine.checkup.CheckItem
 import fr.saime.domain.engine.checkup.WatchAppLink
@@ -55,6 +56,7 @@ class PhoneCheckTest {
     private val health = FakeHealthConnect()
     private val entries = InMemoryEntryRepository()
     private val settings = InMemorySettingsRepository()
+    private val watch = WatchStarter(context, settings, NotificationAccess(context))
     private val phone = PhoneCheck(
         context,
         health.connect,
@@ -62,6 +64,7 @@ class PhoneCheckTest {
         NotificationAccess(context),
         entries,
         settings,
+        watch,
         clock,
     )
 
@@ -203,6 +206,17 @@ class PhoneCheckTest {
         assertFalse(read().channelMuted)
         mute(SaimeChannel.STREAK)
         assertTrue(read().channelMuted)
+    }
+
+    @Test
+    fun `le service de veille se lit en direct, sauf si l'utilisateur l'a coupé`() = runTest {
+        settings.update { it.copy(onboardingDone = true) }
+        assertTrue(read().liveWatchOn)
+        assertFalse(read().liveWatchRunning)
+        watch.running = true
+        assertTrue(read().liveWatchRunning)
+        settings.update { it.copy(notifications = it.notifications.copy(liveWatch = false)) }
+        assertFalse(read().liveWatchOn)
     }
 
     private fun mute(channel: SaimeChannel) {
