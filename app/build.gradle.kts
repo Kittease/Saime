@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.room)
 }
 
 android {
@@ -54,6 +55,11 @@ kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.fromTarget(libs.versions.jvmTarget.get())
     }
+}
+
+// Schéma exporté et versionné : il servira de point de départ aux migrations.
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 // Toutes les bibliothèques prévues sont branchées dès l'amorçage : les tickets suivants n'ont pas à
