@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Logo de Saime : l'icône Android telle qu'un masque carré arrondi la montre (72 des 108 unités de l'icône
+     adaptative). Mêmes tracés et couleurs que app/src/main/res/drawable/ic_launcher_foreground.xml, dans le même
+     ordre : LauncherIconTest échoue si les deux s'écartent. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="512" height="512" role="img" aria-label="Saime">
+  <title>Saime</title>
+  <rect x="18" y="18" width="72" height="72" rx="20" fill="#FFF8EC"/>
+  <!-- Repère de la mascotte : l'origine est au pied de la graine. -->
+  <g transform="translate(54 82.5) scale(0.78)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Bras -->
+    <g transform="translate(19 -15.12) rotate(-30) scale(15)">
+      <path d="M0,0Q0.45,-0.55 1,0Q0.45,0.55 0,0z" stroke="#24703F" stroke-width="0.18"/>
+      <path d="M0,0Q0.45,-0.55 1,0Q0.45,0.55 0,0z" fill="#4CAF6A"/>
+    </g>
+    <g transform="translate(-19 -15.12) rotate(210) scale(15)">
+      <path d="M0,0Q0.45,-0.55 1,0Q0.45,0.55 0,0z" stroke="#24703F" stroke-width="0.18"/>
+      <path d="M0,0Q0.45,-0.55 1,0Q0.45,0.55 0,0z" fill="#4CAF6A"/>
+    </g>
+    <!-- Tige -->
+    <path d="M0,-34.5L0,-42" stroke="#24703F" stroke-width="4.5"/>
+    <path d="M0,-34.5L0,-42" stroke="#4CAF6A" stroke-width="1.95"/>
+    <!-- Graine -->
+    <path d="M0,-36C7,-36 21,-25.92 21,-13.68C21,-2.88 12.6,0 0,0C-12.6,0 -21,-2.88 -21,-13.68C-21,-25.92 -7,-36 0,-36z" stroke="#8A5530" stroke-width="3.4"/>
+    <path d="M0,-36C7,-36 21,-25.92 21,-13.68C21,-2.88 12.6,0 0,0C-12.6,0 -21,-2.88 -21,-13.68C-21,-25.92 -7,-36 0,-36z" fill="#DDA268"/>
+    <path d="M-13,-26a4.5,3 0 1,0 9,0a4.5,3 0 1,0 -9,0z" fill="#EDBF8C" fill-opacity="0.8"/>
+    <!-- Joues, yeux, bouche -->
+    <path d="M-17.4,-12.4a3.4,2.2 0 1,0 6.8,0a3.4,2.2 0 1,0 -6.8,0z" fill="#FF6B5E" fill-opacity="0.46"/>
+    <path d="M10.6,-12.4a3.4,2.2 0 1,0 6.8,0a3.4,2.2 0 1,0 -6.8,0z" fill="#FF6B5E" fill-opacity="0.46"/>
+    <path d="M-11.8,-18a3.3,3.795 0 1,0 6.6,0a3.3,3.795 0 1,0 -6.6,0z" fill="#33201A"/>
+    <path d="M5.2,-18a3.3,3.795 0 1,0 6.6,0a3.3,3.795 0 1,0 -6.6,0z" fill="#33201A"/>
+    <path d="M-10.65,-19.3a1.15,1.15 0 1,0 2.3,0a1.15,1.15 0 1,0 -2.3,0z" fill="#FFFFFF"/>
+    <path d="M6.35,-19.3a1.15,1.15 0 1,0 2.3,0a1.15,1.15 0 1,0 -2.3,0z" fill="#FFFFFF"/>
+    <path d="M-4.7,-12Q0,-10.03 4.7,-12Q0,-3.98 -4.7,-12z" fill="#33201A" stroke="#33201A" stroke-width="1.7"/>
+    <!-- Feuille en cœur -->
+    <g transform="translate(0 -42) rotate(8) scale(30)">
+      <path d="M0,0C-0.15,-0.18 -0.56,-0.42 -0.56,-0.7C-0.56,-0.9 -0.42,-1 -0.28,-1C-0.14,-1 -0.04,-0.92 0,-0.8C0.04,-0.92 0.14,-1 0.28,-1C0.42,-1 0.56,-0.9 0.56,-0.7C0.56,-0.42 0.15,-0.18 0,0z" stroke="#24703F" stroke-width="0.113"/>
+      <path d="M0,0C-0.15,-0.18 -0.56,-0.42 -0.56,-0.7C-0.56,-0.9 -0.42,-1 -0.28,-1C-0.14,-1 -0.04,-0.92 0,-0.8C0.04,-0.92 0.14,-1 0.28,-1C0.42,-1 0.56,-0.9 0.56,-0.7C0.56,-0.42 0.15,-0.18 0,0z" fill="#7ED796"/>
+      <path d="M-0.42,-0.78a0.11,0.1 0 1,0 0.22,0a0.11,0.1 0 1,0 -0.22,0z" fill="#B4EDC1"/>
+      <path d="M0,-0.06L0,-0.6M0,-0.26L0.2,-0.46M0,-0.26L-0.2,-0.46" stroke="#24703F" stroke-width="0.055" stroke-opacity="0.55"/>
+    </g>
+  </g>
+</svg>

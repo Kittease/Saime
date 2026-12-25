@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Couleurs dont le système a besoin avant Compose. Les autres vivent dans SaimeColors. -->
+<resources>
+    <!-- Fond de SaimeColors, clair ici et sombre dans values-night : LaunchThemeTest vérifie l'accord. -->
+    <color name="window_background">#FFF8EC</color>
+    <!-- Fond de l'icône, le même dans les deux thèmes. -->
+    <color name="launcher_background">#FFF8EC</color>
+</resources>
