@@ -87,7 +87,7 @@
     <string name="sources_autostart_advice">HyperOS ne me dit pas s\'il est accordé. Ouvre la liste et vérifie que l\'interrupteur de Saime est allumé\u00A0: sans lui, le téléphone peut m\'empêcher de redémarrer.</string>
     <string name="sources_battery_title">Batterie sans restriction</string>
     <string name="sources_battery_ok">Le téléphone ne m\'endort pas en arrière-plan.</string>
-    <string name="sources_battery_missing">Le téléphone peut m\'endormir en arrière-plan. Choisis «\u00A0Aucune restriction\u00A0».</string>
+    <string name="sources_battery_missing">Le téléphone peut m\'endormir en arrière-plan. Choisis «\u00A0Pas de restriction\u00A0».</string>
     <string name="sources_live_watch_title">Service de veille</string>
     <string name="sources_live_watch_ok">Je surveille ton temps d\'écran en direct.</string>
     <string name="sources_live_watch_stopped">Il devrait tourner, mais il est arrêté\u00A0: pas d\'alerte quand tu approches d\'une limite.</string>

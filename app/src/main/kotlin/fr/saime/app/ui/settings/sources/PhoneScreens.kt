@@ -1,5 +1,6 @@
 package fr.saime.app.ui.settings.sources
 
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -19,7 +20,8 @@ object PhoneScreens {
         Intent("miui.intent.action.OP_AUTO_START"),
     )
 
-    /** La page de batterie de Saime, où choisir « Aucune restriction ». */
+    /** La page de batterie de Saime, où choisir « Pas de restriction ». */
+    @SuppressLint("BatteryLife") // Règle du Play Store ; Saime s'installe hors du Play Store.
     fun openBattery(context: Context) = context.openFirst(
         Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, context.packageUri()),
         Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
