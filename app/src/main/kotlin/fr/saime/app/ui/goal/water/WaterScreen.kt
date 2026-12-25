@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -103,7 +104,10 @@ private fun Remaining(day: WaterDay) {
         label = "reached",
     )
     Row(
-        Modifier.fillMaxWidth(),
+        // Hauteur de la coche : les boutons ne bougent pas sous le doigt quand elle arrive.
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = Dimens.icon),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
