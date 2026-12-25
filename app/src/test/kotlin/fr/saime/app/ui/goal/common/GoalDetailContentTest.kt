@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -99,6 +100,17 @@ class GoalDetailContentTest {
 
         compose.onNodeWithContentDescription("Mercredi 23 décembre", substring = true).performClick()
         compose.onNodeWithText("Pas encore suivi ce jour-là").assertExists()
+    }
+
+    @Test
+    fun `sur 30 jours, un tap choisit la barre touchée et pas sa voisine`() {
+        val days = (29L downTo 0L).map { water(it, 1_000, GoalDayResult.MISSED) }
+        show(state(*days.toTypedArray()).copy(range = ChartRange.MONTH))
+        val missed = days.map { resources.dayTitle(it.date) }.filterNot { title ->
+            compose.onNodeWithContentDescription("$title,", substring = true).performScrollTo().performClick()
+            compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(emptyList(), missed)
     }
 
     @Test

@@ -50,6 +50,7 @@ import fr.saime.app.ui.theme.Spacing
 import fr.saime.domain.engine.history.GoalDay
 import fr.saime.domain.engine.history.GoalDayResult
 import fr.saime.domain.engine.history.GoalHistory
+import fr.saime.domain.model.GoalStatus
 import java.time.LocalDate
 
 private val ChartHeight = 160.dp
@@ -57,7 +58,7 @@ private val ChartHeight = 160.dp
 /** Une barre reste visible même à zéro : la couleur dit si la journée est réussie. */
 private val MinBarHeight = 6.dp
 private val LegendDot = 10.dp
-private val LegendDash = 20.dp
+private val LegendDash = 24.dp
 
 /** Part de la largeur d'un jour prise par sa barre. */
 private const val BAR_SHARE = 0.62f
@@ -109,7 +110,12 @@ private fun SelectedDay(chart: GoalHistory, day: GoalDay) {
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        SaimeChip(stringResource(day.result.label), tone = day.result.tone)
+        // Sous la limite, mais la journée n'est pas finie.
+        val onTrack = day.progress?.status == GoalStatus.ON_TRACK
+        SaimeChip(
+            stringResource(if (onTrack) R.string.goal_status_on_track else day.result.label),
+            tone = day.result.tone,
+        )
     }
 }
 
