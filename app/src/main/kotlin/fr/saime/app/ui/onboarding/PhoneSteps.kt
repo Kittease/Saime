@@ -121,19 +121,20 @@ internal fun BackgroundStep(checkup: Checkup?, onGrant: (AccessGrant) -> Unit, o
     actions = listOf(StepAction(stringResource(R.string.onboarding_continue), onClick = onNext)),
 ) {
     if (checkup == null) return@StepPage
-    AccessCard(
-        title = R.string.sources_autostart_title,
-        why = R.string.onboarding_autostart_why,
-        state = AccessState.UNREADABLE,
-        action = R.string.sources_action_settings,
-        onAction = { onGrant(AccessGrant.AUTOSTART) },
-    )
+    // La batterie d'abord : sans ce réglage, HyperOS gèle Saime à l'ouverture d'une autre application.
     AccessCard(
         title = R.string.sources_battery_title,
         why = R.string.onboarding_battery_why,
         state = checkup.accessTo(listOf(CheckItem.BATTERY)),
         action = R.string.sources_action_settings,
         onAction = { onGrant(AccessGrant.BATTERY) },
+    )
+    AccessCard(
+        title = R.string.sources_autostart_title,
+        why = R.string.onboarding_autostart_why,
+        state = AccessState.UNREADABLE,
+        action = R.string.sources_action_settings,
+        onAction = { onGrant(AccessGrant.AUTOSTART) },
     )
 }
 

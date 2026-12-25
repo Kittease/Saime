@@ -66,7 +66,7 @@
 
     <!-- Montre -->
     <string name="onboarding_watch_line">Ta montre confie ses mesures à Mi Fitness, qui les range dans Santé Connect. C\'est là que je les lis.</string>
-    <string name="onboarding_watch_linked">Reliée</string>
+    <string name="onboarding_watch_linked">Relié</string>
     <string name="onboarding_watch_not_linked">À relier</string>
     <string name="onboarding_watch_linked_text">La synchro est activée. S\'il te manque des mesures, ouvre Mi Fitness\u00A0: il les envoie aussitôt.</string>
     <string name="onboarding_watch_not_linked_text">La synchro n\'est pas encore activée\u00A0:</string>
@@ -84,8 +84,8 @@
     <string name="onboarding_widget_nothing">Rien ne s\'est affiché\u00A0? Ajoute-le à la main</string>
     <string-array name="onboarding_widget_steps">
         <item>Appuie longuement sur un endroit vide de ton écran d\'accueil.</item>
-        <item>Ouvre Widgets, puis cherche Saime.</item>
-        <item>Touche le widget Aujourd\'hui pour le poser.</item>
+        <item>Ouvre Widgets, puis l\'onglet «\u00A0Plus de widgets\u00A0», et touche Saime dans la liste.</item>
+        <item>Choisis le widget Aujourd\'hui pour le poser.</item>
     </string-array>
 
     <!-- Graine plantée -->
