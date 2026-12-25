@@ -67,6 +67,7 @@ val galleryPages = listOf(
     GalleryPage("Mascotte") { MascotPage() },
     GalleryPage("Humeurs") { MascotGridPage() },
     GalleryPage("Détail", fullScreen = true) { GoalDetailPage() },
+    GalleryPage("Célébrations", fullScreen = true) { CelebrationPage() },
 )
 
 @Composable
