@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,10 +29,10 @@ import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.app.ui.theme.Spacing
 
 /**
- * Galerie du système de design, dans le thème du système :
+ * Galerie du système de design, dans le thème du système, ou dans celui demandé par `--ez dark` :
  *
  * ```
- * adb shell am start -S -n fr.saime.app/.debug.GalleryActivity --es page Boutons
+ * adb shell am start -S -n fr.saime.app/.debug.GalleryActivity --es page Boutons --ez dark false
  * ```
  */
 @AndroidEntryPoint
@@ -43,13 +44,16 @@ class GalleryActivity : ComponentActivity() {
         val requested = intent.getStringExtra(EXTRA_PAGE)
         val initialPage = galleryPages.indexOfFirst { it.title.equals(requested, ignoreCase = true) }
         setContent {
-            SaimeTheme { Gallery(initialPage.coerceAtLeast(0)) }
+            SaimeTheme(darkTheme = intent.getBooleanExtra(EXTRA_DARK, isSystemInDarkTheme())) {
+                Gallery(initialPage.coerceAtLeast(0))
+            }
         }
     }
 
     companion object {
         /** Titre d'une page de [galleryPages] ; la première par défaut. */
         const val EXTRA_PAGE = "page"
+        const val EXTRA_DARK = "dark"
     }
 }
 

@@ -1,5 +1,6 @@
 package fr.saime.app.debug
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,10 +25,13 @@ import fr.saime.app.ui.theme.Spacing
 import fr.saime.app.ui.theme.visuals
 import fr.saime.domain.model.GoalId
 
-/** Le gabarit de détail sur les vraies données, pour chaque objectif, avec ses emplacements marqués. */
+/** Le gabarit de détail sur les vraies données, avec ses emplacements marqués. `--es goal STEPS` choisit l'objectif. */
 @Composable
 internal fun GoalDetailPage() {
-    var goal by rememberSaveable { mutableStateOf(GoalId.WATER) }
+    val requested = LocalActivity.current?.intent?.getStringExtra("goal")
+    var goal by rememberSaveable {
+        mutableStateOf(GoalId.entries.find { it.name == requested } ?: GoalId.WATER)
+    }
     Column {
         Row(
             Modifier
