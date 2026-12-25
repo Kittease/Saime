@@ -373,5 +373,9 @@ Une entrée de source `DEBUG` l'emporte sur les autres sources pour le même jou
 - Composants (`ui.components`) : `SaimeButton`, `SaimeCard`, `SaimeChip`, `SectionHeader`, `ProgressRing`,
   `ProgressBar`, `DayGauge`, `XpBar`, `StreakBadge`, `GoalIcon`. Un nouveau composant public a son aperçu dans
   la galerie, sinon un test échoue.
+- Mascotte (`ui.mascot`) : `Mascot(stage, mood, modifier)` dans un écran, à qui l'on donne une taille ;
+  `MascotBubble(text)` à sa droite ; `MascotBitmapRenderer.render(stage, mood, sizePx)` pour un widget ou une
+  notification, avec `mood.description` comme texte alternatif. Ses couleurs sont les mêmes dans les deux
+  thèmes (`MascotPalette`) : une image convient donc à tous les fonds.
 - Galerie : `adb shell am start -S -n fr.saime.app/.debug.GalleryActivity --es page Boutons`. Une nouvelle
   page est une ligne dans `galleryPages`, avec son contenu dans son propre fichier.
