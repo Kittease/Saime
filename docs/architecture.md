@@ -485,10 +485,12 @@ Règles suivies pour que plusieurs tickets avancent en même temps sans conflit 
   fait échouer `GoalDetailRegistryTest`.
 - **Gabarit de détail** (`ui.goal.common`) : `GoalDetailScaffold(goalId, onBack, input = { state -> … }, extra = { state -> … })`
   fournit barre de titre, choix Aujourd'hui / Hier, anneau, statistiques et courbe. Un objectif n'écrit que sa saisie et
-  passe `state.date` aux actions. `state.sourceLost` dit que l'accès à la mesure manque ; la puce d'état l'affiche seule, `NoticeCard` l'explique. `Resources.goalValue(goal, value)` écrit une valeur avec son unité (« 1,25 L »).
+  passe `state.date` aux actions. `state.sourceLost` dit que l'accès à la mesure manque ; la puce d'état l'affiche seule,
+  `NoticeCard` l'explique. `Resources.goalValue(goal, value)` écrit une valeur avec son unité (« 1,25 L »).
 - **Textes** : un fichier de ressources par fonctionnalité (`res/values/strings_water.xml`,
   `strings_journey.xml`…). `strings.xml` ne contient que le nom de l'application.
-- **Dépendances Gradle** : toutes déclarées dans `gradle/libs.versions.toml`. En ajouter une nouvelle est permis si nécessaire : une ligne, signalée dans le compte rendu.
+- **Dépendances Gradle** : toutes déclarées dans `gradle/libs.versions.toml`. En ajouter une nouvelle est
+  permis si nécessaire : une ligne, signalée dans le compte rendu.
 - **Schéma de base** : voir section 4.
 
 ## 7. Notifications et arrière-plan

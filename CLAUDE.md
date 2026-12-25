@@ -5,6 +5,7 @@ Xiaomi 15 Ultra, Android 17, HyperOS 4, branché en USB et pilotable en ADB.
 
 ## À lire avant de coder
 
+- `README.md` : construire, installer, ajouter un objectif, dépanner. À tenir à jour quand une de ces étapes change.
 - `docs/conception.md` : le produit (objectifs, série, XP, notifications, écrans). Fait foi pour toute règle métier.
 - `docs/architecture.md` : modules, contrats de code, règles de travail en parallèle, outils de debug.
 - `docs/plateforme.md` : faits vérifiés sur la plateforme (versions, Health Connect, HyperOS, commandes ADB).
