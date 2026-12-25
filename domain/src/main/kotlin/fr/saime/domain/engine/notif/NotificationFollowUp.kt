@@ -18,7 +18,8 @@ object NotificationFollowUp {
      * l'utilisateur qu'elle invitait à revenir est revenu.
      */
     fun isRelevant(sent: NotificationLogEntry, input: PlannerInput): Boolean = when (sent.kind) {
-        NotificationKind.WEEKLY_RECAP -> true
+        // Le bilan suivant le remplace, sauf quand les rappels se sont tus : il s'en va alors de lui-même.
+        NotificationKind.WEEKLY_RECAP -> input.date < sent.sentAt.atZone(input.zone).toLocalDate().plusWeeks(1)
         NotificationKind.FRESH_START, NotificationKind.FAREWELL ->
             input.player.lastOpenedAt.let { it == null || it <= sent.sentAt }
         else -> sent.sentAt.atZone(input.zone).toLocalDate() == input.date &&

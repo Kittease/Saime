@@ -36,13 +36,13 @@ internal fun WeekCard(recap: WeeklyRecap, inProgress: Boolean) {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             WeekStat(
                 value = recap.validated.text(),
-                label = stringResource(R.string.recap_validated),
+                label = pluralStringResource(R.plurals.recap_validated, recap.validated.reached),
                 change = recap.validated.change,
                 modifier = Modifier.weight(1f),
             )
             WeekStat(
                 value = recap.perfect.reached.toString(),
-                label = stringResource(R.string.recap_perfect),
+                label = pluralStringResource(R.plurals.recap_perfect, recap.perfect.reached),
                 change = recap.perfect.change,
                 modifier = Modifier.weight(1f),
             )

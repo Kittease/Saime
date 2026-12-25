@@ -6,8 +6,17 @@
     <string name="recap_in_progress">La semaine n\'est pas finie\u00A0: ces chiffres peuvent encore bouger.</string>
 
     <!-- Chiffres de la semaine -->
-    <string name="recap_validated">Journées validées</string>
-    <string name="recap_perfect">Journées parfaites</string>
+    <!-- Sous le nombre, sans le répéter. -->
+    <plurals name="recap_validated">
+        <item quantity="one">Journée validée</item>
+        <item quantity="many">Journées validées</item>
+        <item quantity="other">Journées validées</item>
+    </plurals>
+    <plurals name="recap_perfect">
+        <item quantity="one">Journée parfaite</item>
+        <item quantity="many">Journées parfaites</item>
+        <item quantity="other">Journées parfaites</item>
+    </plurals>
     <string name="recap_xp">XP gagné</string>
     <string name="recap_xp_value">%1$,d</string>
     <string name="recap_count">%1$d\u00A0sur\u00A0%2$d</string>

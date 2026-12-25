@@ -43,6 +43,13 @@ class NotificationFollowUpTest {
     }
 
     @Test
+    fun `un bilan que rien ne remplace disparaît après une semaine`() {
+        val recap = sent(WEEKLY_RECAP, at("19:00"))
+        assertTrue(NotificationFollowUp.isRelevant(recap, input(instant(WEDNESDAY.plusDays(6), "23:00"))))
+        assertFalse(NotificationFollowUp.isRelevant(recap, input(instant(WEDNESDAY.plusDays(7), "00:10"))))
+    }
+
+    @Test
     fun `l'adieu et le nouveau départ disparaissent au retour de l'utilisateur`() {
         for (kind in listOf(FAREWELL, FRESH_START)) {
             val sent = sent(kind, at("09:00"))
