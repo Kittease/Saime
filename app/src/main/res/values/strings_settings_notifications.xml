@@ -33,8 +33,6 @@
     <string name="notif_settings_bedtime">Coucher visé</string>
     <string name="notif_settings_quiet_explanation">Aucun rappel pendant le silence. Celui du coucher part 45 min avant l\'heure visée, ou juste avant le silence.</string>
     <string name="notif_settings_quiet_explanation_no_bedtime">Aucun rappel pendant le silence. Ton objectif Coucher est désactivé\u00A0: je ne te rappelle pas l\'heure visée.</string>
-    <string name="notif_settings_change">Modifier</string>
-    <string name="notif_settings_change_description">Modifier\u00A0: %1$s</string>
     <string name="notif_settings_quiet_start_title">Début du silence</string>
     <string name="notif_settings_quiet_range">Silence de %1$s à %2$s</string>
     <string name="notif_settings_quiet_same">Le silence finit à %1$s\u00A0: il ne peut pas commencer à la même heure.</string>

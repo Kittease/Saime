@@ -106,7 +106,7 @@ class NotificationsSettingsContentTest {
     fun `lever et coucher visé sont rappelés et mènent au rythme`() {
         show()
         compose.onNodeWithText("23 h 00").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithContentDescription("Modifier\u00A0: Fin, à ton lever").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Changer\u00A0: Fin, à ton lever").performScrollTo().performClick()
         assertEquals(listOf<Any>(Route.GoalsSettings), calls)
     }
 

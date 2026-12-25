@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -32,6 +31,8 @@ import fr.saime.app.ui.components.ButtonStyle
 import fr.saime.app.ui.components.SaimeButton
 import fr.saime.app.ui.components.SaimeCard
 import fr.saime.app.ui.goal.sleep.time
+import fr.saime.app.ui.settings.goals.EditRow
+import fr.saime.app.ui.settings.goals.Explanation
 import fr.saime.app.ui.theme.Dimens
 import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.app.ui.theme.Spacing
@@ -42,7 +43,6 @@ import fr.saime.domain.model.NotificationIntensity
 import fr.saime.domain.model.NotificationKind
 import fr.saime.domain.model.Settings
 import fr.saime.domain.usecase.CONFIGURABLE_KINDS
-import java.time.LocalTime
 
 /** Le téléphone n'affichera pas tout ou partie des rappels, et comment y remédier. */
 @Composable
@@ -160,10 +160,15 @@ internal fun TypicalDayCard(day: TypicalDay?) {
 /** Le silence, et le rythme dont il dépend. Lever et coucher se changent sur la page Objectifs et rythme. */
 @Composable
 internal fun QuietCard(settings: Settings, onEditStart: () -> Unit, onEditRhythm: () -> Unit) {
+    val resources = LocalResources.current
     SaimeCard(Modifier.fillMaxWidth()) {
-        TimeRow(R.string.notif_settings_quiet_start, settings.notifications.quietStart, onEditStart)
-        TimeRow(R.string.notif_settings_quiet_end, settings.wakeTime, onEditRhythm)
-        TimeRow(R.string.notif_settings_bedtime, settings.targets.bedtime, onEditRhythm)
+        EditRow(
+            stringResource(R.string.notif_settings_quiet_start),
+            resources.time(settings.notifications.quietStart),
+            onEditStart,
+        )
+        EditRow(stringResource(R.string.notif_settings_quiet_end), resources.time(settings.wakeTime), onEditRhythm)
+        EditRow(stringResource(R.string.notif_settings_bedtime), resources.time(settings.targets.bedtime), onEditRhythm)
         Explanation(
             stringResource(
                 if (GoalId.BEDTIME in settings.enabledGoals) {
@@ -172,36 +177,6 @@ internal fun QuietCard(settings: Settings, onEditStart: () -> Unit, onEditRhythm
                     R.string.notif_settings_quiet_explanation_no_bedtime
                 },
             ),
-        )
-    }
-}
-
-@Composable
-private fun TimeRow(@StringRes label: Int, time: LocalTime, onEdit: () -> Unit) {
-    val name = stringResource(label)
-    val description = stringResource(R.string.notif_settings_change_description, name)
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(
-            Modifier
-                .weight(1f)
-                .semantics(mergeDescendants = true) {},
-        ) {
-            Text(name, color = SaimeTheme.colors.textMuted, style = MaterialTheme.typography.labelMedium)
-            Text(
-                LocalResources.current.time(time),
-                color = SaimeTheme.colors.text,
-                style = MaterialTheme.typography.titleLarge,
-            )
-        }
-        SaimeButton(
-            stringResource(R.string.notif_settings_change),
-            onEdit,
-            Modifier.semantics { contentDescription = description },
-            style = ButtonStyle.SECONDARY,
         )
     }
 }
@@ -255,10 +230,6 @@ private fun KindRow(
 @Composable
 private fun Title(text: String) =
     Text(text, color = SaimeTheme.colors.text, style = MaterialTheme.typography.titleMedium)
-
-@Composable
-private fun Explanation(text: String) =
-    Text(text, color = SaimeTheme.colors.textMuted, style = MaterialTheme.typography.bodyMedium)
 
 private val NotificationIntensity.label: Int
     @StringRes get() = when (this) {
