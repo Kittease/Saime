@@ -132,7 +132,9 @@ Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
 - Les événements du téléphone portent le paquet `android`, à ajouter à `setPackageNames` [T].
 - Sans l'accès, `queryEvents` renvoie une liste vide et non une erreur : vérifier l'accès, sinon on lit un faux 0 [O].
 - Accès : `adb shell appops set fr.saime.app GET_USAGE_STATS allow` ; écran de réglage
-  `Settings.ACTION_USAGE_ACCESS_SETTINGS` [T].
+  `Settings.ACTION_USAGE_ACCESS_SETTINGS`, qui mène droit à l'interrupteur de Saime avec `package:fr.saime.app` [T].
+- Écart constaté avec le Bien-être numérique : moins d'une minute, car il arrondit vers le bas (30,7 min mesurées,
+  « 30 minutes » affichées). Lire trois jours d'événements d'une application prend une vingtaine de millisecondes [T].
 - **Détection en direct sans service d'accessibilité** : service de premier plan de type `specialUse`
   (autorisation `FOREGROUND_SERVICE_SPECIAL_USE` et propriété
   `android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE`), qui interroge les événements toutes les 1 à 2 s,
