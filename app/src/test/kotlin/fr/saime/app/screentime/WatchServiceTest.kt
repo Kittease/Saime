@@ -1,5 +1,6 @@
 package fr.saime.app.screentime
 
+import android.app.AlarmManager
 import android.app.Application
 import android.app.NotificationManager
 import android.app.Service
@@ -97,6 +98,40 @@ class WatchServiceTest {
             Intent(Intent.ACTION_BOOT_COMPLETED).setComponent(ComponentName(app, WakeUpReceiver::class.java)),
         )
         await("service demandé") { startedService() == WatchService::class.java.name }
+    }
+
+    @Test
+    fun `tué, le service est relancé par l'alarme de garde, tant que la veille est active`() {
+        setUp()
+        startedService()
+        starter.running = true
+        fireGuard()
+        assertNull(startedService(), "il tourne déjà")
+
+        // Un processus neuf repart de zéro.
+        starter.running = false
+        fireGuard()
+        await("service relancé") { startedService() == WatchService::class.java.name }
+
+        runBlocking { settings.update { it.copy(notifications = it.notifications.copy(liveWatch = false)) } }
+        val last = assertNotNull(guard()).operation
+        app.getSystemService(AlarmManager::class.java).cancel(assertNotNull(last))
+        runBlocking { starter.ensureRunning(WatchStarter.GUARD_EVERY) }
+        assertNull(guard())
+        assertNull(startedService())
+    }
+
+    private fun guard() = shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.find { alarm ->
+        alarm.operation?.let { shadowOf(it).savedIntent.component?.className } == WatchGuardReceiver::class.java.name
+    }
+
+    /** Déclenche l'alarme et attend qu'elle ait posé la suivante. */
+    private fun fireGuard() {
+        val alarm = assertNotNull(guard())
+        assertEquals(AlarmManager.RTC, alarm.type, "l'alarme ne doit pas réveiller le téléphone")
+        Thread.sleep(5)
+        assertNotNull(alarm.operation).send()
+        await("alarme suivante") { guard()?.let { it.triggerAtMs > alarm.triggerAtMs } == true }
     }
 
     @Test

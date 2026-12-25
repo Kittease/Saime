@@ -9,10 +9,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.saime.app.R
-import fr.saime.app.notif.NotificationMascot
 import fr.saime.app.notif.SaimeChannel
 import fr.saime.app.notif.toSystemTime
-import fr.saime.app.ui.mascot.MascotBitmapRenderer
 import fr.saime.app.ui.nav.AppLinks
 import fr.saime.app.ui.theme.LightSaimeColors
 import fr.saime.domain.engine.screentime.LiveText
@@ -43,10 +41,11 @@ class WatchNotifications @Inject constructor(
     fun showStatus(status: WatchStatus) = manager.notify(STATUS_ID, build(status))
 
     /** Remplace l'alerte précédente, en se faisant entendre de nouveau. */
-    fun showAlert(alert: LiveText, mascot: NotificationMascot) = manager.notify(
+    fun showAlert(alert: LiveText) = manager.notify(
         ALERT_ID,
         builder(SaimeChannel.SCREEN_LIVE, alert, AppLinks.goal(GoalId.SCREEN_TIME))
-            .setLargeIcon(MascotBitmapRenderer.render(mascot.stage, mascot.mood, largeIconSize()))
+            // Ni heure ni mascotte : dans un bandeau, HyperOS leur donne la place du titre, coupé après douze lettres.
+            .setShowWhen(false)
             .setStyle(NotificationCompat.BigTextStyle().bigText(alert.text))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
@@ -90,9 +89,6 @@ class WatchNotifications @Inject constructor(
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 ),
             )
-
-    private fun largeIconSize(): Int =
-        context.resources.getDimensionPixelSize(android.R.dimen.notification_large_icon_width)
 
     companion object {
         /** Sans étiquette, contrairement à celles du planificateur : les identifiants ne peuvent pas se confondre. */

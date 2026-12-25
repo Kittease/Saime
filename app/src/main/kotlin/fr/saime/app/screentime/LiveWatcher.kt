@@ -3,7 +3,6 @@ package fr.saime.app.screentime
 import android.util.Log
 import fr.saime.app.data.usage.ForegroundAppProbe
 import fr.saime.app.notif.NotificationAccess
-import fr.saime.app.notif.NotificationMascot
 import fr.saime.app.sync.DaySync
 import fr.saime.app.sync.TodayStateHolder
 import fr.saime.domain.engine.day.DayEvaluator
@@ -155,10 +154,7 @@ class LiveWatcher @Inject constructor(
         val state = today.state.value ?: return
         val alert = LiveWatchEngine.alertDue(usage, last) ?: return
         memory.noteAlert(date, app, alert)
-        notifications.showAlert(
-            LiveWatchTexts.alert(alert, usage, state.today),
-            NotificationMascot(state.level.stage, state.mascot.mood),
-        )
+        notifications.showAlert(LiveWatchTexts.alert(alert, usage, state.today))
         Log.i(TAG, "Alerte $alert : ${app.label}, ${usage.used.toSeconds()} s sur ${usage.limit.toSeconds()}")
     }
 

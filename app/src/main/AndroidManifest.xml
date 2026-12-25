@@ -124,6 +124,9 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Compte à rebours en direct du temps passé dans les applications que l'utilisateur a choisi de limiter" />
         </service>
+        <receiver
+            android:name=".screentime.WatchGuardReceiver"
+            android:exported="false" />
 
         <!-- WorkManager est configuré par SaimeApplication, pour que Hilt crée ses travaux. -->
         <provider

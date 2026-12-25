@@ -1,7 +1,6 @@
 package fr.saime.app.screentime
 
 import android.app.NotificationManager
-import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.util.Log
@@ -9,14 +8,9 @@ import androidx.core.app.ServiceCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
-import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.saime.domain.engine.screentime.LiveWatchEngine
-import fr.saime.domain.model.DaySummary
-import fr.saime.domain.model.PlayerState
 import fr.saime.domain.repo.SettingsRepository
-import fr.saime.domain.source.DayListener
 import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
@@ -95,29 +89,5 @@ class WatchService : LifecycleService() {
     override fun onDestroy() {
         starter.running = false
         super.onDestroy()
-    }
-}
-
-/**
- * Lance le service après un rafraîchissement, s'il ne tourne pas. Tout ce qui réveille Saime rafraîchit la journée :
- * ouverture, démarrage du téléphone, alarme, widget. Un service tué revient donc au plus tard au réveil suivant.
- */
-@Singleton
-class WatchStarter @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val settings: SettingsRepository,
-) : DayListener {
-    @Volatile
-    var running = false
-        internal set
-
-    override suspend fun onDayRefreshed(today: DaySummary, player: PlayerState) {
-        if (running || !LiveWatchEngine.isOn(settings.get())) return
-        try {
-            context.startForegroundService(Intent(context, WatchService::class.java))
-        } catch (e: IllegalStateException) {
-            // Le travail périodique n'a pas le droit d'en lancer un, une alarme ou une ouverture si.
-            Log.i(LiveWatcher.TAG, "Service non lancé, le système le refuse en arrière-plan : ${e.message}")
-        }
     }
 }
