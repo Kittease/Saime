@@ -1,0 +1,36 @@
+#!/bin/sh
+# Lance les tickets prêts, dans la limite de MAX agents simultanés (4 par défaut),
+# par priorité puis par numéro. Un ticket déjà lancé (onglet connu) n'est pas relancé.
+#
+#   tools/agents/dispatch [MAX]
+set -eu
+here="$(cd "$(dirname "$0")" && pwd)"
+repo="$(cd "$here/../.." && pwd)"
+max="${1:-4}"
+state="$repo/.worktrees/.agents"
+mkdir -p "$state"
+
+all=$(openboard tasks SAIME --all)
+# En cours = onglet lancé et ticket pas encore en Review ni Done.
+running=0
+for f in "$state"/*.block; do
+  [ -e "$f" ] || continue
+  id=$(basename "$f" .block)
+  lane=$(printf '%s' "$all" | jq -r --arg id "$id" '.[] | select(.id==$id) | .lane')
+  case "$lane" in Review|Done) ;; *) running=$((running + 1)) ;; esac
+done
+
+rank='{"urgent":0,"high":1,"medium":2,"low":3,"none":4}'
+for id in $("$here/board" ready | while read -r i; do
+    [ -n "$i" ] || continue
+    printf '%s %s\n' "$(printf '%s' "$all" | jq -r --arg id "$i" --argjson r "$rank" '.[] | select(.id==$id) | $r[.priority]')" "$i"
+  done | sort -k1,1n -k2,2V | cut -d' ' -f2); do
+  [ -e "$state/$id.block" ] && continue
+  if [ "$running" -ge "$max" ]; then
+    echo "en attente (limite $max) : $id"
+    continue
+  fi
+  "$here/launch" "$id"
+  running=$((running + 1))
+done
+echo "agents actifs : $running"

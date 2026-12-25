@@ -1,0 +1,22 @@
+#!/bin/sh
+# Clôt un ticket relu : ferme son onglet Rex, retire son worktree et sa branche, le passe en Done.
+#
+#   tools/agents/finish SAIME-12
+set -eu
+ticket="${1:?usage: tools/agents/finish SAIME-N}"
+repo="$(cd "$(dirname "$0")/../.." && pwd)"
+state="$repo/.worktrees/.agents"
+branch="saime-${ticket#SAIME-}"
+
+if ! git -C "$repo" merge-base --is-ancestor "$branch" main 2>/dev/null; then
+  echo "$branch n'est pas intégrée sur main : rien n'est fermé" >&2
+  exit 1
+fi
+if [ -f "$state/$ticket.window" ]; then
+  rex window close "$(cat "$state/$ticket.window")" >/dev/null 2>&1 || true
+  mv "$state/$ticket.window" "$state/$ticket.closed"
+fi
+git -C "$repo" worktree remove --force "$repo/.worktrees/$ticket" 2>/dev/null || true
+git -C "$repo" branch -d "$branch" >/dev/null 2>&1 || true
+OPENBOARD_ACTOR=orchestrateur openboard done "$ticket" >/dev/null
+echo "$ticket clos"
