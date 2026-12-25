@@ -33,6 +33,9 @@ enum class MascotSituation {
     /** Heures de silence. */
     NIGHT,
 
+    /** Mode pause : la journée ne compte pas, il n'y a rien à réclamer. */
+    PAUSED,
+
     /** Avant 11 h, journée pas encore presque validée. */
     MORNING,
 
@@ -121,7 +124,7 @@ object MascotEngine {
 
         fun mood(): MascotMood = when {
             quiet -> MascotMood.ASLEEP
-            validated -> MascotMood.RADIANT
+            validated && !today.paused -> MascotMood.RADIANT
             streakInDanger || afterBreak -> MascotMood.WILTING
             halfway -> MascotMood.HAPPY
             else -> MascotMood.NEUTRAL
@@ -129,6 +132,7 @@ object MascotEngine {
 
         fun situation(): MascotSituation = when {
             quiet -> MascotSituation.NIGHT
+            today.paused -> MascotSituation.PAUSED
             perfect -> MascotSituation.PERFECT
             validated -> MascotSituation.VALIDATED
             afterBreak -> MascotSituation.AFTER_BREAK

@@ -87,6 +87,16 @@ internal object MascotLines {
             "Mode nuit. Je ne réponds plus, sauf en cas de soleil.",
             "Doucement{name}, je dors. On se retrouve au soleil.",
         ),
+        MascotSituation.PAUSED to listOf(
+            "Mode pause. Je fais la sieste au soleil, viens donc.",
+            "Rien à valider aujourd'hui{name}. Je garde la série au chaud.",
+            "On souffle. Même les jardins ont une saison de repos.",
+            "La série ne bouge pas, moi non plus. Prends ton temps.",
+            "Repose-toi{name}. Je t'attends, bien au chaud dans mon pot.",
+            "Aujourd'hui, je pousse sans me presser. Fais pareil.",
+            "Pas de compte à rendre pendant la pause. Je regarde passer les nuages.",
+            "Tu reprends quand tu veux{name}. Une racine, ça sait attendre.",
+        ),
         MascotSituation.MORNING to listOf(
             "Bonjour{name} ! On fait pousser quoi aujourd'hui ?",
             "J'ai pris le soleil, à toi de jouer. On commence par {idea} ?",

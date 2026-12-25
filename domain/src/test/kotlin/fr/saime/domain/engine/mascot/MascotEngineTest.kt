@@ -223,6 +223,25 @@ class MascotEngineTest {
     }
 
     @Test
+    fun `en pause, elle ne parle que de la pause, quels que soient l'heure, les objectifs et la série`() {
+        val chest = Chest(date.minusDays(1))
+        for (time in listOf(at(8), at(14), at(19))) {
+            for (met in 0..7) for (history in listOf(intArrayOf(), intArrayOf(5, 5), intArrayOf(5, 0, 0))) {
+                val state = state(today(met, paused = true), time, *history, chests = listOf(chest))
+                state.assert(if (met >= 3) MascotMood.HAPPY else MascotMood.NEUTRAL, MascotSituation.PAUSED)
+            }
+        }
+        state(today(3, missed = 4, paused = true), at(14)).assert(MascotMood.HAPPY, MascotSituation.PAUSED)
+        state(today(5, paused = true), at(23)).assert(MascotMood.ASLEEP, MascotSituation.NIGHT)
+    }
+
+    @Test
+    fun `les répliques de pause ne réclament aucun objectif`() {
+        val lines = MascotLines.catalog.getValue(MascotSituation.PAUSED)
+        assertEquals(emptyList(), lines.filter { line -> listOf("{idea}", "{remaining}", "{met}").any { it in line } })
+    }
+
+    @Test
     fun `journée hors d'atteinte, elle ne réclame plus d'objectifs`() {
         assertEquals(MascotSituation.MIDWAY, state(today(3, missed = 2), at(14)).situation)
         assertEquals(MascotSituation.OUT_OF_REACH, state(today(3, missed = 3), at(14)).situation)
