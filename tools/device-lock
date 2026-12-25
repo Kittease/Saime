@@ -17,15 +17,24 @@ cmd="${1:-status}"
 owner="${2:-}"
 
 holder() { cat "$LOCK_DIR/owner" 2>/dev/null || echo "?"; }
+# Un `since` absent, vide ou illisible (verrou en cours de création) compte comme récent :
+# sinon un agent en attente calculerait un âge énorme et reprendrait un verrou bien vivant.
 age() {
   now=$(date +%s)
-  then=$(cat "$LOCK_DIR/since" 2>/dev/null || echo "$now")
+  then=$(cat "$LOCK_DIR/since" 2>/dev/null || true)
+  case "$then" in
+    ''|*[!0-9]*) then=$now ;;
+  esac
   echo $((now - then))
+}
+# Écriture atomique : jamais de fichier vide visible par un autre agent.
+stamp() {
+  date +%s > "$LOCK_DIR/since.$$" && mv -f "$LOCK_DIR/since.$$" "$LOCK_DIR/since"
 }
 take() {
   if mkdir "$LOCK_DIR" 2>/dev/null; then
-    echo "$owner" > "$LOCK_DIR/owner"
-    date +%s > "$LOCK_DIR/since"
+    stamp
+    echo "$owner" > "$LOCK_DIR/owner.$$" && mv -f "$LOCK_DIR/owner.$$" "$LOCK_DIR/owner"
     return 0
   fi
   return 1
@@ -37,7 +46,7 @@ case "$cmd" in
     waited=0
     while :; do
       if [ -d "$LOCK_DIR" ] && [ "$(holder)" = "$owner" ]; then
-        date +%s > "$LOCK_DIR/since"
+        stamp
         echo "verrou prolongé pour $owner"
         exit 0
       fi
