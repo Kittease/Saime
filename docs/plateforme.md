@@ -123,8 +123,14 @@ Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
 - Utiliser `queryEvents(UsageEventsQuery.Builder(début, fin).setPackageNames(…).setEventTypes(…).build())`.
   Ne pas utiliser `queryUsageStats` pour « aujourd'hui » : sa plage s'élargit à des tranches entières [O].
 - Calcul : partir de minuit moins une marge ; apparier chaque `RESUMED` à son `PAUSED` ou `STOPPED` par
-  instance d'activité ; couper à minuit ; fermer un intervalle ouvert à `SCREEN_NON_INTERACTIVE`,
+  classe d'activité ; couper à minuit ; fermer un intervalle ouvert à `SCREEN_NON_INTERACTIVE`,
   `KEYGUARD_SHOWN` ou `DEVICE_SHUTDOWN`, sinon à l'instant présent.
+- L'API publique ne donne pas l'instance d'activité, visible dans `dumpsys usagestats`. Un `STOPPED` qui suit de
+  quelques secondes la pause de la même classe concerne l'exemplaire précédent : l'ignorer. Sans pause récente,
+  l'application a été tuée. Sur 24 h, le résultat est le même que par instance pour Instagram [T].
+- Au réveil, `RESUMED` arrive avant `SCREEN_INTERACTIVE` et `KEYGUARD_HIDDEN` : ne pas attendre ces deux-là [T].
+- Les événements du téléphone portent le paquet `android`, à ajouter à `setPackageNames` [T].
+- Sans l'accès, `queryEvents` renvoie une liste vide et non une erreur : vérifier l'accès, sinon on lit un faux 0 [O].
 - Accès : `adb shell appops set fr.saime.app GET_USAGE_STATS allow` ; écran de réglage
   `Settings.ACTION_USAGE_ACCESS_SETTINGS` [T].
 - **Détection en direct sans service d'accessibilité** : service de premier plan de type `specialUse`

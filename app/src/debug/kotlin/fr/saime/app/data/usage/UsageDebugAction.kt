@@ -19,8 +19,8 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * `USAGE` : l'accès, l'application au premier plan, la durée des lectures et les minutes mesurées aujourd'hui pour
- * chaque application suivie. Il relit la source, sans recalculer la journée.
+ * `USAGE` : l'accès, l'application au premier plan, la durée des lectures et les minutes mesurées aujourd'hui et
+ * hier pour chaque application suivie. Il relit la source, sans recalculer la journée.
  */
 class UsageDebugAction @Inject constructor(
     private val clock: Clock,
@@ -37,8 +37,9 @@ class UsageDebugAction @Inject constructor(
             if (source.isAvailable()) source.refresh(listOf(today.minusDays(1), today)) else null
         }
         val (launchable, appsTime) = measureTimedValue { apps.launchable() }
-        val measured = entries.getDay(today)
-            .filter { it.goal == GoalId.SCREEN_TIME && it.source == EntrySource.USAGE_STATS }
+        val measured = listOf(today, today.minusDays(1)).associateWith { day ->
+            entries.getDay(day).filter { it.goal == GoalId.SCREEN_TIME && it.source == EntrySource.USAGE_STATS }
+        }
         return buildJsonObject {
             put("granted", access.isGranted())
             put("foreground", foreground)
@@ -47,7 +48,11 @@ class UsageDebugAction @Inject constructor(
             put("sourceMs", sourceTime.inWholeMilliseconds)
             put("launchableApps", launchable.size)
             put("launchableAppsMs", appsTime.inWholeMilliseconds)
-            putJsonObject("minutes") { measured.forEach { put(it.key.orEmpty(), it.value) } }
+            putJsonObject("minutes") {
+                measured.forEach { (day, apps) ->
+                    putJsonObject(day.toString()) { apps.forEach { put(it.key.orEmpty(), it.value) } }
+                }
+            }
         }.toString()
     }
 }

@@ -25,6 +25,7 @@ Paquets de `:domain` (`fr.saime.domain`) :
 | `repo` | Interfaces des dépôts |
 | `source` | `AutoSource`, `DayListener` : contrats des sources automatiques et des abonnés |
 | `engine.day` | Évaluation des objectifs et de la journée |
+| `engine.screentime` | Temps d'écran à partir des événements d'usage |
 | `engine.sport` | Cycle de sport |
 | `engine.streak` | Séries, gels, réparation |
 | `engine.xp` | XP, niveaux, coffres |
@@ -201,6 +202,7 @@ cachée. Ils reçoivent l'heure en paramètre.
 | Moteur | Entrées → sorties |
 |---|---|
 | `DayEvaluator` | réglages + entrées du jour + étape de sport due + journée clôturée ou non → `DayEvaluation` : `List<GoalProgress>`, `metCount`, seuil, journée validée / parfaite |
+| `ScreenTimeEngine` | événements d'usage + applications suivies + jours → minutes par jour et par application ; un jour passé que le journal ne couvre plus est absent, pas à 0. `ForegroundState` : application à l'écran |
 | `SportCycleEngine` | cycle + position + séances du jour → étape due, objectif atteint, nouvelle position à la clôture |
 | `StreakEngine` | journées clôturées (ordre chronologique) + journée en cours → résultat de chaque journée, série en cours, record, gels en stock, gels gagnés / consommés, réparation, séries par objectif |
 | `XpEngine` | journée + contexte (retour gagnant) → XP du jour ; XP total → niveau, stade, XP restant |
@@ -295,6 +297,15 @@ un abonné ne modifie aucun fichier existant.
 fun interface DayListener { suspend fun onDayRefreshed(today: DaySummary, player: PlayerState) }
 ```
 
+### Temps d'écran
+
+Paquet `data.usage`, injectable :
+
+- `UsageAccess` : `isGranted()`, et `settingsIntent()` pour ouvrir l'écran où l'accorder. À relire au retour.
+- `InstalledApps` : `launchable()` (nom et paquet, triés) et `icon(paquet)`, à part car chaque icône est longue à charger.
+- `ForegroundAppProbe.foregroundPackage()` : l'application à l'écran, `null` si l'écran est éteint ou verrouillé, ou si
+  l'accès manque. Fait pour un appel par seconde.
+
 ### État du jour
 
 `TodayStateHolder.state` (`:app`, paquet `sync`) porte le dernier `RefreshResult`, quel que soit celui qui a demandé
@@ -383,6 +394,7 @@ la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi da
 | `FAKE --es goal STEPS --ef value 8200` | Force un objectif automatique (source `DEBUG`), puis rafraîchit |
 | `NOTIFY --es kind STREAK_SAVER` | Envoie tout de suite une notification de ce type (ajoutée par le ticket des notifications) |
 | `DUMP` | Écrit l'état du jour (objectifs, série, XP, mascotte, coffres, célébrations, statistiques par objectif) en JSON |
+| `USAGE` | Relit le temps d'écran : accès, application au premier plan, minutes d'aujourd'hui et d'hier par application suivie, durée des lectures |
 
 Pour lire le JSON : `… -a fr.saime.app.debug.DUMP | sed -n 's/.*data="\(.*\)"$/\1/p' | jq .streak`. Dans logcat, un JSON
 de plus de 3 000 caractères s'étale sur plusieurs lignes, à recoller.
@@ -410,6 +422,8 @@ de `value` l'enlève. Lecture, eau et sport ne se forcent pas, ils additionnent 
 - Avancer l'horloge puis revenir laisse les badges et les célébrations gagnés entre-temps : recharger un scénario.
 - Le système ignore ce décalage : une alarme se pose à l'heure réelle plus `échéance - clock.now()`, jamais à
   l'échéance elle-même.
+- Le temps d'écran suit lui aussi l'heure réelle, celle des événements d'usage : décaler l'horloge n'allonge pas une
+  session en cours.
 - **Ajouter une action** ne modifie aucun fichier existant : un module Hilt du source set `debug`, dans le paquet de la
   fonctionnalité, avec `@Binds @IntoMap @StringKey("NOTIFY")` vers un `DebugAction`. De même, un `DumpSection` ajoute
   une clé à `DUMP`, par exemple la prochaine alarme.
