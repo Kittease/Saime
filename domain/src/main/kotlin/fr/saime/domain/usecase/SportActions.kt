@@ -4,10 +4,12 @@ import fr.saime.domain.engine.sport.CycleEdit
 import fr.saime.domain.engine.sport.DayCycle
 import fr.saime.domain.engine.sport.SportCycleEngine
 import fr.saime.domain.engine.sport.sportCycleOn
+import fr.saime.domain.model.DayClosure
 import fr.saime.domain.model.Entry
 import fr.saime.domain.model.EntryMeta
 import fr.saime.domain.model.EntrySource
 import fr.saime.domain.model.GoalId
+import fr.saime.domain.model.SportCycle
 import fr.saime.domain.model.SportStepType
 import fr.saime.domain.model.SuggestionStatus
 import fr.saime.domain.repo.DayRepository
@@ -129,9 +131,19 @@ class SportActions(
             val before = DayCycle(settings.get().sportCycle, player.get().sportPosition)
             val after = edit.applyTo(before)
             if (after.cycle != before.cycle) settings.update { it.copy(sportCycle = after.cycle) }
-            if (after.position != before.position) player.update { it.copy(sportPosition = after.position) }
+            if (after != before) {
+                player.update {
+                    it.copy(sportPosition = after.position, lastClosure = it.lastClosure?.edited(edit, before.cycle))
+                }
+            }
             after != before
         }
+    }
+
+    /** Suit chaque étape du cycle d'hier : une séance notée après coup pour hier avancera dans le cycle modifié. */
+    private fun DayClosure.edited(edit: CycleEdit, current: SportCycle): DayClosure {
+        val steps = stepsNow.ifEmpty { settings.sportCycle.steps.indices.toList() }
+        return copy(stepsNow = steps.map { edit.applyTo(DayCycle(current, it)).position })
     }
 
     /** Tant que la veille n'est pas clôturée, le cycle en est encore à l'étape d'hier. */

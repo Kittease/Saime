@@ -30,6 +30,7 @@ import fr.saime.domain.repo.InMemoryEntryRepository
 import fr.saime.domain.repo.InMemoryPlayerRepository
 import fr.saime.domain.repo.InMemorySettingsRepository
 import fr.saime.domain.repo.InMemorySuggestionRepository
+import fr.saime.domain.repo.PlayerRepository
 import fr.saime.domain.source.DayListener
 import fr.saime.domain.time.FixedClock
 import java.time.LocalDate
@@ -315,6 +316,64 @@ class UserActionsTest {
 
         assertEquals("CARDIO", days.getDay(today)!!.goal(GoalId.SPORT).detail[ProgressDetail.DUE_STEP])
         assertEquals(0, player.get().sportPosition)
+    }
+
+    @Test
+    fun `retirer l'étape manquée hier puis la faire pour hier ne saute pas la suivante`() = runTest {
+        refreshDay()
+        // Hier, cardio manqué : il reste dû, jusqu'à ce qu'on le retire du cycle.
+        assertEquals("STRENGTH", sport.editCycle(CycleEdit.Remove(0)).dueStep())
+
+        assertEquals("STRENGTH", sport.addSession(SportStepType.CARDIO, date = yesterday).dueStep())
+        assertEquals("STRENGTH", refreshDay().today.goal(GoalId.SPORT).detail[ProgressDetail.DUE_STEP])
+
+        val session = entries.getDay(yesterday).single { it.goal == GoalId.SPORT }
+        assertEquals("STRENGTH", sport.removeSession(session.id).dueStep())
+    }
+
+    @Test
+    fun `une séance notée pour hier avance dans le cycle modifié depuis`() = runTest {
+        refreshDay()
+        // Cardio, renfo, repos devient repos, cardio, renfo, cardio : le cardio dû est le premier.
+        sport.editCycle(CycleEdit.Move(from = 2, to = 0))
+        assertEquals("CARDIO", sport.editCycle(CycleEdit.Add(SportStepType.CARDIO)).dueStep())
+
+        assertEquals("STRENGTH", sport.addSession(SportStepType.CARDIO, date = yesterday).dueStep())
+        assertEquals(2, player.get().sportPosition)
+
+        val session = entries.getDay(yesterday).single { it.goal == GoalId.SPORT }
+        assertEquals("CARDIO", sport.removeSession(session.id).dueStep())
+        assertEquals(1, player.get().sportPosition)
+    }
+
+    @Test
+    fun `l'étape où l'on reprend l'emporte sur une séance notée pour hier, qui termine quand même son cycle`() = runTest {
+        player.update { it.copy(sportPosition = 1) }
+        settings.update { it.copy(sportCycle = SportCycle(listOf(SportStepType.CARDIO, SportStepType.STRENGTH))) }
+        refreshDay()
+        sport.editCycle(CycleEdit.Add(SportStepType.REST))
+        assertEquals("REST", sport.editCycle(CycleEdit.ResumeAt(2)).dueStep())
+
+        assertEquals("REST", sport.addSession(SportStepType.STRENGTH, date = yesterday).dueStep())
+        assertEquals(1, player.get().sportCyclesCompleted)
+    }
+
+    @Test
+    fun `le cycle modifié pendant un rafraîchissement garde son étape`() = runTest {
+        refreshDay()
+        // L'écriture des célébrations suit la lecture de l'état : le cycle change entre les deux.
+        val racing = object : PlayerRepository by player {
+            override suspend fun enqueueCelebrations(celebrations: List<Celebration>): List<Celebration> {
+                sport.editCycle(CycleEdit.Remove(0))
+                return player.enqueueCelebrations(celebrations)
+            }
+        }
+        val type = mapOf(EntryMeta.TYPE to SportStepType.CARDIO.name)
+        entries.put(Entry(0, GoalId.SPORT, yesterday, clock.now(), 0.0, EntrySource.MANUAL, meta = type))
+
+        RefreshDay(clock, settings, entries, days, racing, emptySet(), emptySet())()
+
+        assertEquals("STRENGTH", refreshDay().today.goal(GoalId.SPORT).detail[ProgressDetail.DUE_STEP])
     }
 
     @Test

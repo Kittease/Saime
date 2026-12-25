@@ -78,6 +78,7 @@ object SampleBackup {
                 settings.copy(glassSizeMl = 250),
                 SportCheckpoint(0, 4),
                 SportCheckpoint(1, 4),
+                stepsNow = listOf(1, 0),
             ),
             weeklyPlans = listOf(ChosenPlan(LocalDate.of(2026, 12, 14), "water_2")),
         ),

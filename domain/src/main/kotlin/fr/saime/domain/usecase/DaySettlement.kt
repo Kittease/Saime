@@ -28,7 +28,8 @@ internal data class SettledDays(
  * Clôture les journées [toClose], chronologiques et toutes passées, puis évalue [today].
  *
  * Une journée déjà clôturée ne se rejoue que si c'est la dernière ([PlayerState.lastClosure]). Elle garde alors ses
- * réglages, et le cycle de sport repart de là où il en était avant elle.
+ * réglages, et le cycle de sport repart de là où il en était avant elle ; les changements faits au cycle depuis
+ * s'appliquent ensuite ([DayClosure.stepsNow]).
  */
 internal fun settleDays(
     toClose: List<LocalDate>,
@@ -42,7 +43,7 @@ internal fun settleDays(
 
     // L'horloge a reculé (voyage vers l'ouest) : la journée clôturée n'est pas finie, ses effets sont annulés.
     closure?.takeIf { it.date >= today }?.let {
-        if (sport == it.sportAfter) sport = it.sportBefore
+        if (sport == it.sportNow) sport = it.inCurrentCycle(it.sportBefore)
         closure = null
     }
 
@@ -59,9 +60,10 @@ internal fun settleDays(
         } else {
             SportCycleEngine.close(rules.sportCycle, before.toState(), dayEntries).toCheckpoint()
         }
-        // Si l'utilisateur a choisi son étape depuis la clôture, son choix l'emporte.
-        if (previous == null || sport == previous.sportAfter) sport = after
-        closure = DayClosure(date, rules, before, after)
+        val settledClosure = DayClosure(date, rules, before, after, previous?.stepsNow.orEmpty())
+        // Une position changée autrement que par le cycle est un choix, qui l'emporte.
+        if (previous == null || sport == previous.sportNow) sport = settledClosure.sportNow
+        closure = settledClosure
 
         summaryOf(date, rules, dayEntries, before, paused, closed = true)
     }

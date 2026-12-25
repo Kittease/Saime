@@ -69,7 +69,7 @@ class SerializationTest {
         ),
         pendingCelebrations = celebrations,
         lastOpenedAt = instant,
-        lastClosure = DayClosure(day.minusDays(1), settings, SportCheckpoint(1, 4), SportCheckpoint(2, 4)),
+        lastClosure = DayClosure(day.minusDays(1), settings, SportCheckpoint(1, 4), SportCheckpoint(2, 4), listOf(1, 0)),
         weeklyPlans = listOf(ChosenPlan(day.minusDays(3), "water_2")),
     )
 

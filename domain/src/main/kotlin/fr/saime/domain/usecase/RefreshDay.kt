@@ -147,15 +147,22 @@ class RefreshDay(
         player.pendingCelebrations.filter(celebrations::isRefuted)
             .forEach { playerRepository.markCelebrationSeen(it.key) }
         val newPlayer = playerRepository.update { current ->
-            // L'utilisateur a pu ouvrir un coffre ou choisir son étape de sport pendant le calcul.
-            val sport = if (current.sport == player.sport) settled.sport else current.sport
+            // L'utilisateur a pu ouvrir un coffre ou changer son cycle de sport pendant le calcul.
+            val edited = current.lastClosure
+                ?.takeIf { it != player.lastClosure && it.date == settled.lastClosure?.date }
+            val closure = if (edited == null) settled.lastClosure else settled.lastClosure?.copy(stepsNow = edited.stepsNow)
+            val sport = when {
+                edited != null && closure != null -> closure.sportNow
+                current.sport == player.sport -> settled.sport
+                else -> current.sport
+            }
             current.copy(
                 sportPosition = sport.position,
                 sportCyclesCompleted = sport.cyclesCompleted,
                 freezeEvents = streak.freezeEvents.withChestsOf(current.freezeEvents),
                 badges = badges.earned,
                 chests = current.chests.updatedWith(days),
-                lastClosure = settled.lastClosure,
+                lastClosure = closure,
             )
         }
         val changed = days.filter { it != saved[it.date] }

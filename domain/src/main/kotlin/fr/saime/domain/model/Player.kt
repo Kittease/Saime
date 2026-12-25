@@ -55,7 +55,19 @@ data class DayClosure(
     val settings: Settings,
     val sportBefore: SportCheckpoint,
     val sportAfter: SportCheckpoint,
-)
+    /**
+     * Le cycle de sport a changé depuis : pour chaque étape de celui de [settings], la position due aujourd'hui si elle
+     * l'était à la fin de [date]. Vide tant que rien n'a changé.
+     */
+    val stepsNow: List<Int> = emptyList(),
+) {
+    /** [sportAfter] dans le cycle d'aujourd'hui. */
+    val sportNow: SportCheckpoint get() = inCurrentCycle(sportAfter)
+
+    /** Un avancement du cycle d'alors, reporté dans celui d'aujourd'hui. */
+    fun inCurrentCycle(checkpoint: SportCheckpoint): SportCheckpoint =
+        checkpoint.copy(position = stepsNow.getOrElse(checkpoint.position) { checkpoint.position })
+}
 
 /** Une valeur de [PlayerState.sportPosition] et [PlayerState.sportCyclesCompleted]. */
 @Serializable
