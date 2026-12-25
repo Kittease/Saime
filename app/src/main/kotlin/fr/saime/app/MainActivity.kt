@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import dagger.hilt.android.AndroidEntryPoint
+import fr.saime.app.notif.NotificationResponses
 import fr.saime.app.ui.goal.GoalDetailRegistry
 import fr.saime.app.ui.nav.AppLinks
 import fr.saime.app.ui.nav.AppViewModel
@@ -20,6 +21,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var goalDetails: GoalDetailRegistry
+
+    @Inject
+    lateinit var notificationResponses: NotificationResponses
 
     private val viewModel: AppViewModel by viewModels()
 
@@ -44,5 +48,6 @@ class MainActivity : ComponentActivity() {
 
     private fun followLink(intent: Intent) {
         intent.data?.let(AppLinks::parse)?.let(viewModel::requestLink)
+        notificationResponses.noteOpening(intent)
     }
 }

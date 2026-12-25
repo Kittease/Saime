@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône de la barre d'état : la silhouette de la mascotte, sans les bras, illisibles à cette taille. Le système ne
+     garde que la transparence, le visage est donc percé dans la graine. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="80"
+    android:viewportHeight="80">
+    <!-- Repère de la mascotte : l'origine est au pied de la graine. -->
+    <group
+        android:translateX="40"
+        android:translateY="76.5">
+        <!-- Tige -->
+        <path
+            android:pathData="M0,-34.5L0,-43"
+            android:strokeWidth="4.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <!-- Graine, percée des yeux et de la bouche -->
+        <group
+            android:scaleX="1.2"
+            android:scaleY="1.05">
+            <path
+                android:fillColor="#FFFFFF"
+                android:fillType="evenOdd"
+                android:pathData="M0,-36C7,-36 21,-25.92 21,-13.68C21,-2.88 12.6,0 0,0C-12.6,0 -21,-2.88 -21,-13.68C-21,-25.92 -7,-36 0,-36zM-11.8,-18a3.3,3.795 0 1,0 6.6,0a3.3,3.795 0 1,0 -6.6,0zM5.2,-18a3.3,3.795 0 1,0 6.6,0a3.3,3.795 0 1,0 -6.6,0zM-5.6,-12.6Q0,-10.4 5.6,-12.6Q0,-2.4 -5.6,-12.6z" />
+        </group>
+        <!-- Feuille en cœur -->
+        <group
+            android:rotation="8"
+            android:scaleX="33"
+            android:scaleY="31"
+            android:translateY="-42">
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M0,0C-0.15,-0.18 -0.56,-0.42 -0.56,-0.7C-0.56,-0.9 -0.42,-1 -0.28,-1C-0.14,-1 -0.04,-0.92 0,-0.8C0.04,-0.92 0.14,-1 0.28,-1C0.42,-1 0.56,-0.9 0.56,-0.7C0.56,-0.42 0.15,-0.18 0,0z" />
+        </group>
+    </group>
+</vector>

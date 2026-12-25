@@ -7,6 +7,11 @@
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- Notifications (notif). USE_EXACT_ALARM est accordée d'office. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <!-- Liste des applications à suivre : seules celles qui s'ouvrent depuis le lanceur sont visibles. -->
     <queries>
         <intent>
@@ -77,6 +82,22 @@
         </receiver>
         <receiver
             android:name=".widget.MidnightReceiver"
+            android:exported="false" />
+
+        <!-- Alarme des notifications, à reposer quand le système l'a perdue ou que l'heure a changé. Non exportés :
+             seuls le système et l'application les appellent. -->
+        <receiver
+            android:name=".notif.WakeUpReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".notif.NotificationActionReceiver"
             android:exported="false" />
 
         <!-- WorkManager est configuré par SaimeApplication, pour que Hilt crée ses travaux. -->
