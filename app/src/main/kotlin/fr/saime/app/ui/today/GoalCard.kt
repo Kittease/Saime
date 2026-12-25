@@ -38,6 +38,7 @@ import fr.saime.app.ui.theme.visuals
 import fr.saime.domain.engine.day.QuickAction
 import fr.saime.domain.engine.day.isAchieved
 import fr.saime.domain.engine.day.quickAction
+import fr.saime.domain.engine.day.ringFill
 import fr.saime.domain.engine.streak.GoalStreak
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.GoalProgress
@@ -96,21 +97,14 @@ private val QuickAction.label: Int
         QuickAction.COMPLETE_SESSION -> R.string.today_action_session
     }
 
-/**
- * L'anneau suit d'abord l'état : le `ratio` d'un coucher réussi est nul, puisqu'il mesure la tolérance consommée.
- * Raté, il est plein et gris.
- */
+/** Raté, il est plein et gris. */
 @Composable
 private fun GoalRing(progress: GoalProgress) {
     val visuals = progress.goal.visuals
     val missed = progress.status == GoalStatus.MISSED
     val color = if (missed) SaimeTheme.colors.textMuted else visuals.color
     ProgressRing(
-        progress = when (progress.status) {
-            GoalStatus.MET, GoalStatus.MISSED -> 1f
-            GoalStatus.PENDING, GoalStatus.ON_TRACK -> progress.ratio
-            GoalStatus.UNKNOWN -> 0f
-        },
+        progress = progress.ringFill,
         color = color,
     ) {
         Icon(painterResource(visuals.icon), contentDescription = null, Modifier.size(Dimens.icon), tint = color)

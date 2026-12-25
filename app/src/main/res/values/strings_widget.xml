@@ -8,4 +8,19 @@
     <string name="widget_water_reached">Atteint</string>
     <string name="widget_water_add">+%1$s</string>
     <string name="widget_water_add_description">Ajouter un verre de %1$s</string>
+
+    <string name="widget_today_label">Aujourd\'hui</string>
+    <string name="widget_today_description">Ta mascotte, ta série, tes objectifs du jour, et les gestes les plus fréquents en un tap</string>
+    <string name="widget_today_count">%1$d/%2$d</string>
+    <string name="widget_today_count_long">%1$d/%2$d objectifs</string>
+    <string name="widget_today_count_description">%1$d objectifs atteints sur %2$d</string>
+    <string name="widget_today_ring">%1$s\u00A0: %2$s</string>
+    <string name="widget_today_ring_percent">%1$d\u00A0%%</string>
+    <string name="widget_today_plus">+</string>
+    <string name="widget_today_add_glass">Ajouter un verre d\'eau</string>
+    <string name="widget_today_add_chapter">Ajouter un chapitre</string>
+    <string name="widget_today_complete_session">Marquer la séance comme faite</string>
+    <string name="widget_today_session_done">Séance</string>
+    <string name="widget_today_rest">Repos</string>
+    <string name="widget_today_unavailable">Touche pour ouvrir Saime</string>
 </resources>

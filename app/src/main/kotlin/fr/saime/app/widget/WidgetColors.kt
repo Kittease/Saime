@@ -17,6 +17,8 @@ object WidgetColors {
     val textMuted = token { it.textMuted }
     val sprout = token { it.sprout }
     val sproutDeep = token { it.sproutDeep }
+    val coral = token { it.coral }
+    val sun = token { it.sun }
     val outline = token { it.outline }
     val onAccent = token { it.onAccent }
 

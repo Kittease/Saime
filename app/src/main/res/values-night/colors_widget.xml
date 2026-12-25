@@ -6,4 +6,6 @@
     <color name="widget_sprout">#62C47F</color>
     <color name="widget_sprout_deep">#3B9A5B</color>
     <color name="widget_outline">#2F4337</color>
+    <color name="widget_coral">#FF8377</color>
+    <color name="widget_sun">#FFD166</color>
 </resources>

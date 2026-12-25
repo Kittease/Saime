@@ -97,4 +97,14 @@ class TodayBoardTest {
         listOf(GoalId.STEPS, GoalId.SCREEN_TIME, GoalId.SLEEP_DURATION, GoalId.BEDTIME)
             .forEach { assertNull(goal(it, PENDING).quickAction) }
     }
+
+    @Test
+    fun `l'anneau suit l'etat avant la progression`() {
+        fun fill(status: GoalStatus) = goal(GoalId.BEDTIME, status).copy(ratio = 0.25f).ringFill
+        assertEquals(1f, fill(MET))
+        assertEquals(1f, fill(MISSED))
+        assertEquals(0.25f, fill(PENDING))
+        assertEquals(0.25f, fill(ON_TRACK))
+        assertEquals(0f, fill(UNKNOWN))
+    }
 }

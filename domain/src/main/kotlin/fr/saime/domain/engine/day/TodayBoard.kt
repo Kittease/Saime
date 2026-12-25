@@ -48,6 +48,17 @@ val GoalProgress.isAchieved: Boolean
     get() = status == GoalStatus.MET || status == GoalStatus.ON_TRACK
 
 /**
+ * Part de l'anneau à remplir. Il suit d'abord l'état : le `ratio` d'un coucher réussi est nul, puisqu'il mesure la
+ * tolérance consommée. Atteint ou raté, il est plein.
+ */
+val GoalProgress.ringFill: Float
+    get() = when (status) {
+        GoalStatus.MET, GoalStatus.MISSED -> 1f
+        GoalStatus.PENDING, GoalStatus.ON_TRACK -> ratio
+        GoalStatus.UNKNOWN -> 0f
+    }
+
+/**
  * L'action rapide à proposer, s'il y en a une. On peut toujours boire ou lire davantage ; une séance ne se propose
  * que si elle est encore à faire.
  */

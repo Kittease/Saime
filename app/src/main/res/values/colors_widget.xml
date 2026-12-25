@@ -9,5 +9,13 @@
     <color name="widget_sprout_deep">#2E8B4E</color>
     <color name="widget_outline">#E8E2D5</color>
     <color name="widget_on_accent">#14201A</color>
+    <color name="widget_coral">#FF6B5E</color>
+    <color name="widget_sun">#FFC53D</color>
+    <color name="widget_steps">#4CAF6A</color>
+    <color name="widget_screen_time">#FF6B5E</color>
+    <color name="widget_reading">#F2A541</color>
+    <color name="widget_sport">#FF8A3D</color>
+    <color name="widget_sleep">#7B6CF6</color>
+    <color name="widget_bedtime">#5567D8</color>
     <color name="widget_water">#4DB6F5</color>
 </resources>

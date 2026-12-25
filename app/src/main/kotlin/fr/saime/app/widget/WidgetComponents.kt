@@ -48,6 +48,19 @@ fun WidgetCard(onClick: Action, content: @Composable () -> Unit) {
 /** Le bouton principal de l'application, avec sa tranche ; un widget ne peut pas l'écraser à l'appui. */
 @Composable
 fun WidgetButton(text: String, description: String, onClick: Action, modifier: GlanceModifier = GlanceModifier) {
+    WidgetButton(description, onClick, modifier) {
+        Text(text, maxLines = 1, style = widgetText(WidgetColors.onAccent, 14))
+    }
+}
+
+/** Le même, avec un contenu libre, à dessiner en [WidgetColors.onAccent]. */
+@Composable
+fun WidgetButton(
+    description: String,
+    onClick: Action,
+    modifier: GlanceModifier = GlanceModifier,
+    content: @Composable () -> Unit,
+) {
     Box(
         modifier = modifier
             .background(WidgetColors.sproutDeep)
@@ -62,9 +75,8 @@ fun WidgetButton(text: String, description: String, onClick: Action, modifier: G
                 .background(WidgetColors.sprout)
                 .cornerRadius(Dimens.buttonCorner),
             contentAlignment = Alignment.Center,
-        ) {
-            Text(text, maxLines = 1, style = widgetText(WidgetColors.onAccent, 14))
-        }
+            content = content,
+        )
     }
 }
 
