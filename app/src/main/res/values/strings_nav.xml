@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Onglets, rubriques de réglages et écrans provisoires. -->
+<!-- Onglets, rubriques de réglages et titres de page. -->
 <resources>
     <string name="nav_tab_today">Aujourd\'hui</string>
     <string name="nav_tab_journey">Parcours</string>
@@ -19,7 +19,5 @@
     <string name="settings_data_title">Export et import</string>
     <string name="settings_data_summary">Sauvegarde et restaure tes données</string>
 
-    <!-- Provisoire : à retirer avec les écrans concernés. -->
-    <string name="nav_provisional">Bientôt ici</string>
     <string name="nav_recap_title">Semaine du %1$s</string>
 </resources>

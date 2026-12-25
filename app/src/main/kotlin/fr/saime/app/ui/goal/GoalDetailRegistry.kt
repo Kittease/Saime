@@ -2,10 +2,6 @@ package fr.saime.app.ui.goal
 
 import androidx.compose.runtime.Composable
 import dagger.MapKey
-import dagger.Module
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
-import dagger.multibindings.Multibinds
 import fr.saime.app.ui.nav.AppNavigator
 import fr.saime.domain.model.GoalId
 import javax.inject.Inject
@@ -31,17 +27,10 @@ fun interface GoalDetailScreen {
 @Retention(AnnotationRetention.RUNTIME)
 annotation class GoalKey(val value: GoalId)
 
-/** Donne l'écran fourni par un objectif, ou l'écran provisoire s'il n'en fournit pas encore. */
+/** Donne l'écran fourni par un objectif ; chacun doit en fournir un. */
 class GoalDetailRegistry @Inject constructor(
     private val screens: Map<GoalId, @JvmSuppressWildcards GoalDetailScreen>,
 ) {
-    fun screenFor(goal: GoalId): GoalDetailScreen = screens[goal] ?: DefaultGoalDetailScreen
+    fun screenFor(goal: GoalId): GoalDetailScreen = screens.getValue(goal)
 }
 
-@Module
-@InstallIn(SingletonComponent::class)
-interface GoalDetailModule {
-    /** Déclare la table, pour que le graphe compile même quand aucun objectif n'y est inscrit. */
-    @Multibinds
-    fun screens(): Map<GoalId, GoalDetailScreen>
-}
