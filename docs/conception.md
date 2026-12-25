@@ -17,7 +17,7 @@ Ce document est la référence produit. L'architecture et les contrats de code s
 | Périmètre | Les 7 objectifs ci-dessous, chacun activable et réglable ; pas de création d'objectif libre en V1, mais un moteur générique pour en ajouter ensuite |
 | Série | Deux niveaux : une série globale (journée validée à partir de 5 objectifs sur 7) et une série par objectif |
 | Sport | Cycle séquentiel ; les séances vues par la montre sont proposées, jamais validées en silence |
-| Sommeil | Deux objectifs distincts (durée, heure de coucher) ; la nuit compte pour le jour du réveil |
+| Sommeil | Deux objectifs distincts : la durée compte pour le jour du réveil, l'heure d'endormissement pour la journée qui se termine, même passé minuit |
 | Temps d'écran | Mode « actif » : bannière et compte à rebours quand une application suivie est ouverte ; pas de blocage |
 | Notifications, ludification | Tranchées par l'orchestrateur après recherche (sections 5 et 6) |
 | Widgets | « Aujourd'hui » 4×2 et « Verre d'eau » 2×1 |
@@ -46,11 +46,15 @@ Un objectif désactivé disparaît de l'écran et ne compte plus dans la journé
 - `MET` : atteint.
 - `ON_TRACK` : propre au temps d'écran, « sous la limite pour l'instant ». Il compte comme atteint
   pendant la journée et devient `MET` à la clôture (section 3).
-- `MISSED` : raté. Immédiat pour le temps d'écran (limite dépassée), le coucher et le sommeil (la nuit
-  mesurée est finie, une sieste ne la rattrape pas) ; pour les autres, c'est ce que deviennent `PENDING` et
-  `UNKNOWN` à la clôture de la journée. Une nuit sous la cible s'affiche « Nuit trop courte » plutôt que « Raté ».
+- `MISSED` : raté. Immédiat pour le temps d'écran (limite dépassée) et le sommeil (la nuit mesurée est finie, une
+  sieste ne la rattrape pas) ; pour les autres, c'est ce que deviennent `PENDING` et `UNKNOWN` à la clôture de la
+  journée. Une nuit sous la cible s'affiche « Nuit trop courte » plutôt que « Raté ».
 - `UNKNOWN` : donnée automatique pas encore reçue (par exemple la nuit pas encore synchronisée).
   Compte comme non atteint tant que la donnée manque.
+
+Le **coucher** suit son propre calendrier, parce qu'il ne se connaît que le lendemain : `PENDING` toute la journée (« à
+venir ce soir »), jamais raté d'avance ; `UNKNOWN` après minuit, tant que la nuit n'est pas reçue, même si la journée est
+clôturée ; puis `MET` ou `MISSED` (§3.3).
 
 ### 2.2 Règles par objectif
 
@@ -76,11 +80,28 @@ suivie, l'objectif ne compte pas.
   cardio ? ») que l'utilisateur accepte ou écarte en un tap. Acceptée, elle remplace la séance du même type déjà
   notée à la main ce jour-là.
 
-**Sommeil et coucher.** La nuit qui se termine le matin du jour J compte pour J. La durée est le temps
-endormi de la nuit principale, sans les éveils ; deux sessions séparées d'une heure au plus forment une même nuit,
-et les siestes ne comptent pas. Le coucher est l'heure de début de cette nuit ; il est réussi jusqu'à l'heure cible
-plus la tolérance. L'utilisateur peut saisir ou corriger l'heure du coucher et celle du réveil : la durée est alors
-tout l'écart entre les deux. Une saisie manuelle l'emporte sur la donnée automatique.
+**Sommeil et coucher.** Une même nuit, du soir de J au matin de J+1, compte pour deux journées :
+- sa **durée** compte pour **J+1**, le jour du réveil ;
+- son **heure d'endormissement** compte pour **J**, la journée qui se termine, avant comme après minuit.
+
+Exemple : une nuit de 2 h 45 à 8 h 20 le 25 décembre donne 5 h 35 de sommeil au 25, et un coucher à 2 h 45 au 24, raté si
+le coucher visé est 23 h.
+
+La durée est le temps endormi de la nuit principale, sans les éveils ; deux sessions séparées d'une heure au plus forment
+une même nuit, et les siestes ne comptent pas. Le coucher est l'heure de début de cette nuit ; il est réussi jusqu'à
+l'heure cible plus la tolérance. La comparaison porte sur la soirée, de midi à midi, et non sur l'heure d'horloge : 0 h 10
+vient après 23 h 15, et 23 h 40 est à l'heure pour une cible de 0 h 30. Une nuit de changement d'heure se juge à l'heure
+lue sur l'horloge.
+
+L'utilisateur peut saisir ou corriger l'heure du coucher et celle du réveil : la durée est alors tout l'écart entre les
+deux. Une saisie manuelle l'emporte sur la donnée automatique.
+
+Cas limites :
+- le premier jour, la nuit d'avant donne sa durée ; son coucher n'a pas de journée et ne compte pas ;
+- nuit blanche : sans nuit, le coucher est raté à la clôture du lendemain ;
+- plusieurs nuits le même jour : seule la principale compte, pour la durée comme pour le coucher ;
+- le coucher se juge avec les réglages de sa journée : le désactiver ou changer l'heure visée le lendemain n'y touche pas ;
+- une journée en pause ne compte pas pour la série, mais son coucher à l'heure rapporte son XP.
 
 **Hydratation.** Chaque tap ajoute un verre (25 cL, réglable de 10 à 100 cL). Le dernier verre peut être annulé.
 
@@ -89,6 +110,10 @@ tout l'écart entre les deux. Une saisie manuelle l'emporte sur la donnée autom
 Les saisies manuelles d'aujourd'hui et d'hier sont modifiables. Les jours plus anciens sont en lecture seule.
 Les données automatiques d'hier sont relues à chaque rafraîchissement (une synchro tardive de la montre
 peut encore valider la veille).
+
+Le coucher d'hier est celui de la nuit qui vient de finir : il se corrige aujourd'hui. Corriger la nuit d'avant change
+sa durée, qui compte pour hier, mais pas son coucher, qui compte pour avant-hier. De même, une nuit reçue deux jours plus
+tard donne encore sa durée, plus son coucher.
 
 ## 3. La journée et la série
 
@@ -115,6 +140,7 @@ Résultat d'une journée clôturée :
 
 La journée en cours ne casse jamais la série : on affiche la série acquise jusqu'à hier, plus 1 si
 aujourd'hui est déjà validée. Tant qu'elle ne l'est pas, et hors pause, une série d'au moins 1 est « en danger ».
+Avant minuit, le coucher du soir compte parmi les objectifs encore possibles.
 Une journée validée grâce au temps d'écran « sous la limite » peut encore se perdre avant minuit : la série, le gel
 gagné et la réparation suivent.
 
@@ -135,9 +161,32 @@ série et n'envoient aucun rappel ; ce qui y est atteint rapporte quand même so
 ### 3.2 Séries par objectif
 
 Nombre de jours consécutifs où l'objectif est atteint. Pas de gel ni de réparation ; un jour en pause ou sans
-l'objectif est ignoré. Elles sont toujours
+l'objectif est ignoré, comme un coucher pas encore connu. Elles sont toujours
 affichées à côté du record et du taux de réussite sur les 30 jours d'avant aujourd'hui, pour qu'une rupture ne
 montre jamais un zéro tout seul. Un objectif déjà raté dans la journée montre son record, plus sa série.
+
+### 3.3 Le coucher de la veille
+
+À minuit, la journée J est clôturée sans son coucher. Son verdict est **provisoire** jusqu'à ce que la nuit soit reçue ou
+saisie, et au plus tard jusqu'à la clôture de J+1 : sans nuit, le coucher de J est alors raté.
+
+- **Le coucher peut encore valider J** (il manque exactement un objectif) : le verdict **attend**. J n'est ni validée ni
+  ratée, la série reste à sa valeur d'avant J, aucun gel n'est consommé, aucune perte n'est annoncée, et le « retour
+  gagnant » de J+1 n'est pas compté. Si J+1 est validée entre-temps, son XP compte tout de suite, mais la série, le gel et
+  la célébration de J+1 attendent le verdict de J : ils en dépendent.
+- **J est déjà validée** : elle l'est pour de bon, et avance la série dès la veille au soir. Seule la journée parfaite
+  attend, sans qu'aucun coffre soit annoncé comme refusé.
+- **Il manque deux objectifs ou plus** : le coucher n'y changerait rien. J est ratée, gelée ou perdue dès minuit.
+
+Quand la nuit arrive, le calcul est rejoué : J devient validée, parfaite ou ratée, avec sa série, son XP, son coffre et sa
+célébration, une seule fois. L'XP ne peut qu'augmenter pendant l'attente. La journée parfaite ne se confirme donc jamais
+avant le lendemain matin quand l'objectif coucher est actif.
+
+**Historique d'avant ce changement.** Jusqu'à la version 0.2.0, le coucher comptait pour le jour du réveil. Au premier
+rafraîchissement qui suit la mise à jour (ou l'import d'un ancien export), chaque journée clôturée est rejugée avec le
+coucher de la nuit suivante : une journée passée peut devenir validée, parfaite ou ratée, et la série est rejouée. Ce qui
+était acquis reste : les badges et les coffres sont gardés, et un bonus d'XP ou un gel compense exactement ce que le rejeu
+retirerait. Rien n'est annoncé pour ces journées, sauf un coffre ou un badge gagné.
 
 ## 4. XP, niveaux, coffres, badges
 
@@ -149,7 +198,8 @@ montre jamais un zéro tout seul. Un objectif déjà raté dans la journée mont
 - le tout doublé un jour de « retour gagnant ».
 
 L'XP du temps d'écran et l'XP partiel ne sont comptés qu'à la clôture. Les bonus +20 et +30 attendent aussi la
-clôture s'ils ne tiennent que grâce au temps d'écran. L'XP ne baisse jamais par punition.
+clôture s'ils ne tiennent que grâce au temps d'écran. L'XP du coucher arrive avec la nuit, le lendemain, et compte pour la
+journée qui s'est terminée. L'XP ne baisse jamais par punition.
 
 **Bonus ponctuels** : 20 XP à la fin de l'accueil (« graine plantée », pour ne pas démarrer à zéro),
 contenu des coffres.
@@ -168,7 +218,8 @@ L'écran montre toujours « plus que X XP ». Le niveau donne le stade de la pla
 | 25 et plus | Arbre fruitier | le feuillage et ses cinq fruits |
 
 **Coffre.** Une journée parfaite donne un coffre, disponible le lendemain (la journée n'est
-confirmée parfaite qu'à minuit). Contenu tiré d'un hasard reproductible (graine = la date) :
+confirmée parfaite qu'à minuit, ou à la réception de la nuit si l'objectif coucher est actif). Contenu tiré d'un hasard
+reproductible (graine = la date) :
 70 % 10 à 30 XP, 20 % 31 à 50 XP, 10 % un gel (50 XP si le stock est plein).
 
 **Badges.**
@@ -246,15 +297,16 @@ seule, textes variés, jamais de rappel pour un objectif déjà atteint, retrait
 | `ANCHOR_SPORT` | 30 min avant l'heure habituelle de sport (18 h 00 par défaut) | Séance due et non faite | Séance faite |
 | `BEHIND_WATER` | 15 h 00 | Eau < 50 % | +1 verre |
 | `BEHIND_STEPS` | 17 h 00 | Pas < 50 % (seulement si `BEHIND_WATER` n'est pas parti) | — |
-| `STREAK_SAVER` | 21 h 00 | Journée non validée mais encore validable, ou perdue mais couverte par un gel ; cite le chemin le plus court (« 2 verres d'eau + 1 chapitre, et la journée est validée ») | Jusqu'à 3, selon le chemin |
-| `WIND_DOWN` | 45 min avant l'heure de coucher visée | Objectif coucher actif | — |
+| `STREAK_SAVER` | 21 h 00 | Journée non validée mais encore validable, ou perdue mais couverte par un gel ; cite le chemin le plus court (« 2 verres d'eau + 1 chapitre, et la journée est validée »), coucher du soir compris (« 1 coucher avant 23 h 15 ») | Jusqu'à 3, selon le chemin |
+| `WIND_DOWN` | 45 min avant l'heure de coucher visée | Objectif coucher actif ; il s'agit du coucher de la journée en cours | — |
 | `WEEKLY_RECAP` | Dimanche 19 h 00 | Toujours | — |
 | `FAREWELL` | 45 min après l'heure de lever | Après 7 jours sans interaction (6.4) | — |
 | `FRESH_START` | Lundi 9 h 00 | Après un retrait complet (6.4) | — |
 
 L'eau, les pas, la série, le bilan et le nouveau départ bougent de ±10 min d'un jour à l'autre. L'heure habituelle
 demande au moins 3 jours d'historique, sinon c'est celle par défaut. `STREAK_SAVER` et `WIND_DOWN` sont avancés juste
-avant le silence s'ils y tombent de peu. `FAREWELL` est le seul type qui ne se coupe pas dans les réglages.
+avant le silence s'ils y tombent de peu. Dans le chemin le plus court, le coucher vient après les gestes de 25 min au plus,
+qui se notent tout de suite, et avant une séance ; passé l'heure limite, il n'est plus proposé. `FAREWELL` est le seul type qui ne se coupe pas dans les réglages.
 
 ### 6.3 Textes
 
@@ -321,7 +373,8 @@ bandeau. Plein écran pour : journée validée (la flamme prend +1), journée pa
 palier de série, série réparée, gel gagné, gel consommé, et lendemain d'une série perdue (sans reproche).
 
 **Bilan hebdomadaire.** Dimanche soir : semaine comparée à la précédente pour chaque objectif, objectif
-le plus faible, et un plan « si… alors… » à choisir pour la semaine suivante, rappelé le lundi sur Aujourd'hui.
+le plus faible, et un plan « si… alors… » à choisir pour la semaine suivante, rappelé le lundi sur Aujourd'hui. Le coucher du
+dimanche n'arrive que lundi matin : dimanche soir, il ne compte ni pour ni contre, et le bilan se complète le lendemain.
 
 ## 8. Widgets
 
