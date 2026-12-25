@@ -125,6 +125,7 @@ class UserActionsTest {
             sport.addSession(SportStepType.CARDIO, date = dayBefore),
             sport.removeSession(old),
             sport.acceptSuggestion("hc-1"),
+            sport.completeDueSession(dayBefore),
             night.saveNight(sleepMinutes = 480, date = dayBefore),
             night.clearCorrection(dayBefore),
         )
@@ -201,6 +202,20 @@ class UserActionsTest {
     }
 
     @Test
+    fun `séance faite pour hier suit l'étape d'hier et fait avancer celle d'aujourd'hui`() = runTest {
+        refreshDay()
+        assertEquals(0, player.get().sportPosition)
+
+        val done = sport.completeDueSession(yesterday)
+
+        assertEquals(SportStepType.CARDIO.name, entries.getDay(yesterday).single().meta[EntryMeta.TYPE])
+        assertEquals(1, done.applied.player.sportPosition)
+        assertIs<ActionResult.Unchanged>(sport.completeDueSession(yesterday))
+        assertEquals(1, entries.getDay(yesterday).size)
+        assertEquals(emptyList(), entries.getDay(today))
+    }
+
+    @Test
     fun `séance faite un jour de repos n'enregistre rien`() = runTest {
         refreshDay()
         player.update { it.copy(sportPosition = 2) }
@@ -264,6 +279,69 @@ class UserActionsTest {
         assertEquals(suggestion().startedAt, session.at)
         assertEquals(mapOf(EntryMeta.TYPE to SportStepType.STRENGTH.name), session.meta)
         assertEquals(emptyList(), suggestions.observePending(yesterday).first())
+    }
+
+    @Test
+    fun `la séance de la montre remplace celle du même type notée à la main`() = runTest {
+        suggestions.addIfNew(suggestion())
+        sport.addSession(SportStepType.CARDIO, durationMinutes = 20)
+        sport.addSession(SportStepType.STRENGTH, durationMinutes = 45)
+
+        assertEquals(2.0, sport.acceptSuggestion("hc-1").goal(GoalId.SPORT).value)
+
+        val sessions = entries.getDay(today).associateBy { it.meta[EntryMeta.TYPE] }
+        val strength = sessions.getValue(SportStepType.STRENGTH.name)
+        assertEquals("hc-1", strength.key)
+        assertEquals(32.0, strength.value)
+        assertEquals(suggestion().startedAt, strength.at)
+        assertEquals(20.0, sessions.getValue(SportStepType.CARDIO.name).value)
+    }
+
+    @Test
+    fun `une séance de la montre ne remplace que la saisie la plus proche, jamais une autre séance de la montre`() =
+        runTest {
+            suggestions.addIfNew(suggestion())
+            suggestions.addIfNew(suggestion().copy(id = "hc-2"))
+            clock.set(today.atTime(8, 10))
+            sport.addSession(SportStepType.STRENGTH, durationMinutes = 1)
+            clock.set(today.atTime(19, 0))
+            sport.addSession(SportStepType.STRENGTH, durationMinutes = 2)
+
+            sport.acceptSuggestion("hc-1")
+            assertEquals(listOf(32.0, 2.0), entries.getDay(today).map { it.value })
+
+            sport.acceptSuggestion("hc-2")
+            assertEquals(setOf<String?>("hc-1", "hc-2"), entries.getDay(today).map { it.key }.toSet())
+
+            suggestions.addIfNew(suggestion().copy(id = "hc-3"))
+            sport.acceptSuggestion("hc-3")
+            assertEquals(3, entries.getDay(today).size)
+        }
+
+    @Test
+    fun `une séance notée un autre jour n'est pas remplacée`() = runTest {
+        suggestions.addIfNew(suggestion(yesterday))
+        sport.addSession(SportStepType.STRENGTH, durationMinutes = 45)
+
+        sport.acceptSuggestion("hc-1")
+
+        assertEquals(45.0, entries.getDay(today).single().value)
+        assertEquals("hc-1", entries.getDay(yesterday).single().key)
+    }
+
+    @Test
+    fun `le type choisi l'emporte sur le type proposé, et décide de la saisie remplacée`() = runTest {
+        suggestions.addIfNew(suggestion())
+        sport.addSession(SportStepType.STRENGTH, durationMinutes = 45)
+        sport.completeDueSession()
+
+        sport.acceptSuggestion("hc-1", SportStepType.CARDIO)
+
+        assertEquals(
+            mapOf(SportStepType.CARDIO.name to 32.0, SportStepType.STRENGTH.name to 45.0),
+            entries.getDay(today).associate { it.meta.getValue(EntryMeta.TYPE) to it.value },
+        )
+        assertFailsWith<IllegalArgumentException> { sport.acceptSuggestion("hc-1", SportStepType.REST) }
     }
 
     @Test

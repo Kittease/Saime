@@ -1,6 +1,7 @@
 package fr.saime.domain.usecase
 
 import fr.saime.domain.engine.sport.SportCycleEngine
+import fr.saime.domain.engine.sport.sportCycleOn
 import fr.saime.domain.model.Entry
 import fr.saime.domain.model.EntryMeta
 import fr.saime.domain.model.EntrySource
@@ -13,6 +14,7 @@ import fr.saime.domain.repo.PlayerRepository
 import fr.saime.domain.repo.SettingsRepository
 import fr.saime.domain.repo.SuggestionRepository
 import fr.saime.domain.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 
@@ -27,16 +29,17 @@ class SportActions(
     private val gesture: UserGesture,
 ) {
     /**
-     * « Séance faite » : enregistre une séance du type dû aujourd'hui. Sans effet un jour de repos, ou si cette
-     * séance est déjà faite : un double appui n'en crée pas deux.
+     * « Séance faite » : enregistre une séance du type dû ce jour-là. Sans effet un jour de repos, ou si cette séance
+     * est déjà faite : un double appui n'en crée pas deux.
      */
-    suspend fun completeDueSession(): ActionResult = gesture.perform {
+    suspend fun completeDueSession(date: LocalDate = clock.today()): ActionResult = gesture.performOn(date) {
         val today = clock.today()
         // Tant que la veille n'est pas clôturée, le cycle en est encore à l'étape d'hier.
         if (days.getDay(today) == null) refreshDay()
-        val dueStep = SportCycleEngine.dueStep(settings.get().sportCycle, player.get().sportPosition)
-        val alreadyDone = SportCycleEngine.evaluate(dueStep, entries.getDay(today)).advances
-        if (!alreadyDone) entries.put(session(dueStep, durationMinutes = 0, today, clock.now()))
+        val due = player.get().sportCycleOn(date, today, settings.get()) ?: return@performOn false
+        val dueStep = SportCycleEngine.dueStep(due.cycle, due.position)
+        val alreadyDone = SportCycleEngine.evaluate(dueStep, entries.getDay(date)).advances
+        if (!alreadyDone) entries.put(session(dueStep, durationMinutes = 0, date, clock.now()))
         !alreadyDone
     }
 
@@ -68,18 +71,42 @@ class SportActions(
         }
     }
 
-    /** Enregistre la séance vue par la montre. Sans effet si la suggestion a déjà reçu une réponse. */
-    suspend fun acceptSuggestion(id: String): ActionResult {
+    /**
+     * Enregistre la séance vue par la montre. Sans effet si la suggestion a déjà reçu une réponse.
+     *
+     * Si une séance du même type a déjà été notée à la main ce jour-là, c'est la même : celle de la montre la remplace,
+     * avec son heure et sa durée. S'il y en a plusieurs, elle remplace la plus proche dans le temps.
+     *
+     * @param type `CARDIO` ou `STRENGTH` ; `null` pour garder le type proposé, que la montre ne connaît pas toujours bien.
+     */
+    suspend fun acceptSuggestion(id: String, type: SportStepType? = null): ActionResult {
+        require(type != SportStepType.REST) { "Un repos n'est pas une séance" }
         val suggestion = suggestions.get(id)?.takeIf { it.status == SuggestionStatus.PENDING }
             ?: return gesture.perform { false }
         return gesture.performOn(suggestion.date) {
+            val accepted = session(
+                type ?: suggestion.type,
+                suggestion.durationMinutes,
+                suggestion.date,
+                suggestion.startedAt,
+                key = id,
+            )
             // La séance d'abord : une interruption entre les deux laisse la suggestion en attente, et la clé empêche
             // de créer la séance deux fois.
-            entries.put(
-                session(suggestion.type, suggestion.durationMinutes, suggestion.date, suggestion.startedAt, key = id),
-            )
+            entries.put(accepted.copy(id = entries.getDay(suggestion.date).replacedBy(accepted)?.id ?: 0))
             suggestions.resolve(id, SuggestionStatus.ACCEPTED)
         }
+    }
+
+    /** La saisie manuelle que [accepted] remplace, s'il y en a une. */
+    private fun List<Entry>.replacedBy(accepted: Entry): Entry? {
+        if (any { it.goal == GoalId.SPORT && it.key == accepted.key }) return null
+        return filter {
+            it.goal == GoalId.SPORT &&
+                it.source == EntrySource.MANUAL &&
+                it.key == null &&
+                it.meta[EntryMeta.TYPE] == accepted.meta[EntryMeta.TYPE]
+        }.minByOrNull { Duration.between(it.at, accepted.at).abs() }
     }
 
     suspend fun dismissSuggestion(id: String): ActionResult = gesture.perform {
