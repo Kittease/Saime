@@ -38,6 +38,7 @@ Paquets de `:domain` (`fr.saime.domain`) :
 | `engine.settings` | Changements des objectifs, du rythme et de la pause : crans, bornes, refus |
 | `engine.journey` | Écran Parcours : calendrier, prochain gel, engagement, bilans passés |
 | `backup` | Fichier d'export : contenu, lecture stricte, aperçu avant import |
+| `engine.checkup` | État des autorisations et des sources, et ce qui ne va pas |
 | `usecase` | Actions de l'utilisateur et rafraîchissement de la journée |
 
 Paquets de `:app` (`fr.saime.app`) :
@@ -370,6 +371,13 @@ des siestes : un sommeil commencé après midi et fini avant minuit, ou commenc�
 qui ne recrée jamais une séance déjà connue, acceptée ou écartée comprise. `exerciseKind` classe chaque type de Health
 Connect en cardio ou renfo et lui donne son nom (`strings_exercise.xml`). « Autre » est proposé en renfo, sans nom : Mi
 Fitness y range surtout des exercices de salle. La respiration guidée n'est pas du sport.
+
+### État des autorisations et des sources
+
+Page `settings/sources` : `PhoneCheck.read()` lit le téléphone et rend des `CheckFacts`, `Checkup.of(facts, now)` en tire l'état
+de chaque élément et la raison d'un mauvais état. Ce que l'application ne peut pas lire est `UNVERIFIABLE`, jamais `OK`. Une montre
+silencieuse depuis plus de 2 h est `LATE`, sans compter parmi les points à corriger. `PhoneScreens` ouvre les écrans de réglage
+de HyperOS, avec la fiche système de l'application en secours ; `MiFitnessGuideSheet` est le guide Mi Fitness.
 
 ### État du jour
 
