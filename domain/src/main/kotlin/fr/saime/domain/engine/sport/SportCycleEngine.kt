@@ -3,8 +3,10 @@ package fr.saime.domain.engine.sport
 import fr.saime.domain.model.Entry
 import fr.saime.domain.model.EntryMeta
 import fr.saime.domain.model.GoalId
+import fr.saime.domain.model.PausePeriod
 import fr.saime.domain.model.SportCycle
 import fr.saime.domain.model.SportStepType
+import java.time.LocalDate
 
 /** Avancement dans le cycle : `sportPosition` et `sportCyclesCompleted` de l'état du joueur. */
 data class SportCycleState(
@@ -22,6 +24,9 @@ data class SportDayResult(
     /** Le cycle passe à l'étape suivante à la clôture : jour de repos, ou séance du type dû. */
     val advances: Boolean,
 )
+
+/** Ce que le cycle prévoit pour un jour à venir ; [step] est `null` un jour de pause, où le cycle n'avance pas. */
+data class PlannedStep(val date: LocalDate, val step: SportStepType?)
 
 /** Le cycle de sport, qui avance étape par étape et non selon le calendrier (conception §2.2). */
 object SportCycleEngine {
@@ -70,6 +75,31 @@ object SportCycleEngine {
      */
     fun closeAll(cycle: SportCycle, state: SportCycleState, days: List<List<Entry>>): SportCycleState =
         days.fold(state) { current, entries -> close(cycle, current, entries) }
+
+    /**
+     * Les [days] prochains jours à partir de [today], où l'étape à [position] est due, si chaque séance est faite à
+     * temps.
+     */
+    fun preview(
+        cycle: SportCycle,
+        position: Int,
+        today: LocalDate,
+        days: Int = PREVIEW_DAYS,
+        pause: PausePeriod? = null,
+    ): List<PlannedStep> {
+        var current = cycle.inBounds(position)
+        return List(days) { day ->
+            val date = today.plusDays(day.toLong())
+            if (pause != null && date in pause) {
+                PlannedStep(date, step = null)
+            } else {
+                PlannedStep(date, dueStep(cycle, current)).also { current = cycle.inBounds(current + 1) }
+            }
+        }
+    }
+
+    /** Deux semaines. */
+    const val PREVIEW_DAYS = 14
 
     private fun SportCycle.inBounds(position: Int): Int = if (position in steps.indices) position else 0
 }

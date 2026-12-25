@@ -1,5 +1,7 @@
 package fr.saime.domain.usecase
 
+import fr.saime.domain.engine.sport.CycleEdit
+import fr.saime.domain.engine.sport.DayCycle
 import fr.saime.domain.engine.sport.SportCycleEngine
 import fr.saime.domain.engine.sport.sportCycleOn
 import fr.saime.domain.model.Entry
@@ -17,6 +19,8 @@ import fr.saime.domain.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class SportActions(
     private val clock: Clock,
@@ -28,14 +32,16 @@ class SportActions(
     private val refreshDay: RefreshDay,
     private val gesture: UserGesture,
 ) {
+    /** Le cycle et sa position sont dans deux dépôts : un changement les lit et les écrit ensemble. */
+    private val cycleLock = Mutex()
+
     /**
      * « Séance faite » : enregistre une séance du type dû ce jour-là. Sans effet un jour de repos, ou si cette séance
      * est déjà faite : un double appui n'en crée pas deux.
      */
     suspend fun completeDueSession(date: LocalDate = clock.today()): ActionResult = gesture.performOn(date) {
         val today = clock.today()
-        // Tant que la veille n'est pas clôturée, le cycle en est encore à l'étape d'hier.
-        if (days.getDay(today) == null) refreshDay()
+        ensureYesterdayClosed()
         val due = player.get().sportCycleOn(date, today, settings.get()) ?: return@performOn false
         val dueStep = SportCycleEngine.dueStep(due.cycle, due.position)
         val alreadyDone = SportCycleEngine.evaluate(dueStep, entries.getDay(date)).advances
@@ -111,6 +117,26 @@ class SportActions(
 
     suspend fun dismissSuggestion(id: String): ActionResult = gesture.perform {
         suggestions.resolve(id, SuggestionStatus.DISMISSED)
+    }
+
+    /**
+     * Change le cycle ou son étape due, dès aujourd'hui. La journée d'hier garde le cycle qu'elle avait. Sans effet si
+     * le changement est refusé.
+     */
+    suspend fun editCycle(edit: CycleEdit): ActionResult = gesture.perform {
+        ensureYesterdayClosed()
+        cycleLock.withLock {
+            val before = DayCycle(settings.get().sportCycle, player.get().sportPosition)
+            val after = edit.applyTo(before)
+            if (after.cycle != before.cycle) settings.update { it.copy(sportCycle = after.cycle) }
+            if (after.position != before.position) player.update { it.copy(sportPosition = after.position) }
+            after != before
+        }
+    }
+
+    /** Tant que la veille n'est pas clôturée, le cycle en est encore à l'étape d'hier. */
+    private suspend fun ensureYesterdayClosed() {
+        if (days.getDay(clock.today()) == null) refreshDay()
     }
 
     private fun session(

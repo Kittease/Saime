@@ -1,6 +1,7 @@
 package fr.saime.domain.usecase
 
 import fr.saime.domain.engine.mascot.MascotSituation
+import fr.saime.domain.engine.sport.CycleEdit
 import fr.saime.domain.engine.xp.ChestEngine
 import fr.saime.domain.model.Celebration
 import fr.saime.domain.model.Chest
@@ -16,7 +17,9 @@ import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.GoalProgress
 import fr.saime.domain.model.GoalStatus
 import fr.saime.domain.model.MascotMood
+import fr.saime.domain.model.ProgressDetail
 import fr.saime.domain.model.Settings
+import fr.saime.domain.model.SportCycle
 import fr.saime.domain.model.SportStepType
 import fr.saime.domain.model.Suggestion
 import fr.saime.domain.model.SuggestionStatus
@@ -264,6 +267,64 @@ class UserActionsTest {
         durationMinutes = 32,
         type = SportStepType.STRENGTH,
     )
+
+    // --- Cycle de sport
+
+    private fun ActionResult.dueStep() = goal(GoalId.SPORT).detail[ProgressDetail.DUE_STEP]
+
+    @Test
+    fun `le cycle modifié s'applique dès aujourd'hui et garde l'étape due`() = runTest {
+        assertEquals("CARDIO", sport.editCycle(CycleEdit.Add(SportStepType.STRENGTH)).dueStep())
+        assertEquals("CARDIO", sport.editCycle(CycleEdit.Move(from = 3, to = 0)).dueStep())
+
+        assertEquals(
+            listOf(SportStepType.STRENGTH, SportStepType.CARDIO, SportStepType.STRENGTH, SportStepType.REST),
+            settings.get().sportCycle.steps,
+        )
+        assertEquals(1, player.get().sportPosition)
+    }
+
+    @Test
+    fun `reprendre à une étape la rend due aujourd'hui, et le reste après un rafraîchissement`() = runTest {
+        refreshDay()
+
+        assertEquals("STRENGTH", sport.editCycle(CycleEdit.ResumeAt(1)).dueStep())
+
+        refreshDay()
+        assertEquals(1, player.get().sportPosition)
+        assertEquals("REST", sport.editCycle(CycleEdit.ResumeAt(2)).dueStep())
+    }
+
+    @Test
+    fun `retirer la dernière étape restante est sans effet`() = runTest {
+        sport.editCycle(CycleEdit.Remove(2))
+        sport.editCycle(CycleEdit.Remove(1))
+
+        assertIs<ActionResult.Unchanged>(sport.editCycle(CycleEdit.Remove(0)))
+
+        assertEquals(SportCycle(listOf(SportStepType.CARDIO)), settings.get().sportCycle)
+    }
+
+    @Test
+    fun `changer le cycle après minuit clôture d'abord hier avec l'ancien`() = runTest {
+        refreshDay()
+        sport.completeDueSession()
+        clock.set(today.plusDays(1).atTime(0, 5))
+
+        assertEquals("STRENGTH", sport.editCycle(CycleEdit.Remove(0)).dueStep())
+
+        assertEquals("CARDIO", days.getDay(today)!!.goal(GoalId.SPORT).detail[ProgressDetail.DUE_STEP])
+        assertEquals(0, player.get().sportPosition)
+    }
+
+    @Test
+    fun `des changements simultanés ne s'écrasent pas`() = runTest {
+        withContext(Dispatchers.Default) {
+            List(10) { async { sport.editCycle(CycleEdit.Add(SportStepType.CARDIO)) } }.awaitAll()
+        }
+
+        assertEquals(13, settings.get().sportCycle.steps.size)
+    }
 
     @Test
     fun `accepter une suggestion crée une séance du type proposé, une seule fois`() = runTest {

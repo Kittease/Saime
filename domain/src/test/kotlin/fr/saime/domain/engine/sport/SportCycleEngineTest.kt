@@ -4,6 +4,7 @@ import fr.saime.domain.model.Entry
 import fr.saime.domain.model.EntryMeta
 import fr.saime.domain.model.EntrySource
 import fr.saime.domain.model.GoalId
+import fr.saime.domain.model.PausePeriod
 import fr.saime.domain.model.SportCycle
 import fr.saime.domain.model.SportStepType
 import fr.saime.domain.model.SportStepType.CARDIO
@@ -183,5 +184,44 @@ class SportCycleEngineTest {
         val days = listOf(listOf(session(CARDIO)), noSession, listOf(session(STRENGTH)), noSession)
         assertEquals(SportCycleState(0, 1), SportCycleEngine.closeAll(default, SportCycleState(), days))
         assertEquals(SportCycleState(), SportCycleEngine.closeAll(default, SportCycleState(), emptyList()))
+    }
+
+    // --- Aperçu
+
+    private val today = LocalDate.of(2026, 12, 25)
+
+    @Test
+    fun `l'aperçu déroule deux semaines de cycle à partir de l'étape due`() {
+        val preview = SportCycleEngine.preview(default, position = 1, today)
+
+        assertEquals(List(14) { today.plusDays(it.toLong()) }, preview.map { it.date })
+        assertEquals(List(14) { default.steps[(it + 1) % 3] }, preview.map { it.step })
+    }
+
+    @Test
+    fun `l'aperçu donne ce que donneraient des clôtures avec chaque séance faite`() {
+        val cycle = cycleOf(CARDIO, CARDIO, REST, STRENGTH, REST)
+        var state = SportCycleState(position = 3)
+        SportCycleEngine.preview(cycle, state.position, today).forEach { (_, step) ->
+            assertEquals(dueStep(cycle, state), step)
+            state = SportCycleEngine.close(cycle, state, listOf(session(STRENGTH), session(CARDIO)))
+        }
+    }
+
+    @Test
+    fun `l'aperçu saute les jours de pause sans perdre l'étape due`() {
+        val pause = PausePeriod(from = today.minusDays(3), until = today.plusDays(1))
+
+        assertEquals(
+            listOf(null, null, STRENGTH, REST, CARDIO),
+            SportCycleEngine.preview(default, position = 1, today, days = 5, pause).map { it.step },
+        )
+        assertTrue(SportCycleEngine.preview(default, 0, today, pause = PausePeriod(today)).all { it.step == null })
+    }
+
+    @Test
+    fun `l'aperçu d'un cycle vide ou raccourci ne plante pas`() {
+        assertTrue(SportCycleEngine.preview(cycleOf(), position = 4, today).all { it.step == REST })
+        assertEquals(CARDIO, SportCycleEngine.preview(default, position = 4, today).first().step)
     }
 }
