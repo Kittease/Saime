@@ -336,3 +336,19 @@ Une entrée de source `DEBUG` l'emporte sur les autres sources pour le même jou
   données). Les écrans sont vérifiés sur le téléphone, captures à l'appui.
 - Commandes : `./gradlew :domain:test`, `./gradlew :app:testDebugUnitTest`,
   `./gradlew :app:assembleDebug`, `./gradlew :app:lintDebug`, `./gradlew :app:installDebug`.
+
+## 10. Système de design
+
+- `SaimeTheme { … }` enveloppe chaque écran. Les couleurs et les animations se lisent dans
+  `SaimeTheme.colors` et `SaimeTheme.motion`, la typographie et les formes dans `MaterialTheme`, les
+  espacements et tailles dans `Spacing`, `Dimens` et `RingSize`. Pas de couleur ni de taille en dur.
+- Un texte posé sur une couleur vive (vert, corail, soleil) prend `colors.onAccent`, jamais du blanc :
+  il serait illisible. Les couleurs d'objectif (`goal.visuals.color`) ne servent pas au texte.
+- Un élément qui a une tranche s'appuie ; un élément sans tranche ne s'appuie pas, sauf les puces et le
+  bouton discret.
+- `SaimeTheme.motion` supprime les animations quand le système le demande : toute animation passe par lui.
+- Composants (`ui.components`) : `SaimeButton`, `SaimeCard`, `SaimeChip`, `SectionHeader`, `ProgressRing`,
+  `ProgressBar`, `DayGauge`, `XpBar`, `StreakBadge`, `GoalIcon`. Un nouveau composant public a son aperçu dans
+  la galerie, sinon un test échoue.
+- Galerie : `adb shell am start -S -n fr.saime.app/.debug.GalleryActivity --es page Boutons`. Une nouvelle
+  page est une ligne dans `galleryPages`, avec son contenu dans son propre fichier.
