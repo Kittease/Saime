@@ -16,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import fr.saime.app.data.usage.NoUsageAccess
 import fr.saime.app.widget.today.RunQuickAction
 import fr.saime.app.widget.today.TodayWidget
 import fr.saime.domain.engine.day.QuickAction
@@ -54,6 +55,9 @@ import org.robolectric.annotation.Config
 class TodayWidgetTest {
     @get:Rule
     val hilt = HiltAndroidRule(this)
+
+    @get:Rule
+    val noUsageAccess = NoUsageAccess()
 
     @Inject lateinit var widget: TodayWidget
     @Inject lateinit var settings: SettingsRepository
@@ -111,7 +115,7 @@ class TodayWidgetTest {
         val initials = (6L downTo 1L).map { clock.today().minusDays(it).dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.FRENCH) }
         assertEquals(
             listOf("0", "Encore 5") + initials +
-                listOf("Cardio", "Sport", "0", "chapitre", "0\u00A0L", "sur 2\u00A0L") + listOf("Accès", "?", "Accès", "Accès"),
+                listOf("Cardio", "Sport", "0", "chapitre", "0\u00A0L", "sur 2\u00A0L") + listOf("Accès", "Accès", "Accès", "Accès"),
             view.texts(),
         )
         assertEquals(4, view.measures().size)

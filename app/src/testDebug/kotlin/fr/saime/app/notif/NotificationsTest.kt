@@ -13,6 +13,7 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import fr.saime.app.MainActivity
+import fr.saime.app.data.usage.NoUsageAccess
 import fr.saime.app.debug.DebugActions
 import fr.saime.app.debug.DebugClock
 import fr.saime.domain.model.GoalId
@@ -54,6 +55,9 @@ import org.robolectric.shadows.ShadowLooper
 class NotificationsTest {
     @get:Rule
     val hilt = HiltAndroidRule(this)
+
+    @get:Rule
+    val noUsageAccess = NoUsageAccess()
 
     @Inject lateinit var debug: DebugActions
     @Inject lateinit var clock: DebugClock

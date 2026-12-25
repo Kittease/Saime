@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import fr.saime.app.data.usage.NoUsageAccess
 import fr.saime.app.debug.DebugActions
 import fr.saime.app.debug.DebugClock
 import fr.saime.app.ui.settings.data.DataOutcome
@@ -47,6 +48,9 @@ import org.robolectric.annotation.Config
 class BackupsTest {
     @get:Rule
     val hilt = HiltAndroidRule(this)
+
+    @get:Rule
+    val noUsageAccess = NoUsageAccess()
 
     @get:Rule
     val folder = TemporaryFolder()

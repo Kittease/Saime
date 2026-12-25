@@ -10,6 +10,7 @@ import app.cash.turbine.test
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import fr.saime.app.data.usage.NoUsageAccess
 import fr.saime.app.debug.DebugActions
 import fr.saime.app.notif.NotificationAccess
 import fr.saime.app.notif.NotificationCenter
@@ -48,6 +49,9 @@ import org.robolectric.annotation.Config
 class NotificationsSettingsViewModelTest {
     @get:Rule
     val hilt = HiltAndroidRule(this)
+
+    @get:Rule
+    val noUsageAccess = NoUsageAccess()
 
     @Inject lateinit var debug: DebugActions
     @Inject lateinit var settings: SettingsRepository

@@ -26,6 +26,7 @@ import androidx.work.testing.WorkManagerTestInitHelper
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import fr.saime.app.data.usage.NoUsageAccess
 import fr.saime.app.sync.TodayStateHolder
 import fr.saime.app.widget.water.AddGlass
 import fr.saime.app.widget.water.WaterWidget
@@ -60,6 +61,9 @@ import org.robolectric.shadows.ShadowAlarmManager.ScheduledAlarm
 class WaterWidgetTest {
     @get:Rule
     val hilt = HiltAndroidRule(this)
+
+    @get:Rule
+    val noUsageAccess = NoUsageAccess()
 
     @Inject lateinit var widget: WaterWidget
     @Inject lateinit var widgets: SaimeWidgets

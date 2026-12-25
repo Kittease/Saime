@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import fr.saime.app.data.usage.NoUsageAccess
 import fr.saime.app.debug.DebugActions
 import fr.saime.app.debug.DebugClock
 import javax.inject.Inject
@@ -31,6 +32,9 @@ import org.robolectric.annotation.Config
 class FocusDebugTest {
     @get:Rule
     val hilt = HiltAndroidRule(this)
+
+    @get:Rule
+    val noUsageAccess = NoUsageAccess()
 
     @Inject lateinit var actions: DebugActions
     @Inject lateinit var clock: DebugClock

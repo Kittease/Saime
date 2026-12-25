@@ -13,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import fr.saime.app.data.usage.NoUsageAccess
 import fr.saime.app.notif.FirstUnlockSource
 import fr.saime.app.notif.NotificationChannels
 import fr.saime.app.notif.WakeUpReceiver
@@ -43,6 +44,9 @@ import org.robolectric.shadows.ShadowLooper
 class WatchServiceTest {
     @get:Rule
     val hilt = HiltAndroidRule(this)
+
+    @get:Rule
+    val noUsageAccess = NoUsageAccess()
 
     @Inject lateinit var refreshDay: RefreshDay
     @Inject lateinit var settings: SettingsRepository

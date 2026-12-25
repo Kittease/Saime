@@ -7,6 +7,7 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import dagger.multibindings.StringKey
+import fr.saime.app.data.usage.NoUsageAccess
 import fr.saime.domain.model.Entry
 import fr.saime.domain.model.EntryMeta
 import fr.saime.domain.model.EntrySource
@@ -44,6 +45,9 @@ import org.robolectric.annotation.Config
 class DebugActionsTest {
     @get:Rule
     val hilt = HiltAndroidRule(this)
+
+    @get:Rule
+    val noUsageAccess = NoUsageAccess()
 
     @Inject lateinit var actions: DebugActions
     @Inject lateinit var clock: DebugClock

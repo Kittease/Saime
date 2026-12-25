@@ -9,6 +9,7 @@ import fr.saime.domain.engine.screentime.UsageEventType
 import fr.saime.domain.time.FixedClock.Companion.PARIS
 import java.time.Instant
 import java.time.LocalDateTime
+import org.junit.rules.ExternalResource
 import org.robolectric.Shadows.shadowOf
 
 internal const val INSTA = "com.instagram.android"
@@ -32,6 +33,15 @@ internal fun Context.setUsageAccess(granted: Boolean) {
 }
 
 internal fun context(): Context = ApplicationProvider.getApplicationContext()
+
+/**
+ * Retire l'accès aux statistiques d'usage, que Robolectric accorde d'office. Sans cette règle, un rafraîchissement
+ * lancé sous `runTest` lit le temps d'écran pendant que le délai maximal des sources s'écoule en temps virtuel :
+ * selon la machine, la mesure est écrite ou non, et le test qui compare des données échoue une fois sur deux.
+ */
+class NoUsageAccess : ExternalResource() {
+    override fun before() = context().setUsageAccess(granted = false)
+}
 
 /** Un journal d'usage en mémoire, qui note les lectures demandées. */
 internal class FakeUsageEventLog(var events: List<UsageEvent>? = emptyList()) : UsageEventLog {
