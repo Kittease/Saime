@@ -54,6 +54,10 @@ Règles sur le téléphone :
 - Tous les agents installent le même `fr.saime.app`. Les données de l'application peuvent venir du build
   d'un autre : pars d'un état connu avec les outils de debug (`docs/architecture.md`, « Outils de
   debug »), ou `adb shell pm clear fr.saime.app` si nécessaire.
+- Avant tout `adb shell input` (tap, touche retour, texte), vérifie que l'application au premier plan est
+  bien celle que tu vises (`adb shell dumpsys window | grep mCurrentFocus`), et après un tap, vérifie que
+  l'écran a changé avant d'enchaîner. Un tap peut se perdre : un script qui continue à l'aveugle envoie
+  ses touches dans une autre application du téléphone.
 - Regarde tes captures d'écran (outil Read) : une capture non regardée ne prouve rien.
 - Range les preuves dans `/Users/camercey/Documents/perso/saime/.recette/SAIME-N/` (hors git).
 
