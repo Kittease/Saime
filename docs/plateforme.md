@@ -185,7 +185,7 @@ Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
 - **Mise en veille** : `adb shell dumpsys deviceidle whitelist +fr.saime.app` ; depuis l'application,
   `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` [T].
 - **« Économie de batterie → Aucune restriction »** et **verrouillage dans les applications récentes** :
-  par l'interface uniquement [T].
+  par l'interface uniquement [T]. Le premier inscrit aussi Saime dans la liste blanche `deviceidle` [T].
 - Affichage flottant et sur écran verrouillé pour une application installée à la main : réglages par
   défaut inconnus [?]. À vérifier après installation :
   `adb shell am start -a android.settings.APP_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE fr.saime.app`.

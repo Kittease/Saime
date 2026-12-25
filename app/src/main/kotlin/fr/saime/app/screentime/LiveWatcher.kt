@@ -5,7 +5,7 @@ import fr.saime.app.data.usage.ForegroundAppProbe
 import fr.saime.app.notif.NotificationAccess
 import fr.saime.app.sync.DaySync
 import fr.saime.app.sync.TodayStateHolder
-import fr.saime.domain.engine.day.DayEvaluator
+import fr.saime.domain.engine.screentime.AppScreenTime
 import fr.saime.domain.engine.screentime.LiveUsage
 import fr.saime.domain.engine.screentime.LiveWatchEngine
 import fr.saime.domain.engine.screentime.LiveWatchTexts
@@ -140,7 +140,7 @@ class LiveWatcher @Inject constructor(
 
     private suspend fun newMeasure(app: TrackedApp): Measure? {
         val state = today.state.value ?: return null
-        val minutes = DayEvaluator.screenMinutes(entries.getDay(state.today.date), app.packageName) ?: return null
+        val minutes = AppScreenTime.of(listOf(app), entries.getDay(state.today.date)).single().minutes ?: return null
         return Measure(app, state, Duration.ofMillis((minutes * MILLIS_PER_MINUTE).toLong()), clock.now())
     }
 

@@ -34,14 +34,6 @@ object DayEvaluator {
         return DayEvaluation(goals, threshold = minOf(settings.validationThreshold, goals.size))
     }
 
-    /**
-     * Minutes passées dans une application, telles que l'objectif les compte ; `null` si elles n'ont pas été mesurées.
-     *
-     * @param entries entrées de la journée, tous objectifs confondus.
-     */
-    fun screenMinutes(entries: List<Entry>, packageName: String): Double? =
-        entries.filter { it.goal == GoalId.SCREEN_TIME && it.key == packageName }.preferred()?.value
-
     private fun evaluateGoal(
         goal: GoalId,
         settings: Settings,
@@ -103,7 +95,8 @@ object DayEvaluator {
      * `UNKNOWN`, sauf si une autre a déjà dépassé sa limite. La limite elle-même est encore permise.
      */
     private fun screenTime(apps: List<TrackedApp>, entries: List<Entry>): GoalProgress {
-        val usages = apps.map { AppUsage(it, screenMinutes(entries, it.packageName)) }
+        val byPackage = entries.groupBy { it.key }
+        val usages = apps.map { AppUsage(it, byPackage[it.packageName].orEmpty().preferred()?.value) }
         val worst = usages.maxBy { it.consumed }
         val allMeasured = usages.all { it.minutes != null }
         return GoalProgress(
