@@ -33,6 +33,11 @@ data class PlayerState(
     val lastClosure: DayClosure? = null,
     /** Plans choisis dans les bilans hebdomadaires, du plus ancien au plus récent ; un par semaine au plus. */
     val weeklyPlans: List<ChosenPlan> = emptyList(),
+    /**
+     * Jour où l'historique a été rejugé avec le coucher de la nuit suivante (conception §3.3) ; `null` tant que ce n'est
+     * pas fait : données de la 0.2.0 ou d'avant, export de cette époque. Les coffres gagnés avant ce jour sont acquis.
+     */
+    val bedtimeShiftedOn: LocalDate? = null,
 )
 
 /** Le plan « si… alors… » choisi dans un bilan hebdomadaire, à suivre la semaine d'après (conception §7). */
@@ -83,18 +88,27 @@ enum class FreezeEventKind {
     /** Trouvé dans un coffre. */
     CHEST,
 
+    /** Rendu après un changement de règle qui en aurait retiré un. */
+    RULE_CHANGE,
+
     /** Consommé sur une journée ratée. */
     CONSUMED,
 }
 
 /**
  * Un mouvement du stock de gels. `EARNED` et `CONSUMED` découlent de l'historique : rejouer la série les
- * remplace. `INITIAL` et `CHEST` sont des faits que le rejeu conserve.
+ * remplace. `INITIAL`, `CHEST` et `RULE_CHANGE` sont des faits que le rejeu conserve.
  */
 @Serializable
 data class FreezeEvent(val date: LocalDate, val kind: FreezeEventKind)
 
-enum class XpBonusReason { SEED_PLANTED, CHEST }
+enum class XpBonusReason {
+    SEED_PLANTED,
+    CHEST,
+
+    /** Compense l'XP qu'un changement de règle aurait retiré. */
+    RULE_CHANGE,
+}
 
 @Serializable
 data class XpBonus(val date: LocalDate, val amount: Int, val reason: XpBonusReason)

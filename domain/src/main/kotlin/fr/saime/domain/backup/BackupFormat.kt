@@ -33,7 +33,7 @@ object BackupFormat {
      * champ dont la perte compte, champ renommé. Les versions précédentes doivent rester lisibles, grâce à [upgraded].
      *
      * - 1 : versions 0.1.0 et 0.2.0 de l'application.
-     * - 2 : réglages du minuteur et journal des focus.
+     * - 2 : réglages du minuteur et journal des focus ; date du rejeu des couchers et ce qui le compense (`RULE_CHANGE`).
      */
     const val VERSION = 2
 

@@ -124,6 +124,10 @@ internal class NotificationComposer(private val input: PlannerInput) {
             put("path", enumeration(it))
             put("sum", it.joinToString(" + "))
         }
+        val bedtimeInPath = rescuePath.orEmpty().any { it.goal == GoalId.BEDTIME }
+        // Un coucher a sa propre heure limite, qui n'est pas minuit.
+        if (rescuePath != null && !bedtimeInPath) put("midnight", "avant minuit")
+        if (bedtimeInPath && rescuePath?.size == 1) put("bedtimeLimit", bedtimeLimit())
         if (input.freezeCovers()) put("freezes", count(input.streak.freezesInStock, "gel"))
     }
 
@@ -152,10 +156,13 @@ internal class NotificationComposer(private val input: PlannerInput) {
         SportStepType.REST, null -> null
     }
 
+    private fun bedtimeLimit(): String = clockTime(input.bedtimeLimit.atZone(input.zone).toLocalTime())
+
     private fun describe(step: RescueStep): String = when (step.goal) {
         GoalId.WATER -> count(step.amount, "verre") + " d'eau"
         GoalId.READING -> count(step.amount, "chapitre")
         GoalId.SPORT -> "1 séance" + dueSession()?.let { " de $it" }.orEmpty()
+        GoalId.BEDTIME -> "1 coucher avant ${bedtimeLimit()}"
         else -> "${grouped(step.amount)} pas"
     }
 }

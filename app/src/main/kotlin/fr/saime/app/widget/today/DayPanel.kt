@@ -229,7 +229,7 @@ private fun DayDot(day: RecentDay, size: Dp, track: ColorProvider) {
     val color = when (day.mark) {
         DayMark.DONE -> WidgetColors.sun
         DayMark.FROZEN -> WidgetColors.goal(GoalId.WATER)
-        DayMark.MISSED, DayMark.PAUSED, DayMark.NONE -> track
+        DayMark.MISSED, DayMark.PAUSED, DayMark.PENDING, DayMark.NONE -> track
     }
     val description = LocalContext.current.resources.description(day)
     Box(
@@ -237,7 +237,7 @@ private fun DayDot(day: RecentDay, size: Dp, track: ColorProvider) {
         contentAlignment = Alignment.Center,
     ) {
         when (day.mark) {
-            DayMark.DONE, DayMark.NONE -> Text(
+            DayMark.DONE, DayMark.PENDING, DayMark.NONE -> Text(
                 text = day.date.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.FRENCH),
                 modifier = GlanceModifier.described(description),
                 maxLines = 1,
@@ -262,7 +262,8 @@ private fun Resources.description(day: RecentDay): String {
         DayOutcome.REPAIRED -> R.string.journey_day_repaired
         DayOutcome.PAUSED -> R.string.journey_day_paused
         DayOutcome.MISSED -> R.string.journey_day_missed
-        DayOutcome.IN_PROGRESS, null -> R.string.journey_day_untracked
+        DayOutcome.IN_PROGRESS -> R.string.journey_day_in_progress
+        null -> R.string.journey_day_untracked
     }
     val name = day.date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.FRENCH)
     return getString(R.string.journey_day_description, name, getString(outcome))

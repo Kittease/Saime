@@ -13,7 +13,7 @@ enum class GoalDayResult {
     REACHED,
     MISSED,
 
-    /** Journée en cours, objectif pas encore atteint. */
+    /** Pas encore joué : journée en cours, ou coucher d'hier dont la nuit n'est pas encore reçue. */
     OPEN,
 
     /** Mode pause : la journée ne compte pas. */

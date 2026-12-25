@@ -80,7 +80,8 @@ class GoalHistoryEngineTest {
         assertEquals(GoalDayResult.MISSED, result(GoalStatus.MISSED))
         assertEquals(GoalDayResult.OPEN, result(GoalStatus.PENDING))
         assertEquals(GoalDayResult.OPEN, result(GoalStatus.UNKNOWN))
-        assertEquals(GoalDayResult.MISSED, result(GoalStatus.UNKNOWN, daysAgo = 1))
+        // Hier, seul le coucher peut encore être inconnu : sa nuit n'est pas reçue.
+        assertEquals(GoalDayResult.OPEN, result(GoalStatus.UNKNOWN, daysAgo = 1))
         assertEquals(GoalDayResult.PAUSED, result(GoalStatus.MISSED, daysAgo = 1, paused = true))
     }
 

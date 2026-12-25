@@ -6,6 +6,7 @@ import fr.saime.domain.model.NotificationLogEntry
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 
 internal val PlannerInput.date: LocalDate get() = now.atZone(zone).toLocalDate()
 
@@ -16,8 +17,21 @@ internal fun PlannerInput.goal(goal: GoalId): GoalProgress? = today.goals.find {
 
 internal fun PlannerInput.rescuePath(): List<RescueStep>? {
     val midnight: Instant = date.plusDays(1).atStartOfDay(zone).toInstant()
-    return rescuePath(today, settings, minutesLeft = Duration.between(now, midnight).toMinutes())
+    return rescuePath(
+        today,
+        settings,
+        minutesLeft = Duration.between(now, midnight).toMinutes(),
+        minutesToBedtime = Duration.between(now, bedtimeLimit).toMinutes(),
+    )
 }
+
+/** La dernière minute où s'endormir pour atteindre le coucher de la journée, marge comprise : peut-être après minuit. */
+internal val PlannerInput.bedtimeLimit: Instant
+    get() {
+        val target = settings.targets.bedtime
+        val night = if (target >= LocalTime.NOON) date else date.plusDays(1)
+        return night.atTime(target).plusMinutes(settings.bedtimeToleranceMinutes.toLong()).atZone(zone).toInstant()
+    }
 
 /** La journée est perdue, mais un gel gardera la série. */
 internal fun PlannerInput.freezeCovers(): Boolean =

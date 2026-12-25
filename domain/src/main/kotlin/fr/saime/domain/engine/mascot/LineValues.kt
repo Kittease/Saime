@@ -65,8 +65,8 @@ data class LineValues(private val byMarker: Map<String, String?>) {
                     "threshold" to today.threshold.takeIf { it > 0 }?.toString(),
                     "remaining" to if (today.paused) null else counted(remaining, "objectif"),
                     "perfect" to if (perfectPossible) counted(today.activeCount - today.metCount, "objectif") else null,
-                    "idea" to today.goals.leading()?.let { action(it.goal) },
-                    "closest" to today.goals.leading()?.takeIf { it.ratio > 0 }?.let { name(it.goal) },
+                    "idea" to today.goals.leading(evening = time.hour >= 18)?.let { action(it.goal) },
+                    "closest" to today.goals.leading(evening = false)?.takeIf { it.ratio > 0 }?.let { name(it.goal) },
                     "done" to DONE_FIRST.firstOrNull { id -> today.goals.any { it.goal == id && it.earned } }?.let(::name),
                     "steps" to thousands(steps),
                     "day" to DAYS.getValue(today.date.dayOfWeek),
@@ -91,9 +91,13 @@ data class LineValues(private val byMarker: Map<String, String?>) {
         private fun thousands(steps: Double): String? =
             (steps / 1_000).toInt().takeIf { it > 0 }?.let { "$it${NBSP}000${NBSP}pas" }
 
-        /** L'objectif à proposer : le plus avancé, et à égalité le plus vite fait. */
-        private fun List<GoalProgress>.leading(): GoalProgress? {
+        /**
+         * L'objectif à proposer : le plus avancé, et à égalité le plus vite fait. Le coucher vient en dernier, et ne se
+         * propose que le soir.
+         */
+        private fun List<GoalProgress>.leading(evening: Boolean): GoalProgress? {
             val open = filter { it.status == GoalStatus.PENDING || it.status == GoalStatus.UNKNOWN }
+                .filter { evening || it.goal != GoalId.BEDTIME }
             return QUICKEST_FIRST.mapNotNull { id -> open.find { it.goal == id } }.maxByOrNull { it.ratio }
         }
 
@@ -102,7 +106,8 @@ data class LineValues(private val byMarker: Map<String, String?>) {
             GoalId.READING -> "un chapitre"
             GoalId.SPORT -> "la séance du jour"
             GoalId.STEPS -> "quelques pas"
-            GoalId.SLEEP_DURATION, GoalId.BEDTIME -> "une synchro de la montre"
+            GoalId.SLEEP_DURATION -> "une synchro de la montre"
+            GoalId.BEDTIME -> "un coucher à l'heure"
             GoalId.SCREEN_TIME -> null
         }
 

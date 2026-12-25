@@ -9,7 +9,7 @@ import java.time.LocalDate
 data class StreakResult(
     /** Une ligne par journée clôturée, dans l'ordre chronologique, puis la journée en cours. */
     val days: List<StreakDay>,
-    /** Série en cours : acquise jusqu'à hier, plus 1 si aujourd'hui est déjà validée. */
+    /** Série en cours : acquise jusqu'à hier, plus 1 si aujourd'hui est déjà validée. Voir aussi [pendingDay]. */
     val current: Int,
     val best: Int,
     /** Il y a une série à perdre, et la journée en cours n'est pas encore validée. */
@@ -17,8 +17,8 @@ data class StreakResult(
     /** Gels utilisables maintenant. Ne pas le déduire de [freezeEvents] : un gel de coffre reçu stock plein est perdu. */
     val freezeStock: Int,
     /**
-     * Mouvements de gels à enregistrer dans l'état du joueur, dans l'ordre chronologique : `INITIAL` et `CHEST`
-     * tels que reçus, `EARNED` et `CONSUMED` recalculés.
+     * Mouvements de gels à enregistrer dans l'état du joueur, dans l'ordre chronologique : `INITIAL`, `CHEST` et
+     * `RULE_CHANGE` tels que reçus, `EARNED` et `CONSUMED` recalculés.
      */
     val freezeEvents: List<FreezeEvent>,
     val repairs: List<StreakRepair>,
@@ -26,13 +26,18 @@ data class StreakResult(
     val repairOffer: RepairOffer?,
     /** Un élément pour chaque [GoalId], même jamais suivi. */
     val goals: Map<GoalId, GoalStreak>,
+    /**
+     * La journée dont le verdict attend sa nuit, ou `null`. D'ici là, [current] reste à sa valeur d'avant elle, même si
+     * aujourd'hui est validée.
+     */
+    val pendingDay: LocalDate? = null,
 ) {
     val today: StreakDay get() = days.last()
 }
 
 data class StreakDay(
     val date: LocalDate,
-    /** `IN_PROGRESS` pour la journée en cours, même déjà validée. */
+    /** `IN_PROGRESS` pour la journée en cours, même déjà validée, et pour [StreakResult.pendingDay]. */
     val outcome: DayOutcome,
     /** Série à la fin de cette journée. Après une rupture, la série perdue est celle de la veille. */
     val streak: Int,

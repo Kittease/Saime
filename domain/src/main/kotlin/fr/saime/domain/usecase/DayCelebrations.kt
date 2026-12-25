@@ -37,11 +37,19 @@ internal class DayCelebrations(
     private val byDate = days.associateBy { it.date }
     private val streakByDate = streak.days.associateBy { it.date }
 
-    /** @param settled journées clôturées ou rejouées par ce rafraîchissement. */
-    fun due(settled: Set<LocalDate>): List<Celebration> {
+    /**
+     * Tant que le verdict d'hier attend sa nuit, la série n'est pas connue : la journée validée d'aujourd'hui attend avec
+     * elle, et se fête au plus tard demain.
+     *
+     * @param settled journées clôturées ou rejouées par ce rafraîchissement.
+     * @param completed journées dont ce rafraîchissement vient d'apprendre le coucher, ou qu'il ne viendra pas.
+     */
+    fun due(settled: Set<LocalDate>, completed: Set<LocalDate> = emptySet()): List<Celebration> {
         val yesterday = today.date.minusDays(1)
-        val since = minOf(yesterday, settled.minOrNull() ?: yesterday)
-        val recent = days.filter { it.date == today.date || (it.date == yesterday && it.date in settled) }
+        val since = (settled + completed + yesterday).min()
+        val recent = days.filter {
+            it.date == today.date || (it.date == yesterday && it.date in settled) || it.date in completed
+        }
 
         return buildList {
             streakBreaks(since)
@@ -50,7 +58,7 @@ internal class DayCelebrations(
                 .mapTo(this) { Celebration.ChestAvailable(it.earnedOn) }
             streak.repairs.filter { it.date >= since }
                 .mapTo(this) { Celebration.StreakRepaired(it.date, it.restoredStreak) }
-            milestone()?.let(::add)
+            addAll(milestones(completed))
             newFreezes(since).mapTo(this) { Celebration.FreezeEarned(it.date) }
             newBadges.mapTo(this) { Celebration.BadgeEarned(it.date, it.badge) }
             if (level > 1) add(Celebration.LevelUp(today.date, level))
@@ -60,10 +68,12 @@ internal class DayCelebrations(
     /**
      * Vrai si cette célébration en attente concerne une journée passée et qu'une donnée tardive l'a démentie : le
      * gel a été rendu, la série n'est plus perdue… Celles d'aujourd'hui restent, car une clé retirée ne revient pas
-     * alors que la journée peut encore être regagnée.
+     * alors que la journée peut encore être regagnée. De même pour les victoires d'hier tant que son coucher manque.
      */
     fun isRefuted(celebration: Celebration): Boolean {
         val day = byDate[celebration.date]?.takeIf { it.closed } ?: return false
+        val badNews = celebration is Celebration.StreakLost || celebration is Celebration.FreezeUsed
+        if (day.awaitsBedtime && !badNews) return false
         val streakDay = streakByDate.getValue(day.date)
         return when (celebration) {
             is Celebration.GoalMet -> day.goals.none { it.goal == celebration.goal && it.status == GoalStatus.MET }
@@ -83,7 +93,7 @@ internal class DayCelebrations(
         day.goals.filter { it.status == GoalStatus.MET && !it.isRestDay }
             .mapTo(this) { Celebration.GoalMet(day.date, it.goal) }
         if (day.paused) return
-        if (day.evaluation.validated) {
+        if (day.evaluation.validated && (day.date != today.date || streak.pendingDay == null)) {
             add(Celebration.DayValidated(day.date, streakByDate.getValue(day.date).streak))
         }
         if (day.evaluation.perfect) add(Celebration.DayPerfect(day.date))
@@ -101,11 +111,17 @@ internal class DayCelebrations(
         }
     }
 
-    /** Le palier où se trouve la série, daté du jour où elle l'a atteint. */
-    private fun milestone(): Celebration? {
-        if (streak.current !in STREAK_MILESTONES) return null
-        val reachedOn = streak.days.asReversed().takeWhile { it.streak == streak.current }.last().date
-        return Celebration.StreakMilestone(reachedOn, streak.current)
+    /**
+     * Le palier où se trouve la série, daté du jour où elle l'a atteint. S'y ajoute celui d'une journée de [completed] : la
+     * série, suspendue jusque-là, peut avancer de deux jours d'un coup et ne pas s'y arrêter.
+     */
+    private fun milestones(completed: Set<LocalDate>): List<Celebration> {
+        val passed = streak.days.zipWithNext()
+            .filter { (before, day) -> day.date in completed && day.streak > before.streak }
+            .map { (_, day) -> Celebration.StreakMilestone(day.date, day.streak) }
+        val current = streak.days.asReversed().takeWhile { it.streak == streak.current }.last()
+            .let { Celebration.StreakMilestone(it.date, it.streak) }
+        return (passed + current).distinct().filter { it.streak in STREAK_MILESTONES }
     }
 
     private val earnedFreezes = streak.freezeEvents.filter { it.kind == FreezeEventKind.EARNED }

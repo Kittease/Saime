@@ -2,8 +2,6 @@ package fr.saime.domain.backup
 
 import fr.saime.domain.engine.streak.StreakEngine
 import fr.saime.domain.engine.xp.XpEngine
-import fr.saime.domain.model.DayOutcome
-import fr.saime.domain.model.DaySummary
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -35,23 +33,7 @@ data class BackupPreview(
             )
         }
 
-        private fun streakOf(data: AppData): Int {
-            val last = data.days.lastOrNull() ?: return 0
-            // Exporté avant le premier rafraîchissement du jour : la journée en cours manque, elle est encore vide.
-            val current = if (last.closed) emptyDay(last.date.plusDays(1)) else last
-            return StreakEngine.replay(data.days, current, data.player.freezeEvents).current
-        }
-
-        private fun emptyDay(date: LocalDate) = DaySummary(
-            date = date,
-            goals = emptyList(),
-            metCount = 0,
-            activeCount = 0,
-            threshold = 0,
-            closed = false,
-            paused = false,
-            outcome = DayOutcome.IN_PROGRESS,
-            xp = 0,
-        )
+        private fun streakOf(data: AppData): Int =
+            if (data.days.isEmpty()) 0 else StreakEngine.replayRecorded(data.days, data.player.freezeEvents).current
     }
 }

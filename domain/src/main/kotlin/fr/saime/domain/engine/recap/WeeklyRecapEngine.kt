@@ -24,15 +24,16 @@ object WeeklyRecapEngine {
      * en manquer.
      *
      * Le bilan se lit dès le dimanche soir : dans une journée non clôturée, ce qui est atteint ou perdu compte déjà,
-     * ce qui est encore en attente ne compte ni pour ni contre dans les comparaisons ([DayCount.counted]).
+     * ce qui est encore en attente ne compte ni pour ni contre dans les comparaisons ([DayCount.counted]). Il en va de même
+     * du coucher du dimanche, connu lundi matin, et de la journée qu'il peut encore valider ou rendre parfaite.
      */
     fun recap(date: LocalDate, days: List<DaySummary>): WeeklyRecap {
         val monday = mondayOf(date)
         val week = days.weekFrom(monday)
         val previous = days.weekFrom(monday.minusWeeks(1))
 
-        val validated = compare(week, previous, week.active.size) { day -> day.decided(day.evaluation.validated) }
-        val perfect = compare(week, previous, week.active.size) { day -> day.decided(day.evaluation.perfect) }
+        val validated = compare(week, previous, week.active.size) { day -> day.decided(day.evaluation.validated, stillOpen = day.verdictPending) }
+        val perfect = compare(week, previous, week.active.size) { day -> day.decided(day.evaluation.perfect, stillOpen = day.onlyLacksBedtime) }
         val trend = trendOf(validated.change, perfect.change)
         val goals = GoalId.entries
             .filter { goal -> week.active.any { it.progress(goal) != null } }
@@ -139,7 +140,10 @@ object WeeklyRecapEngine {
     private fun DaySummary.progress(goal: GoalId): GoalProgress? = goals.find { it.goal == goal }
 
     /** Tant que la journée n'est pas clôturée, un résultat pas encore atteint peut encore l'être. */
-    private fun DaySummary.decided(reached: Boolean): Boolean? = if (reached || closed) reached else null
+    private fun DaySummary.decided(reached: Boolean, stillOpen: Boolean): Boolean? =
+        if (reached || (closed && !stillOpen)) reached else null
+
+    private val DaySummary.onlyLacksBedtime: Boolean get() = awaitsBedtime && metCount == activeCount - 1
 
     /** `null` si l'objectif n'est pas suivi ce jour-là, ou pas encore joué. */
     private fun DaySummary.reached(goal: GoalId): Boolean? {
@@ -147,7 +151,8 @@ object WeeklyRecapEngine {
         return when (progress.status) {
             GoalStatus.MET, GoalStatus.ON_TRACK -> true
             GoalStatus.MISSED -> false
-            GoalStatus.PENDING, GoalStatus.UNKNOWN -> if (closed) false else null
+            GoalStatus.PENDING -> if (closed) false else null
+            GoalStatus.UNKNOWN -> null
         }
     }
 }

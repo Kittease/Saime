@@ -2,6 +2,7 @@ package fr.saime.domain.usecase
 
 import fr.saime.domain.engine.day.DayEvaluation
 import fr.saime.domain.engine.day.DayEvaluator
+import fr.saime.domain.engine.day.entriesFor
 import fr.saime.domain.engine.sport.SportCycleEngine
 import fr.saime.domain.engine.sport.SportCycleState
 import fr.saime.domain.model.DayClosure
@@ -51,7 +52,7 @@ internal fun settleDays(
         val previous = closure?.takeIf { it.date == date }
         val rules = previous?.settings ?: settings
         val before = previous?.sportBefore ?: sport
-        val dayEntries = entries[date].orEmpty()
+        val dayEntries = entries.entriesFor(date)
         // Une pause ne se retire pas après coup : l'arrêter aujourd'hui ne doit pas casser la série d'hier.
         val paused = rules.pausedOn(date) || settings.pausedOn(date)
 
@@ -65,11 +66,13 @@ internal fun settleDays(
         if (previous == null || sport == previous.sportNow) sport = settledClosure.sportNow
         closure = settledClosure
 
-        summaryOf(date, rules, dayEntries, before, paused, closed = true)
+        // Avant-hier et plus tôt, la nuit ne viendra plus : le coucher manquant est raté.
+        val awaited = date == today.minusDays(1)
+        summaryOf(date, rules, dayEntries, before, paused, closed = true, bedtimeAwaited = awaited)
     }
     return SettledDays(
         closed = closed,
-        today = summaryOf(today, settings, entries[today].orEmpty(), sport, settings.pausedOn(today), closed = false),
+        today = summaryOf(today, settings, entries.entriesFor(today), sport, settings.pausedOn(today), closed = false),
         sport = sport,
         lastClosure = closure,
     )
@@ -87,9 +90,10 @@ private fun summaryOf(
     sport: SportCheckpoint,
     paused: Boolean,
     closed: Boolean,
+    bedtimeAwaited: Boolean = false,
 ): DaySummary {
     val dueStep = SportCycleEngine.dueStep(settings.sportCycle, sport.position)
-    val evaluation = DayEvaluator.evaluate(settings, entries, dueStep, closed)
+    val evaluation = DayEvaluator.evaluate(settings, entries, dueStep, closed, bedtimeAwaited)
     return DaySummary(
         date = date,
         goals = evaluation.goals,

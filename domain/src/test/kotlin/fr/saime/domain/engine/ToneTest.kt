@@ -73,6 +73,7 @@ class ToneTest {
             input(evening, named, today = day(dueStep = SportStepType.REST)),
             input(evening, named, today = day(sleepMinutes = null, settings = READY.copy(enabledGoals = emptySet()))),
             input(evening, named, today = lost, streak = STREAK_OF_12.copy(freezesInStock = 1)),
+            input(evening, named, today = day(chapters = 1, sessions = 1, bedtimeMinutes = null), streak = STREAK_OF_12),
         )
         val rendered = states.flatMap { state ->
             NotificationTexts.all.mapNotNull { text ->

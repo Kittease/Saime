@@ -15,6 +15,9 @@ enum class DayMark {
     /** La journée n'a pas compté. */
     PAUSED,
 
+    /** Son verdict attend la nuit qui l'a suivie (conception §3.3). */
+    PENDING,
+
     /** Avant le premier jour suivi. */
     NONE,
 }
@@ -29,8 +32,8 @@ fun markOf(outcome: DayOutcome?): DayMark = when (outcome) {
     DayOutcome.FROZEN -> DayMark.FROZEN
     DayOutcome.MISSED -> DayMark.MISSED
     DayOutcome.PAUSED -> DayMark.PAUSED
-    // Un jour passé est toujours clôturé : sans résultat, il n'y a rien à en dire.
-    DayOutcome.IN_PROGRESS, null -> DayMark.NONE
+    DayOutcome.IN_PROGRESS -> DayMark.PENDING
+    null -> DayMark.NONE
 }
 
 /** Les [count] jours avant aujourd'hui, du plus ancien à hier. */

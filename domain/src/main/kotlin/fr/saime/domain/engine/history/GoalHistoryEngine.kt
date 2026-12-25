@@ -30,8 +30,9 @@ object GoalHistoryEngine {
             else -> when (progress.status) {
                 GoalStatus.MET, GoalStatus.ON_TRACK -> GoalDayResult.REACHED
                 GoalStatus.MISSED -> GoalDayResult.MISSED
-                GoalStatus.PENDING, GoalStatus.UNKNOWN ->
-                    if (day.closed) GoalDayResult.MISSED else GoalDayResult.OPEN
+                GoalStatus.PENDING -> if (day.closed) GoalDayResult.MISSED else GoalDayResult.OPEN
+                // Une journée clôturée n'attend plus que son coucher.
+                GoalStatus.UNKNOWN -> GoalDayResult.OPEN
             }
         }
         return GoalDay(date, result, progress)

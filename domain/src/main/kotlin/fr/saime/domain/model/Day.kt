@@ -31,6 +31,7 @@ object ProgressDetail {
     const val WORST_PACKAGE = "worstPackage"
 }
 
+/** `IN_PROGRESS` : aujourd'hui, ou hier tant que son verdict dépend de la nuit ([DaySummary.verdictPending]). */
 enum class DayOutcome { IN_PROGRESS, PERFECT, VALIDATED, FROZEN, REPAIRED, PAUSED, MISSED }
 
 @Serializable
@@ -48,4 +49,14 @@ data class DaySummary(
     /** Rempli par le moteur de série pour les journées clôturées. */
     val outcome: DayOutcome,
     val xp: Int,
-)
+) {
+    /**
+     * Clôturée sans son coucher : la nuit qui le donne n'est pas encore reçue (conception §3.3). Le reste est joué.
+     */
+    val awaitsBedtime: Boolean
+        get() = closed && goals.any { it.goal == GoalId.BEDTIME && it.status == GoalStatus.UNKNOWN }
+
+    /** Le coucher attendu décidera si la journée est validée ou ratée : d'ici là, rien n'est à annoncer. */
+    val verdictPending: Boolean
+        get() = awaitsBedtime && !paused && metCount == threshold - 1
+}

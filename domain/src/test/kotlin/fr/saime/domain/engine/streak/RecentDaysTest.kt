@@ -39,7 +39,7 @@ class RecentDaysTest {
             DayOutcome.FROZEN to DayMark.FROZEN,
             DayOutcome.MISSED to DayMark.MISSED,
             DayOutcome.PAUSED to DayMark.PAUSED,
-            DayOutcome.IN_PROGRESS to DayMark.NONE,
+            DayOutcome.IN_PROGRESS to DayMark.PENDING,
             null to DayMark.NONE,
         )
         assertEquals(expected, (DayOutcome.entries + null).associateWith(::markOf))

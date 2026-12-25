@@ -1,6 +1,7 @@
 package fr.saime.domain.engine.day
 
 import fr.saime.domain.engine.screentime.AppScreenTime
+import fr.saime.domain.model.DaySummary
 import fr.saime.domain.model.Entry
 import fr.saime.domain.model.EntrySource
 import fr.saime.domain.model.GoalId
@@ -11,6 +12,7 @@ import fr.saime.domain.model.Settings
 import fr.saime.domain.model.SportStepType
 import fr.saime.domain.model.TrackedApp
 import fr.saime.domain.time.bedtimeToMinutes
+import java.time.LocalDate
 
 private const val HALF = 0.5
 
@@ -18,20 +20,22 @@ private const val HALF = 0.5
 object DayEvaluator {
 
     /**
-     * @param entries entrées de la journée évaluée, et d'elle seule.
+     * @param entries entrées qui comptent pour la journée évaluée, et elles seules : voir [entriesFor].
      * @param dueStep étape du cycle de sport due ce jour-là.
-     * @param closed journée clôturée : plus aucun objectif ne reste en attente.
+     * @param closed journée clôturée : plus aucun objectif ne reste en attente, sauf le coucher si [bedtimeAwaited].
+     * @param bedtimeAwaited la nuit qui suit la journée peut encore arriver.
      */
     fun evaluate(
         settings: Settings,
         entries: List<Entry>,
         dueStep: SportStepType,
         closed: Boolean,
+        bedtimeAwaited: Boolean = false,
     ): DayEvaluation {
         val byGoal = entries.groupBy { it.goal }
         val goals = settings.activeGoals
             .map { evaluateGoal(it, settings, byGoal[it].orEmpty(), dueStep) }
-            .map { if (closed) it.copy(status = it.status.onceClosed()) else it }
+            .map { if (closed) it.onceClosed(bedtimeAwaited) else it }
         return DayEvaluation(goals, threshold = minOf(settings.validationThreshold, goals.size))
     }
 
@@ -50,7 +54,8 @@ object DayEvaluator {
             // La nuit est finie quand sa mesure arrive : trop courte, elle ne se rattrape plus.
             GoalId.SLEEP_DURATION ->
                 atLeast(goal, entries.preferred()?.value, targets.sleepMinutes, below = GoalStatus.MISSED)
-            GoalId.BEDTIME -> bedtime(settings, entries.preferred()?.value)
+            GoalId.BEDTIME ->
+                bedtime(entries.preferred()?.value, bedtimeToMinutes(targets.bedtime), settings.bedtimeToleranceMinutes)
             GoalId.WATER -> atLeast(goal, entries.sumOf { it.value }, targets.waterMl)
         }
     }
@@ -114,15 +119,35 @@ object DayEvaluator {
         )
     }
 
-    /** La marge est la tolérance : `ratio` vaut 0 jusqu'à l'heure cible, 1 quand elle est épuisée. */
-    private fun bedtime(settings: Settings, value: Double?): GoalProgress {
-        val target = bedtimeToMinutes(settings.targets.bedtime)
-        val tolerance = settings.bedtimeToleranceMinutes
+    /**
+     * [day], déjà clôturée, avec le coucher de la nuit qui l'a suivie ; le reste ne change pas. La cible est celle que
+     * la journée avait. [bedtimeAwaited] : comme pour [evaluate].
+     */
+    internal fun withBedtime(
+        day: DaySummary,
+        entries: Map<LocalDate, List<Entry>>,
+        tolerance: Int,
+        bedtimeAwaited: Boolean,
+    ): DaySummary {
+        val value = entries.bedtimesOf(day.date).preferred()?.value
+        val goals = day.goals.map {
+            if (it.goal == GoalId.BEDTIME) bedtime(value, it.target.toInt(), tolerance).onceClosed(bedtimeAwaited) else it
+        }
+        return day.copy(goals = goals, metCount = DayEvaluation(goals, day.threshold).metCount)
+    }
+
+    /**
+     * Le coucher d'une journée. Tant que [value] manque, il est à venir ce soir, jamais raté d'avance. Tout se compte
+     * en minutes depuis midi : 0 h 10 vient après 23 h 15.
+     *
+     * La marge est la tolérance : `ratio` vaut 0 jusqu'à l'heure cible, 1 quand elle est épuisée.
+     */
+    private fun bedtime(value: Double?, target: Int, tolerance: Int): GoalProgress {
         val onTime = value != null && value <= target + tolerance
         return GoalProgress(
             goal = GoalId.BEDTIME,
             status = when {
-                value == null -> GoalStatus.UNKNOWN
+                value == null -> GoalStatus.PENDING
                 onTime -> GoalStatus.MET
                 else -> GoalStatus.MISSED
             },
@@ -140,11 +165,29 @@ object DayEvaluator {
 }
 
 /**
+ * Ce qui compte pour la journée du [date], à partir des entrées rangées par jour. Le coucher est enregistré avec sa nuit,
+ * au jour du réveil : celui de la journée se lit donc le lendemain (conception §2.2).
+ */
+fun Map<LocalDate, List<Entry>>.entriesFor(date: LocalDate): List<Entry> =
+    this[date].orEmpty().filter { it.goal != GoalId.BEDTIME } + bedtimesOf(date)
+
+/** Les mesures du coucher de la journée du [date] ; vide tant que la nuit n'est pas reçue. */
+internal fun Map<LocalDate, List<Entry>>.bedtimesOf(date: LocalDate): List<Entry> =
+    this[date.plusDays(1)].orEmpty().filter { it.goal == GoalId.BEDTIME }
+
+/**
  * Les objectifs qui comptent dans la journée, dans l'ordre de [GoalId]. Sans application suivie, le temps d'écran n'a
  * rien à mesurer.
  */
 val Settings.activeGoals: List<GoalId>
     get() = GoalId.entries.filter { it in enabledGoals && (it != GoalId.SCREEN_TIME || trackedApps.isNotEmpty()) }
+
+private fun GoalProgress.onceClosed(bedtimeAwaited: Boolean): GoalProgress =
+    if (bedtimeAwaited && goal == GoalId.BEDTIME && status == GoalStatus.PENDING) {
+        copy(status = GoalStatus.UNKNOWN)
+    } else {
+        copy(status = status.onceClosed())
+    }
 
 private fun GoalStatus.onceClosed(): GoalStatus = when (this) {
     GoalStatus.PENDING, GoalStatus.UNKNOWN -> GoalStatus.MISSED

@@ -107,6 +107,12 @@ class RefreshDayTest {
     private suspend fun session(date: LocalDate, type: SportStepType): Long =
         entries.put(entry(GoalId.SPORT, date, 30.0, meta = mapOf(EntryMeta.TYPE to type.name)))
 
+    /** Le coucher de la journée du [date], rangé avec sa nuit : au lendemain. */
+    private suspend fun bedtime(date: LocalDate, minutes: Int) {
+        val night = date.plusDays(1)
+        entries.put(entry(GoalId.BEDTIME, night, minutes.toDouble(), EntrySource.HEALTH_CONNECT, EntryKeys.NIGHT))
+    }
+
     private suspend fun meet(date: LocalDate, vararg goals: GoalId) = goals.forEach { goal ->
         when (goal) {
             GoalId.STEPS -> steps(date, 11_000)
@@ -115,13 +121,14 @@ class RefreshDayTest {
             GoalId.SPORT -> SportStepType.entries.forEach { session(date, it) }
             GoalId.SLEEP_DURATION ->
                 entries.put(entry(goal, date, 480.0, EntrySource.HEALTH_CONNECT, EntryKeys.NIGHT))
-            GoalId.BEDTIME -> entries.put(entry(goal, date, 640.0, EntrySource.HEALTH_CONNECT, EntryKeys.NIGHT))
+            GoalId.BEDTIME -> bedtime(date, 640)
             GoalId.WATER -> entries.put(entry(goal, date, 2_000.0))
         }
     }
 
+    /** De quoi valider la journée le jour même : le coucher, lui, n'est connu que le lendemain. */
     private val fiveGoals =
-        arrayOf(GoalId.STEPS, GoalId.READING, GoalId.SLEEP_DURATION, GoalId.BEDTIME, GoalId.WATER)
+        arrayOf(GoalId.STEPS, GoalId.READING, GoalId.SPORT, GoalId.SLEEP_DURATION, GoalId.WATER)
     private val allGoals = GoalId.entries.toTypedArray()
 
     private fun DaySummary.status(goal: GoalId) = goals.single { it.goal == goal }.status
@@ -305,7 +312,8 @@ class RefreshDayTest {
         settings.update { it.copy(startDate = start) }
         meet(start, *fiveGoals)
         refreshOn(start)
-        meet(day1, GoalId.READING, GoalId.SLEEP_DURATION, GoalId.BEDTIME, GoalId.WATER)
+        meet(day1, GoalId.READING, GoalId.SPORT, GoalId.SLEEP_DURATION, GoalId.WATER)
+        bedtime(day1, 800)
         steps(day1, 8_000)
 
         val before = refreshOn(day2, hour = 7)
@@ -408,13 +416,14 @@ class RefreshDayTest {
         meet(start, *fiveGoals)
         refreshOn(start)
         settings.update { it.copy(pause = PausePeriod(day1)) }
-        session(day1, SportStepType.CARDIO)
-        refreshOn(day1)
+        session(day1, SportStepType.STRENGTH)
+        // La veille de la pause a avancé le cycle jusqu'au renfo.
+        assertEquals(1, refreshOn(day1).player.sportPosition)
 
         val paused = refreshOn(day2)
         assertEquals(DayOutcome.PAUSED, days.getDay(day1)!!.outcome)
         assertEquals(1, paused.streak.current)
-        assertEquals(0, paused.player.sportPosition)
+        assertEquals(1, paused.player.sportPosition)
 
         // Arrêter la pause aujourd'hui ne la retire pas à hier.
         settings.update { it.copy(pause = null) }
@@ -440,7 +449,8 @@ class RefreshDayTest {
 
         val celebrations = refresh().newCelebrations
 
-        assertEquals(6, celebrations.only<Celebration.GoalMet>().size)
+        // Ni le temps d'écran ni le coucher, pas encore joués.
+        assertEquals(5, celebrations.only<Celebration.GoalMet>().size)
         assertEquals(emptyList(), celebrations.only<Celebration.DayValidated>())
         assertEquals(emptyList(), celebrations.only<Celebration.DayPerfect>())
     }
@@ -457,7 +467,7 @@ class RefreshDayTest {
 
     @Test
     fun `la cinquième validation met en file la journée validée`() = runTest {
-        meet(day1, GoalId.STEPS, GoalId.READING, GoalId.SLEEP_DURATION, GoalId.BEDTIME)
+        meet(day1, GoalId.STEPS, GoalId.READING, GoalId.SLEEP_DURATION, GoalId.SPORT)
         refresh()
         assertEquals(emptyList(), pending().only<Celebration.DayValidated>())
 
@@ -471,7 +481,8 @@ class RefreshDayTest {
     }
 
     @Test
-    fun `une journée 7 sur 7 met le coffre en file le lendemain, pas le jour même`() = runTest {
+    fun `sans objectif coucher, une journée parfaite met le coffre en file le lendemain, pas le jour même`() = runTest {
+        settings.update { it.copy(enabledGoals = it.enabledGoals - GoalId.BEDTIME) }
         meet(day1, *allGoals)
         val sameDay = refreshOn(day1)
         assertEquals(1, pending().only<Celebration.DayPerfect>().size)
@@ -563,10 +574,10 @@ class RefreshDayTest {
         )
         assertEquals(listOf(Celebration.FreezeEarned(day7)), pending().only<Celebration.FreezeEarned>())
         assertEquals(
-            setOf(BadgeId.STREAK_3, BadgeId.STREAK_7, BadgeId.WELL_HYDRATED, BadgeId.WALKER, BadgeId.EARLY_BIRD, BadgeId.MARMOT),
+            setOf(BadgeId.STREAK_3, BadgeId.STREAK_7, BadgeId.WELL_HYDRATED, BadgeId.WALKER, BadgeId.MARMOT),
             pending().only<Celebration.BadgeEarned>().map { it.badge }.toSet(),
         )
-        assertEquals(6, pending().only<Celebration.BadgeEarned>().size)
+        assertEquals(5, pending().only<Celebration.BadgeEarned>().size)
         // 8 × 70 = 560 XP : niveau 2 à 100, niveau 3 à 383.
         assertEquals(listOf(2, 3), pending().only<Celebration.LevelUp>().map { it.level })
         assertEquals(8, pending().only<Celebration.DayValidated>().size)
@@ -580,7 +591,8 @@ class RefreshDayTest {
             refreshOn(date)
         }
         // Septième jour gelé, faute de pas ; le huitième porte la série à 7.
-        meet(dates[6], GoalId.READING, GoalId.SLEEP_DURATION, GoalId.BEDTIME, GoalId.WATER)
+        meet(dates[6], GoalId.READING, GoalId.SPORT, GoalId.SLEEP_DURATION, GoalId.WATER)
+        bedtime(dates[6], 800)
         refreshOn(dates[6])
         meet(dates[7], *fiveGoals)
         assertEquals(7, refreshOn(dates[7]).streak.current)
@@ -606,7 +618,7 @@ class RefreshDayTest {
         assertEquals(Celebration.StreakLost(dates[3], 2), broken.newCelebrations.only<Celebration.StreakLost>().single())
 
         meet(dates[4], *fiveGoals)
-        meet(dates[4], GoalId.SPORT)
+        meet(dates[4], GoalId.SCREEN_TIME)
         val repaired = refresh()
 
         assertEquals(

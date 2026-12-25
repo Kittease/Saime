@@ -74,6 +74,7 @@ class RoomPlayerRepository @Inject constructor(
             lastOpenedAt = counters.lastOpenedAt,
             lastClosure = counters.lastClosure,
             weeklyPlans = counters.weeklyPlans,
+            bedtimeShiftedOn = counters.bedtimeShiftedOn,
         )
     }
 
@@ -96,7 +97,7 @@ class RoomPlayerRepository @Inject constructor(
     )
 
     private fun PlayerState.counters() =
-        PlayerCounters(sportPosition, sportCyclesCompleted, lastOpenedAt, lastClosure, weeklyPlans)
+        PlayerCounters(sportPosition, sportCyclesCompleted, lastOpenedAt, lastClosure, weeklyPlans, bedtimeShiftedOn)
 }
 
 /** Une liste de [PlayerState] et la façon dont elle se range dans `player_events`. */

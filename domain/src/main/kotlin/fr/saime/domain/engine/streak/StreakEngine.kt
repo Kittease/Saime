@@ -29,7 +29,11 @@ object StreakEngine {
      * [today] ne peut rien casser, mais compte dès qu'elle est validée : elle avance la série, peut gagner un gel
      * et réparer une rupture.
      *
-     * De [freezeEvents], seuls `INITIAL` et `CHEST` sont lus. Le gel de départ est ajouté s'il manque.
+     * Une journée dont le verdict dépend d'un coucher pas encore connu ([DaySummary.verdictPending]) suspend la série : elle
+     * n'est ni ratée ni gelée, et la série n'avance plus, même si [today] est validée, tant que la nuit n'est pas reçue.
+     * Rien de ce qui est montré ou gagné entre-temps ne peut ainsi être repris.
+     *
+     * De [freezeEvents], seuls `INITIAL`, `CHEST` et `RULE_CHANGE` sont lus. Le gel de départ est ajouté s'il manque.
      */
     fun replay(
         closedDays: List<DaySummary>,
@@ -42,9 +46,9 @@ object StreakEngine {
         val days = past + today
         val initial = freezeEvents.firstOrNull { it.kind == FreezeEventKind.INITIAL }
             ?: FreezeEvent(days.first().date, FreezeEventKind.INITIAL)
-        val chests = freezeEvents.filter { it.kind == FreezeEventKind.CHEST }
+        val given = freezeEvents.filter { it.kind == FreezeEventKind.CHEST || it.kind == FreezeEventKind.RULE_CHANGE }
 
-        val replay = Replay(days, chests.map { it.date }).apply { run() }
+        val replay = Replay(days, given.map { it.date }).apply { run() }
         val steps = replay.steps
         val moves = steps.flatMap { step ->
             listOfNotNull(
@@ -62,12 +66,35 @@ object StreakEngine {
             best = end.best,
             atRisk = end.streak > 0 && !today.paused && !today.validated,
             freezeStock = end.freezes,
-            freezeEvents = (listOf(initial) + chests + moves).sortedBy { it.date },
+            freezeEvents = (listOf(initial) + given + moves).sortedBy { it.date },
             repairs = replay.repairs,
             repairOffer = replay.offer,
             goals = GoalId.entries.associateWith { goalStreak(it, past, today) },
+            pendingDay = past.lastOrNull { it.verdictPending }?.date,
         )
     }
+
+    /**
+     * Comme [replay], pour des journées enregistrées qui finissent par celle en cours ou, si elle manque, par une journée
+     * clôturée : la suivante est alors encore vide.
+     */
+    fun replayRecorded(days: List<DaySummary>, freezeEvents: List<FreezeEvent>): StreakResult {
+        val last = days.last()
+        val current = if (last.closed) emptyDay(last.date.plusDays(1)) else last
+        return replay(days, current, freezeEvents)
+    }
+
+    private fun emptyDay(date: LocalDate) = DaySummary(
+        date = date,
+        goals = emptyList(),
+        metCount = 0,
+        activeCount = 0,
+        threshold = 0,
+        closed = false,
+        paused = false,
+        outcome = DayOutcome.IN_PROGRESS,
+        xp = 0,
+    )
 
     private fun Step?.leadsToComeback(date: LocalDate): Boolean =
         this != null && this.date == date.minusDays(1) &&
@@ -96,10 +123,11 @@ object StreakEngine {
         )
     }
 
-    /** `null` si l'objectif ne compte pas ce jour-là. */
+    /** `null` si l'objectif ne compte pas ce jour-là, ou pas encore : coucher d'hier pas encore connu. */
     private fun DaySummary.reached(goal: GoalId): Boolean? {
         if (paused) return null
         val status = goals.find { it.goal == goal }?.status ?: return null
+        if (closed && status == GoalStatus.UNKNOWN) return null
         return status == GoalStatus.MET || status == GoalStatus.ON_TRACK
     }
 }
@@ -114,8 +142,8 @@ private val DaySummary.repairThreshold: Int get() = minOf(threshold + 1, activeC
 
 private val DaySummary.repairs: Boolean get() = validated && metCount >= repairThreshold
 
-/** Ce qui se transmet d'une journée à la suivante. */
-private data class State(val streak: Int, val best: Int, val freezes: Int)
+/** Ce qui se transmet d'une journée à la suivante. [suspended] : le verdict d'une journée passée est encore attendu. */
+private data class State(val streak: Int, val best: Int, val freezes: Int, val suspended: Boolean = false)
 
 private data class Step(
     val date: LocalDate,
@@ -128,7 +156,7 @@ private data class Step(
 private data class Break(val index: Int, val lostStreak: Int, val daysLeft: Int)
 
 /** Un rejeu ; [days] finit par la journée en cours. */
-private class Replay(private val days: List<DaySummary>, private val chestDates: List<LocalDate>) {
+private class Replay(private val days: List<DaySummary>, private val givenFreezes: List<LocalDate>) {
     val steps = mutableListOf<Step>()
     val repairs = mutableListOf<StreakRepair>()
 
@@ -177,12 +205,13 @@ private class Replay(private val days: List<DaySummary>, private val chestDates:
 
     private fun step(index: Int, repaired: Boolean = false): Step {
         val day = days[index]
-        val before = stateBefore(index).withChests(index)
+        val before = stateBefore(index).withGivenFreezes(index)
         val inProgress = index == days.lastIndex
         return when {
             day.paused -> Step(day.date, if (inProgress) DayOutcome.IN_PROGRESS else DayOutcome.PAUSED, before)
             day.validated -> advance(day, before, inProgress)
             inProgress -> Step(day.date, DayOutcome.IN_PROGRESS, before)
+            day.verdictPending -> Step(day.date, DayOutcome.IN_PROGRESS, before.copy(suspended = true))
             repaired -> Step(day.date, DayOutcome.REPAIRED, before)
             before.streak > 0 && before.freezes > 0 ->
                 Step(day.date, DayOutcome.FROZEN, before.copy(freezes = before.freezes - 1))
@@ -191,8 +220,8 @@ private class Replay(private val days: List<DaySummary>, private val chestDates:
     }
 
     private fun advance(day: DaySummary, before: State, inProgress: Boolean): Step {
-        val streak = before.streak + 1
-        val earned = streak % StreakEngine.FREEZE_EVERY == 0 && before.freezes < StreakEngine.MAX_FREEZES
+        val streak = if (before.suspended) before.streak else before.streak + 1
+        val earned = !before.suspended && streak % StreakEngine.FREEZE_EVERY == 0 && before.freezes < StreakEngine.MAX_FREEZES
         return Step(
             date = day.date,
             outcome = when {
@@ -205,10 +234,10 @@ private class Replay(private val days: List<DaySummary>, private val chestDates:
         )
     }
 
-    /** Un gel de coffre sert dès le jour de son ouverture. */
-    private fun State.withChests(index: Int): State {
+    /** Un gel de coffre sert dès le jour de son ouverture, un gel rendu dès sa date. */
+    private fun State.withGivenFreezes(index: Int): State {
         val previous = days.getOrNull(index - 1)?.date
-        val opened = chestDates.count { it <= days[index].date && (previous == null || it > previous) }
+        val opened = givenFreezes.count { it <= days[index].date && (previous == null || it > previous) }
         return copy(freezes = minOf(freezes + opened, StreakEngine.MAX_FREEZES))
     }
 }

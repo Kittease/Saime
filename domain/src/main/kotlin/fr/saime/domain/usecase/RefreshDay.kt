@@ -2,6 +2,7 @@ package fr.saime.domain.usecase
 
 import fr.saime.domain.engine.badge.BadgeEngine
 import fr.saime.domain.engine.badge.BadgeResult
+import fr.saime.domain.engine.day.DayEvaluator
 import fr.saime.domain.engine.mascot.MascotEngine
 import fr.saime.domain.engine.mascot.MascotState
 import fr.saime.domain.engine.streak.StreakEngine
@@ -108,23 +109,44 @@ class RefreshDay(
         val player = playerRepository.get()
         val entries = entryRepository.getRange(EPOCH..today)
 
+        val entriesByDate = entries.groupBy { it.date }
+
         val rereadable = player.lastClosure?.date?.takeIf { it == yesterday && it in past }
         val settled = settleDays(
             toClose = (unclosed + listOfNotNull(rereadable)).distinct().sorted(),
             today = today,
             settings = settings,
-            entries = entries.groupBy { it.date },
+            entries = entriesByDate,
             player = player,
         )
         val settledByDate = settled.closed.associateBy { it.date }
-        val history = past.map { settledByDate[it] ?: saved.getValue(it) }
+        // Données de la 0.2.0 ou d'avant : tous leurs couchers sont à décaler d'un jour, une fois.
+        val shift = if (player.bedtimeShiftedOn == null) {
+            BedtimeShift(saved.values.filter { it.date >= start }, player)
+        } else {
+            null
+        }
+        val history = past.map { date ->
+            settledByDate[date] ?: saved.getValue(date).let { day ->
+                // Une journée que la nuit suivante n'a jamais complétée l'est ici, au plus tard à la clôture du lendemain.
+                if (shift == null && !day.awaitsBedtime) return@let day
+                val rules = player.lastClosure?.takeIf { it.date == date }?.settings ?: settings
+                DayEvaluator.withBedtime(day, entriesByDate, rules.bedtimeToleranceMinutes, date == yesterday)
+            }
+        }
+        val completed = history
+            .filter { saved[it.date]?.awaitsBedtime == true && !it.awaitsBedtime }
+            .map { it.date }.toSet()
 
-        val streak = StreakEngine.replay(history, settled.today, player.freezeEvents)
+        val givenBack = shift?.freezesLost(history + settled.today, today).orEmpty()
+        val streak = StreakEngine.replay(history, settled.today, player.freezeEvents + givenBack)
         val days = (history + settled.today).zip(streak.days) { day, streakDay ->
             day.copy(outcome = streakDay.outcome, xp = XpEngine.dayXp(day, streakDay.comeback))
         }
         val todaySummary = days.last()
-        val totalXp = XpEngine.totalXp(days, player.xpBonuses)
+        val xpGivenBack = listOfNotNull(shift?.xpLost(days, today))
+        val totalXp = XpEngine.totalXp(days, player.xpBonuses + xpGivenBack)
+        val chestsKeptBefore = player.bedtimeShiftedOn ?: today
         val level = XpEngine.levelProgress(totalXp)
         val badges = BadgeEngine.evaluate(
             closedDays = days.dropLast(1),
@@ -136,17 +158,17 @@ class RefreshDay(
         val celebrations = DayCelebrations(
             days = days,
             streak = streak,
-            chests = player.chests.updatedWith(days),
+            chests = player.chests.updatedWith(days, chestsKeptBefore),
             level = level.level,
             newBadges = badges.new,
             knownFreezeEvents = player.freezeEvents,
         )
         // Dans cet ordre, une interruption entre deux écritures se rattrape au rafraîchissement suivant : une
         // célébration déjà en file ne se répète pas, et `lastClosure` empêche d'avancer deux fois le cycle.
-        val queued = playerRepository.enqueueCelebrations(celebrations.due(settledByDate.keys))
+        val queued = playerRepository.enqueueCelebrations(celebrations.due(settledByDate.keys, completed))
         player.pendingCelebrations.filter(celebrations::isRefuted)
             .forEach { playerRepository.markCelebrationSeen(it.key) }
-        val newPlayer = playerRepository.update { current ->
+        val updated = playerRepository.update { current ->
             // L'utilisateur a pu ouvrir un coffre ou changer son cycle de sport pendant le calcul.
             val edited = current.lastClosure
                 ?.takeIf { it != player.lastClosure && it.date == settled.lastClosure?.date }
@@ -160,13 +182,16 @@ class RefreshDay(
                 sportPosition = sport.position,
                 sportCyclesCompleted = sport.cyclesCompleted,
                 freezeEvents = streak.freezeEvents.withChestsOf(current.freezeEvents),
+                xpBonuses = current.xpBonuses + xpGivenBack,
                 badges = badges.earned,
-                chests = current.chests.updatedWith(days),
+                chests = current.chests.updatedWith(days, chestsKeptBefore),
                 lastClosure = closure,
             )
         }
         val changed = days.filter { it != saved[it.date] }
         if (changed.isNotEmpty()) dayRepository.save(changed)
+        // Noté en dernier : interrompu avant, le décalage recommence, quitte à compenser deux fois.
+        val newPlayer = if (shift == null) updated else playerRepository.update { it.copy(bedtimeShiftedOn = today) }
 
         val result = RefreshResult(
             today = todaySummary,
@@ -224,11 +249,16 @@ class RefreshDay(
     }
 }
 
-/** Un coffre par journée parfaite de [days]. Un coffre ouvert reste acquis, même si la journée ne l'est plus. */
-private fun List<Chest>.updatedWith(days: List<DaySummary>): List<Chest> {
+/**
+ * Un coffre par journée parfaite de [days]. Un coffre ouvert, ou gagné avant [keptBefore], reste acquis même si la journée
+ * n'est plus parfaite.
+ */
+private fun List<Chest>.updatedWith(days: List<DaySummary>, keptBefore: LocalDate): List<Chest> {
     val dates = days.map { it.date }.toSet()
     val deserved = days.mapNotNull(ChestEngine::chestFor)
-    val kept = filter { it.openedOn != null || it.earnedOn !in dates || it in deserved }
+    val kept = filter {
+        it.openedOn != null || it.earnedOn < keptBefore || it.earnedOn !in dates || it in deserved
+    }
     val known = kept.map { it.earnedOn }.toSet()
     return (kept + deserved.filter { it.earnedOn !in known }).sortedBy { it.earnedOn }
 }

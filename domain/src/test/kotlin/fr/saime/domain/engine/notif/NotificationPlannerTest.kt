@@ -347,7 +347,7 @@ class NotificationPlannerTest {
     @Test
     fun `série en danger - le chemin va du moins coûteux au plus coûteux`() {
         fun path(today: DaySummary, minutes: Long = 180) =
-            rescuePath(today, READY, minutes)?.map { it.goal to it.amount }
+            rescuePath(today, READY, minutes, minutesToBedtime = minutes)?.map { it.goal to it.amount }
         assertEquals(listOf(GoalId.READING to 1, GoalId.WATER to 8), path(day()))
         assertEquals(listOf(GoalId.STEPS to 500, GoalId.READING to 1), path(day(steps = 9_500)))
         assertEquals(listOf(GoalId.WATER to 1), path(day(waterMl = 1_900, sessions = 1)))
@@ -363,9 +363,9 @@ class NotificationPlannerTest {
     fun `série en danger - une nuit trop courte, un coucher tardif ou une donnée absente ne se rattrapent pas`() {
         // Nuit de 5 h, coucher raté, limite d'écran dépassée : 4 objectifs possibles au mieux.
         val lost = day(waterMl = 1_750, sleepMinutes = 300, bedtimeMinutes = 800, screenMinutes = 40)
-        assertNull(rescuePath(lost, READY, minutesLeft = 900))
-        val unknown = day(waterMl = 1_750, steps = null, sleepMinutes = null, bedtimeMinutes = null)
-        assertNull(rescuePath(unknown, READY, minutesLeft = 900))
+        assertNull(rescuePath(lost, READY, minutesLeft = 900, minutesToBedtime = 900))
+        val unknown = day(waterMl = 1_750, steps = null, sleepMinutes = null, bedtimeMinutes = 800)
+        assertNull(rescuePath(unknown, READY, minutesLeft = 900, minutesToBedtime = 900))
         assertNull(saver(lost))
     }
 

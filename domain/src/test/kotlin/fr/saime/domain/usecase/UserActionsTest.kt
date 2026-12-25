@@ -496,6 +496,24 @@ class UserActionsTest {
         entries.put(Entry(0, GoalId.BEDTIME, today, at, 800.0, EntrySource.HEALTH_CONNECT, EntryKeys.NIGHT))
     }
 
+    /** Le coucher de cette nuit compte pour hier. */
+    private suspend fun lastBedtime() = days.getDay(yesterday)!!.goal(GoalId.BEDTIME)
+
+    @Test
+    fun `corriger la nuit d'hier change sa durée, mais pas le coucher d'avant-hier`() = runTest {
+        refreshDay()
+        val before = days.getDay(dayBefore)
+
+        assertIs<ActionResult.Applied>(night.saveNight(sleepMinutes = 480, bedtime = LocalTime.of(22, 0), date = yesterday))
+
+        assertEquals(GoalStatus.MET, days.getDay(yesterday)!!.goal(GoalId.SLEEP_DURATION).status)
+        assertEquals(before, days.getDay(dayBefore))
+        assertEquals(
+            ActionResult.Refused(Refusal.DAY_LOCKED),
+            night.saveNight(bedtime = LocalTime.of(22, 0), date = yesterday),
+        )
+    }
+
     @Test
     fun `la nuit saisie l'emporte sur la montre, et l'effacer lui rend la main`() = runTest {
         watchNight()
@@ -504,8 +522,9 @@ class UserActionsTest {
         val saved = night.saveNight(sleepMinutes = 480, bedtime = LocalTime.of(22, 50))
         assertEquals(480.0, saved.goal(GoalId.SLEEP_DURATION).value)
         assertEquals(GoalStatus.MET, saved.goal(GoalId.SLEEP_DURATION).status)
-        assertEquals(650.0, saved.goal(GoalId.BEDTIME).value)
-        assertEquals(GoalStatus.MET, saved.goal(GoalId.BEDTIME).status)
+        assertEquals(650.0, lastBedtime().value)
+        assertEquals(GoalStatus.MET, lastBedtime().status)
+        assertEquals(GoalStatus.PENDING, saved.goal(GoalId.BEDTIME).status)
 
         // Une synchro de la montre après la saisie ne reprend pas la main.
         watchNight()
@@ -513,8 +532,8 @@ class UserActionsTest {
 
         val cleared = night.clearCorrection()
         assertEquals(300.0, cleared.goal(GoalId.SLEEP_DURATION).value)
-        assertEquals(800.0, cleared.goal(GoalId.BEDTIME).value)
-        assertEquals(GoalStatus.MISSED, cleared.goal(GoalId.BEDTIME).status)
+        assertEquals(800.0, lastBedtime().value)
+        assertEquals(GoalStatus.MISSED, lastBedtime().status)
         assertIs<ActionResult.Unchanged>(night.clearCorrection())
     }
 
@@ -536,7 +555,7 @@ class UserActionsTest {
         val saved = night.saveNight(sleepMinutes = 420)
 
         assertEquals(420.0, saved.goal(GoalId.SLEEP_DURATION).value)
-        assertEquals(800.0, saved.goal(GoalId.BEDTIME).value)
+        assertEquals(800.0, lastBedtime().value)
         assertEquals(3, entries.getDay(today).size)
     }
 
@@ -568,7 +587,7 @@ class UserActionsTest {
                 auto(GoalId.STEPS, 11_000.0, EntryKeys.DAY),
                 auto(GoalId.SCREEN_TIME, 5.0, "com.instagram.android"),
                 auto(GoalId.SLEEP_DURATION, 480.0, EntryKeys.NIGHT),
-                auto(GoalId.BEDTIME, 640.0, EntryKeys.NIGHT),
+                auto(GoalId.BEDTIME, 640.0, EntryKeys.NIGHT).copy(date = date.plusDays(1)),
                 auto(GoalId.READING, 1.0, "r"),
                 auto(GoalId.WATER, 2_000.0, "w"),
                 auto(GoalId.SPORT, 30.0, "s").copy(meta = mapOf(EntryMeta.TYPE to SportStepType.CARDIO.name)),

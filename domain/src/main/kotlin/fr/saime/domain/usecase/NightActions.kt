@@ -22,6 +22,9 @@ class NightActions(
     /**
      * Saisit ou corrige la nuit qui se termine le matin de [date]. Une valeur `null` n'est pas touchée : on peut ne
      * corriger que la durée, ou que le coucher.
+     *
+     * La durée compte pour [date], le coucher pour la veille (conception §2.2). La nuit d'hier garde donc sa durée
+     * modifiable, mais son coucher compte pour avant-hier : le corriger seul est refusé.
      */
     suspend fun saveNight(
         sleepMinutes: Int? = null,
@@ -30,6 +33,7 @@ class NightActions(
     ): ActionResult {
         require(sleepMinutes != null || bedtime != null) { "Rien à enregistrer" }
         require(sleepMinutes == null || sleepMinutes in 0..MINUTES_PER_DAY) { "Durée impossible : $sleepMinutes" }
+        if (sleepMinutes == null && date < clock.today()) return ActionResult.Refused(Refusal.DAY_LOCKED)
         return gesture.performOn(date) {
             entries.putAll(
                 listOfNotNull(

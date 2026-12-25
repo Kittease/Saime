@@ -337,8 +337,30 @@ class DayEvaluatorTest {
     }
 
     @Test
-    fun `coucher - sans donnée, l'objectif est inconnu`() =
-        assertEquals(GoalStatus.UNKNOWN, goal(GoalId.BEDTIME).status)
+    fun `coucher - pendant la journée il est à venir, jamais raté d'avance`() {
+        val tonight = goal(GoalId.BEDTIME)
+        assertEquals(GoalStatus.PENDING, tonight.status)
+        assertFalse(tonight.measured)
+        assertEquals(660.0, tonight.target)
+    }
+
+    @Test
+    fun `coucher - une tolérance qui passe minuit`() {
+        val settings = Settings().let { it.copy(targets = it.targets.copy(bedtime = LocalTime.of(23, 50))) }
+        assertEquals(GoalStatus.MET, goal(GoalId.BEDTIME, bedtime("00:05"), settings = settings).status)
+        assertEquals(GoalStatus.MISSED, goal(GoalId.BEDTIME, bedtime("00:06"), settings = settings).status)
+    }
+
+    @Test
+    fun `coucher - celui de la journée se lit dans la nuit du lendemain, la durée dans celle du matin`() {
+        val date = clock.today()
+        val lastNight = listOf(sleep(480), bedtime("22:00")).map { it.copy(date = date) }
+        val tonight = listOf(sleep(335), bedtime("02:45")).map { it.copy(date = date.plusDays(1)) }
+
+        val counted = (lastNight + tonight).groupBy { it.date }.entriesFor(date)
+
+        assertEquals(listOf(lastNight[0], tonight[1]), counted)
+    }
 
     // endregion
     // region Journée
@@ -437,10 +459,17 @@ class DayEvaluatorTest {
 
     @Test
     fun `clôture - une donnée jamais reçue est ratée`() {
-        for (goal in listOf(GoalId.STEPS, GoalId.SCREEN_TIME, GoalId.SLEEP_DURATION, GoalId.BEDTIME)) {
+        for (goal in listOf(GoalId.STEPS, GoalId.SCREEN_TIME, GoalId.SLEEP_DURATION)) {
             assertEquals(GoalStatus.UNKNOWN, goal(goal).status, "$goal")
             assertEquals(GoalStatus.MISSED, goal(goal, closed = true).status, "$goal")
         }
+    }
+
+    @Test
+    fun `clôture - seul le coucher peut encore attendre sa nuit`() {
+        val awaited = DayEvaluator.evaluate(Settings(), emptyList(), SportStepType.CARDIO, closed = true, bedtimeAwaited = true)
+        assertEquals(listOf(GoalId.BEDTIME), awaited.goals.filter { it.status == GoalStatus.UNKNOWN }.map { it.goal })
+        assertEquals(GoalStatus.MISSED, goal(GoalId.BEDTIME, closed = true).status)
     }
 
     @Test

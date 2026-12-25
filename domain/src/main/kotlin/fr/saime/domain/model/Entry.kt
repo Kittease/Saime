@@ -17,7 +17,10 @@ data class Entry(
     /** 0 tant que l'entrée n'est pas enregistrée. */
     val id: Long = 0,
     val goal: GoalId,
-    /** Jour pour lequel l'entrée compte. */
+    /**
+     * Jour pour lequel l'entrée compte. Exception : le coucher est rangé avec sa nuit, au jour du réveil, et compte pour la
+     * veille (`entriesFor`).
+     */
     val date: LocalDate,
     /** Moment de l'événement. */
     val at: Instant,

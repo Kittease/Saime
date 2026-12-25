@@ -35,7 +35,8 @@ internal fun NotificationIntensity.applied(settings: Settings = READY): Settings
 
 /**
  * Une journée évaluée par le vrai moteur. Par défaut : nuit et temps d'écran réussis (3/5), rien d'autre de fait.
- * Une valeur `null` est une donnée pas encore reçue.
+ * Une valeur `null` est une donnée pas encore reçue. Le coucher est ici déjà connu, pour ne pas se mêler aux autres
+ * objectifs ; une vraie soirée se décrit avec `bedtimeMinutes = null`, et il est alors à venir.
  */
 internal fun day(
     date: LocalDate = WEDNESDAY,

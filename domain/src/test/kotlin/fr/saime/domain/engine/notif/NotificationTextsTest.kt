@@ -64,6 +64,7 @@ class NotificationTextsTest {
         val states = listOf(
             input(evening, named, streak = STREAK_OF_12),
             input(evening, named, today = lost, streak = STREAK_OF_12.copy(freezesInStock = 2)),
+            input(evening, named, today = day(chapters = 1, sessions = 1, bedtimeMinutes = null), streak = STREAK_OF_12),
         )
         val rendered = states.flatMap { state ->
             NotificationTexts.all.filter { it in NotificationComposer(state).candidates(it.kind) }
