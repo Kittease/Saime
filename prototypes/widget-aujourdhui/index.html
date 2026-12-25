@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Widget Aujourd'hui : quatre propositions</title>
-<meta name="claude:search" content="Prototype du widget Aujourd'hui de Saime, une application de suivi d'habitudes. La page montre quatre propositions et le widget actuel sur un faux écran de téléphone. On appuie sur leurs boutons, on règle la journée (pas, eau, sommeil, série, pause) et on compare les cinq dans la même situation, en trois tailles, en thème sombre ou clair.">
+<title>Widget Aujourd'hui : ta version et quatre variations</title>
+<meta name="claude:search" content="Prototype du widget Aujourd'hui de Saime, une application de suivi d'habitudes. La page compare le mélange choisi après le premier prototype, quatre variations de ce mélange et le widget actuel, sur un faux écran de téléphone. On appuie sur leurs boutons, on règle la journée (pas, eau, sommeil, série, pause) et on les compare dans la même situation, en trois tailles, en thème sombre ou clair.">
 <style>
 /* ---------- Couleurs de l'application (SaimeColors.kt) ---------- */
 :root {
@@ -58,7 +58,6 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 h1, h2, h3, p { margin: 0; }
 :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .page {
   display: grid;
@@ -79,11 +78,12 @@ h1, h2, h3, p { margin: 0; }
 .intro h1 { font-size: 30px; line-height: 1.12; font-weight: 800; letter-spacing: -0.01em; text-wrap: balance; }
 .intro > p { margin-top: 10px; color: var(--muted); text-wrap: pretty; }
 
-/* Choix de la proposition */
+/* Choix de l'entrée */
 .tabs { display: grid; gap: 8px; margin-top: 22px; }
 .tab {
   display: grid;
   gap: 1px;
+  align-content: start;
   padding: 10px 16px 11px;
   text-align: left;
   background: var(--surface);
@@ -96,7 +96,7 @@ h1, h2, h3, p { margin: 0; }
 .tab[aria-pressed="true"] { background: var(--sprout); border-color: var(--sprout) var(--sprout) var(--sprout-deep); color: var(--ink); }
 .tab[aria-pressed="true"] span { color: var(--ink); }
 
-/* Les deux lignes sous chaque proposition */
+/* Les deux textes de chaque entrée */
 .note { display: grid; gap: 12px; padding-top: 4px; }
 .note h3 { font-size: 13px; font-weight: 750; color: var(--muted); }
 
@@ -168,10 +168,11 @@ h1, h2, h3, p { margin: 0; }
 }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
-/* Les cinq ensemble */
+/* Tous côte à côte */
 .board { display: none; }
 .board figure { margin: 0; }
-.board figcaption { margin: 0 4px 8px; font-weight: 700; color: #fff; }
+.board figcaption { margin: 0 4px 8px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #0006; }
+.board figcaption span { margin-left: 6px; font-weight: 400; font-size: 13px; }
 
 /* ---------- Panneau de réglages ---------- */
 .controls { display: grid; gap: 26px; align-content: start; }
@@ -257,49 +258,47 @@ svg { display: block; flex: none; }
 /* Bouton à tranche de 4 dp ; un vrai widget ne sait pas l'écraser, il montre seulement une onde. */
 .w .btn { border-radius: 16px; background: var(--sprout-deep); padding-bottom: 4px; color: var(--ink); }
 .w .btn > .face { display: flex; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 100%; border-radius: 16px; background: var(--sprout); white-space: nowrap; }
-.w .btn.soft { background: color-mix(in srgb, var(--sprout) 45%, var(--surface)); color: var(--text); }
-.w .btn.soft > .face { background: var(--outline); }
 .w .done { padding-bottom: 4px; }
 .w .done > .face { display: flex; align-items: center; justify-content: center; gap: 4px; height: 100%; border-radius: 16px; background: var(--outline); white-space: nowrap; }
 .ripple { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #14201A40; pointer-events: none; animation: ripple 320ms ease-out forwards; }
 @keyframes ripple { from { transform: scale(1); } to { transform: scale(18); opacity: 0.6; } }
 
-/* Jauge en segments : un par objectif actif, un repère après le seuil */
-.segs { display: flex; gap: 3px; height: 10px; }
-.segs i { flex: 1; border-radius: 5px; background: var(--outline); }
-.segs i.on { background: var(--sprout); }
-.segs i.last { margin-right: 7px; }
-
-/* A. Ce qu'il reste */
-.w .line { display: flex; align-items: center; gap: 10px; flex: 1; max-height: 58px; min-height: 0; width: 100%; }
-.w .line .label { font-size: 12px; color: var(--muted); }
-.w .line .amount { font-size: 15px; white-space: nowrap; }
-.w .line .btn { width: 104px; height: 36px; font-size: 13px; }
-.w .strip { display: flex; align-items: center; gap: 6px; height: 22px; padding-top: 4px; }
-
-/* B. La série */
-.week { display: flex; justify-content: space-between; }
-.week > div { display: grid; justify-items: center; gap: 5px; width: 26px; font-size: 11px; color: var(--muted); }
+/* Panneau de la série : il prend la couleur de l'humeur (--tint). */
+.w { --track: var(--outline); }
+.panel, .tinted { --track: color-mix(in srgb, var(--tint) 35%, var(--outline)); }
+.panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  background: color-mix(in srgb, var(--tint) 20%, var(--surface));
+}
+.w .disc { display: grid; place-items: center; flex: none; border-radius: 50%; }
+.week { display: flex; justify-content: space-between; color: var(--muted); }
+.week > div { display: grid; justify-items: center; gap: 5px; width: 26px; }
 .week .today { color: var(--text); }
 
-/* C. Saime */
-.scene { position: absolute; left: 0; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+/* Mesure automatique : icône, valeur, barre */
+.w .measure { flex: 1; min-width: 0; line-height: 1.2; }
+.w .measure .bar { border-radius: 2px; background: var(--outline); overflow: hidden; }
+.w .measure .bar i { display: block; height: 100%; border-radius: 2px; }
 
-/* D. Les tuiles */
-.w .tile { flex: 1; min-width: 0; border-radius: 16px; background: var(--edge); padding-bottom: 4px; }
-.w .tile .face { position: relative; display: block; width: 100%; height: 100%; border-radius: 16px; overflow: hidden; background: var(--outline); }
+/* Tuile qui se remplit. --r : rayon, --slice : tranche, --empty : fond sous le niveau. */
+.w .tile { flex: 1; min-width: 0; border-radius: var(--r, 14px); background: var(--edge); padding-bottom: var(--slice, 4px); }
+.w .tile .face { position: relative; display: block; width: 100%; height: 100%; border-radius: var(--r, 14px); overflow: hidden; background: var(--empty, var(--outline)); }
 .w .tile .fill { position: absolute; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--goal) 48%, var(--surface)); }
-.w .tile .body { position: absolute; inset: 8px 10px 7px; display: flex; flex-direction: column; justify-content: space-between; }
+.w .tile .fill.across { top: 0; right: auto; }
+.w .tile .body { position: absolute; display: flex; flex-direction: column; justify-content: space-between; }
 .w .tile.full .face { background: var(--goal); color: var(--ink); }
 .w .tile .top { display: flex; justify-content: space-between; align-items: center; }
-.w .tile .big { font-size: 16px; white-space: nowrap; }
-.w .tile .small { font-size: 11px; white-space: nowrap; }
-.w .tile .plus { font-size: 20px; line-height: 20px; }
-.w .auto { flex: 1; min-width: 0; }
-.w .auto .bar { height: 4px; border-radius: 2px; background: var(--outline); margin-top: 5px; overflow: hidden; }
-.w .auto .bar i { display: block; height: 100%; border-radius: 2px; }
+.w .tile .line { display: block; white-space: nowrap; }
+.w .tile .lead { display: block; border-radius: 50%; background: var(--sprout); color: var(--ink); }
 
-/* ---------- Vue « Les cinq » ---------- */
+/* Bulle de la mascotte */
+.bubble { display: flex; align-items: center; width: 100%; height: 100%; padding: 4px 10px; border-radius: 14px; background: var(--surface); }
+
+/* ---------- Vue côte à côte ---------- */
 .all .phone, .all .notes { display: none; }
 .all .board {
   position: relative;
@@ -314,7 +313,7 @@ svg { display: block; flex: none; }
 }
 @media (min-width: 1160px) {
   .page.all { grid-template-columns: 742px minmax(360px, 480px); grid-template-areas: "intro controls" "stage controls"; }
-  .all .tabs { grid-template-columns: repeat(3, 1fr); }
+  .all .tabs { grid-template-columns: repeat(4, 1fr); }
 }
 
 /* ---------- Écrans plus étroits ---------- */
@@ -325,7 +324,7 @@ svg { display: block; flex: none; }
     grid-template-rows: auto auto 1fr;
     gap: 24px 32px;
   }
-  .tabs { grid-template-columns: repeat(3, 1fr); }
+  .tabs { grid-template-columns: repeat(4, 1fr); }
   .page.all { grid-template-columns: 1fr; grid-template-areas: "intro" "stage" "controls"; max-width: 800px; }
 }
 @media (max-width: 799px) {
@@ -374,9 +373,9 @@ svg { display: block; flex: none; }
 <body>
 <main class="page" id="page">
   <header class="intro">
-    <h1>Quatre idées pour le widget Aujourd'hui</h1>
-    <p>Choisis une proposition et appuie sur ses boutons. La journée reste la même quand tu passes de l'une à l'autre.</p>
-    <nav class="tabs" id="tabs" aria-label="Propositions"></nav>
+    <h1>Ta version du widget, et quatre variations</h1>
+    <p>Chaque variation part de ton mélange et change une chose. Appuie sur les boutons du widget : la journée reste la même quand tu passes de l'une à l'autre.</p>
+    <nav class="tabs" id="tabs" aria-label="Versions du widget"></nav>
   </header>
 
   <section class="stage" aria-label="Aperçu sur le téléphone">
@@ -448,7 +447,7 @@ const icon = (name, size, color = 'currentColor') =>
 /** La flamme est grise tant que la journée n'est pas validée, comme dans l'application. */
 const flame = (size, lit) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">`
-  + `<path fill="var(${lit ? '--coral' : '--muted'})" d="${FLAME_OUTER}"/><path fill="var(${lit ? '--sun' : '--outline'})" d="${FLAME_INNER}"/></svg>`;
+  + `<path fill="var(${lit ? '--coral' : '--muted'})" d="${FLAME_OUTER}"/><path fill="var(${lit ? '--sun' : '--track'})" d="${FLAME_INNER}"/></svg>`;
 
 /** Anneau d'un objectif (WidgetRing.kt) : trait de 13 %, icône de 50 %. */
 function ring(goal, size) {
@@ -652,13 +651,17 @@ const EMPTY_DAY = {
 };
 const PRESETS = {
   matin:      { name: 'Matin vide', set: {} },
-  chemin:     { name: 'À mi-chemin', set: { moment: 'apresmidi', synced: true, steps: 6240, screen: 7, water: 1000 } },
+  chemin:     { name: 'À mi-chemin', set: { moment: 'apresmidi', synced: true, steps: 6240, screen: 7, water: 1250 } },
   presque:    { name: 'Presque validée', set: { moment: 'apresmidi', synced: true, steps: 8200, screen: 9, water: 1500, chapters: 1 } },
   validee:    { name: 'Validée', set: { moment: 'apresmidi', synced: true, steps: 8200, screen: 9, water: 1500, chapters: 1, sessionDone: true } },
   parfaite:   { name: 'Parfaite', set: { moment: 'soir', synced: true, steps: 11300, screen: 12, water: 2000, chapters: 2, sessionDone: true } },
   danger:     { name: 'Série en danger', set: { moment: 'soir', synced: true, steps: 6800, screen: 22, water: 1500, chapters: 1 } },
   pause:      { name: 'En pause', set: { moment: 'apresmidi', synced: true, steps: 3100, screen: 11, water: 500, pause: true } },
   rupture:    { name: 'Lendemain de rupture', set: { lostYesterday: true, streak: 0, gels: 0, steps: 310 } },
+  acces:      { name: 'Accès manquant', set: { moment: 'apresmidi', synced: true, screen: 7, water: 1250, healthAccess: false } },
+  desactive:  { name: 'Sport désactivé', set: { moment: 'apresmidi', synced: true, steps: 6240, screen: 7, water: 1250, disabled: ['sport'] } },
+  debut:      { name: 'Série à 0', set: { moment: 'apresmidi', synced: true, steps: 6240, screen: 7, water: 1250, streak: 0, gels: 0 } },
+  longue:     { name: 'Série de 128 jours', set: { moment: 'apresmidi', synced: true, steps: 6240, screen: 7, water: 1250, streak: 128, gels: 2 } },
 };
 
 const number = n => Math.round(n).toLocaleString('fr-FR').replace(/\s/g, NB);
@@ -684,16 +687,16 @@ function evaluate(id, s) {
   }
 }
 
-/** Valeur courte (tuiles) et valeur avec cible (lignes). */
+/** Valeur courte, sa cible, et la valeur complète pour les lecteurs d'écran. */
 function amounts(id, s, status) {
-  if (status === 'UNKNOWN') return { short: '?', target: '', full: 'En attente de la montre' };
+  if (status === 'UNKNOWN') return { short: '?', full: 'Pas encore mesuré' };
   switch (id) {
     case 'steps': return { short: number(s.steps), full: `${number(s.steps)} / ${number(TARGETS.steps)}` };
     case 'screen': return { short: `${s.screen}${NB}min`, full: `${s.screen} / ${TARGETS.screen}${NB}min` };
-    case 'reading': return { short: String(s.chapters), target: `sur ${plural(TARGETS.reading, 'chapitre')}`, full: `${s.chapters} / ${plural(TARGETS.reading, 'chapitre')}` };
+    case 'reading': return { full: `${s.chapters} / ${plural(TARGETS.reading, 'chapitre')}` };
     case 'sport':
-      if (s.sessionDone) return { short: 'Séance', target: 'faite', full: 'Séance faite' };
-      return s.session === 'repos' ? { short: 'Repos', target: 'rien à faire', full: 'Jour de repos' } : { short: SESSIONS[s.session], target: 'à faire', full: `${SESSIONS[s.session]} à faire` };
+      if (s.sessionDone) return { full: 'Séance faite' };
+      return s.session === 'repos' ? { full: 'Jour de repos' } : { full: `${SESSIONS[s.session]} à faire` };
     case 'sleep': return { short: duration(s.sleep), full: `${duration(s.sleep)} / ${duration(TARGETS.sleep)}` };
     case 'bedtime': return { short: hour(s.bedtime), full: `${hour(s.bedtime)}, visé ${hour(TARGETS.bedtime)}` };
     case 'water': return { short: s.water ? volume(s.water) : `0${NB}L`, target: `sur ${volume(TARGETS.water)}`, full: `${s.water ? volume(s.water) : 0} / ${volume(TARGETS.water)}` };
@@ -703,6 +706,12 @@ function amounts(id, s, status) {
 const STATUS_TEXT = { MET: 'Atteint', ON_TRACK: 'Sous la limite', PENDING: 'En cours', UNKNOWN: 'Pas encore mesuré' };
 const MISSED_TEXT = { screen: 'Limite dépassée', sleep: 'Nuit trop courte', bedtime: 'Couché trop tard' };
 const ACTIONS = { water: 'glass', reading: 'chapter', sport: 'session' };
+/** Les deux lignes d'une tuile étroite : la valeur, puis ce que c'est. */
+const TILE_TEXT = {
+  water: (s, text) => ({ brief: text.short, caption: text.target }),
+  reading: s => ({ brief: s.chapters > TARGETS.reading ? String(s.chapters) : `${s.chapters}/${TARGETS.reading}`, caption: 'Lecture' }),
+  sport: s => ({ brief: SESSIONS[s.session], caption: 'Sport' }),
+};
 
 /** Tout ce que les widgets affichent, calculé à partir des réglages. */
 function computeDay(s) {
@@ -712,9 +721,8 @@ function computeDay(s) {
     const achieved = status === 'MET' || status === 'ON_TRACK';
     const text = amounts(id, s, status);
     if (noAccess) text.full = 'Accès à rétablir';
-    else if (status === 'UNKNOWN') text.full = id === 'screen' ? 'Pas encore mesuré' : text.full;
     return {
-      id, status, ratio, noAccess, achieved, name: NAMES[id], ...text,
+      id, status, ratio, noAccess, achieved, name: NAMES[id], ...text, ...TILE_TEXT[id]?.(s, text),
       fill: status === 'MET' || status === 'MISSED' ? 1 : status === 'UNKNOWN' ? 0 : ratio,
       statusText: noAccess ? 'Accès à rétablir' : status === 'MISSED' ? MISSED_TEXT[id] : STATUS_TEXT[status],
       // Une séance ne se propose que si elle est encore à faire ; on peut toujours boire ou lire davantage.
@@ -760,22 +768,19 @@ function mascotLine(day) {
   if (day.paused) return day.base ? `En pause. Ta série reste à ${plural(day.base, 'jour')}.` : 'En pause. Rien ne compte aujourd\'hui.';
   if (day.perfect) return 'Tout est fait. Tu auras un coffre demain.';
   if (day.validated) return `C'est validé. Série de ${plural(day.streak, 'jour')}.`;
-  if (day.afterBreak) return 'La série est à zéro. Aujourd\'hui, l\'XP compte double.';
-  if (day.danger && day.reachable) return `Il manque ${left} avant minuit pour garder tes ${plural(day.base, 'jour')}.`;
+  if (day.afterBreak) return 'Série à zéro. Aujourd\'hui, l\'XP compte double.';
+  if (day.danger && day.reachable) return `Encore ${day.left} avant minuit pour garder ${day.base > 1 ? `tes ${plural(day.base, 'jour')}` : 'ta série'}.`;
   if (!day.reachable) return 'Plus moyen de valider. Il reste de l\'XP à prendre.';
   if (day.lost.length) {
-    const what = !s.healthAccess ? 'tes pas ni ton sommeil' : 'ton temps d\'écran';
-    return `Je ne vois plus ${what}. L'accès est à rétablir.`;
+    const what = !s.healthAccess ? 'tes pas et ton sommeil' : 'ton temps d\'écran';
+    return `Accès à rétablir pour ${what}.`;
   }
-  if (day.left === 1 && day.met > 0) {
-    if (idea?.id === 'water') return `Il manque un objectif. Pour l'eau, c'est ${plural(glassesLeft(s), 'verre')}.`;
-    if (idea?.id === 'reading') return 'Il manque un objectif. Un chapitre suffit.';
-    if (idea?.id === 'sport') return `Il manque un objectif. Ta séance de ${s.session} suffit.`;
-    return 'Il manque un objectif pour valider.';
-  }
-  if (s.lostYesterday) return `L'XP compte double aujourd'hui. Encore ${left} pour valider.`;
-  if (s.moment === 'matin') return `Salut Alex. ${day.met ? 'Encore ' : ''}${left} pour valider la journée.`;
-  return `${day.met} sur ${day.active}. Encore ${left} pour valider.`;
+  if (s.lostYesterday) return `L'XP compte double. Encore ${day.left} pour valider.`;
+  if (s.moment === 'matin' && !day.idea?.ratio) return `Salut Alex. ${day.met ? 'Encore ' : ''}${left} pour valider la journée.`;
+  // Le geste le plus rapide, avec ce qu'il demande.
+  const hint = { water: `Pour l'eau, c'est ${plural(glassesLeft(s), 'verre')}.`, reading: 'La lecture, c\'est un chapitre.', sport: `Il y a ta séance de ${s.session}.` }[idea?.id];
+  // Le conseil reste d'un bloc : il passe à la ligne en entier quand il y a la place.
+  return `${day.met}/${day.active}. Encore ${day.left} pour${NB}valider. <span style="display:inline-block">${hint ?? ''}</span>`;
 }
 
 /** Les sept derniers jours, aujourd'hui compris. Aujourd'hui est un vendredi. */
@@ -802,51 +807,134 @@ function actionLabel(action, s) {
   if (action === 'glass') return s.glass === 250 ? `+1${NB}verre` : `+${volume(s.glass)}`;
   return action === 'chapter' ? `+1${NB}chapitre` : `Séance${NB}faite`;
 }
-/** Bouton à tranche. `content` : ce qu'on lit dessus. */
-const button = (goal, content, style = '', kind = '') =>
-  `<button type="button" class="btn ${kind}" data-act="${goal.action}" aria-label="${ACTION_TEXT[goal.action]}" style="${style}"><span class="face">${content}</span></button>`;
-const doneBox = (content, style = '') => `<div class="done" style="${style}"><div class="face">${content}</div></div>`;
 const check = size => icon('check', size, 'var(--sprout)');
 const manual = day => ['water', 'reading', 'sport'].map(id => day.goals.find(g => g.id === id)).filter(Boolean);
+const measured = day => day.goals.filter(g => !ACTIONS[g.id]);
 
-/** Bouton réduit à son icône ; une case cochée si la séance n'est plus à faire. */
-function iconButton(goal, style, kind) {
-  if (!goal.action) return doneBox(check(16), style);
-  const plus = goal.action === 'session' ? '' : '<span>+</span>';
-  return button(goal, plus + icon(goal.id, 16), style, kind);
-}
-const textButton = (goal, s, style, kind) => goal.action
-  ? button(goal, actionLabel(goal.action, s), style, kind)
-  : doneBox(`${check(16)}<span>${s.sessionDone ? 'Séance' : 'Repos'}</span>`, style);
-
+/* ---------- Série ---------- */
 const streakTag = (day, text, size, gap = 4) =>
-  `<span class="h num ${day.validated ? '' : 'muted'}" style="gap:${gap}px;font-size:${text}px" aria-label="Série de ${day.streak} jours">${flame(size, day.validated)}<span>${day.streak}</span></span>`;
-function countTag(day, text, long = false) {
-  if (day.paused) return `<span class="h nowrap" style="gap:4px;font-size:${text}px">${icon('pause', text, 'var(--muted)')}En pause</span>`;
-  return `<span class="h num nowrap" style="gap:4px;font-size:${text}px">${day.validated ? check(text) : ''}${day.met}/${day.active}${long ? ' objectifs' : ''}</span>`;
-}
-/** Un segment par objectif actif ; l'écart plus large marque le seuil de validation. */
-const segments = day => `<div class="segs">${day.goals.map((_, i) =>
-  `<i class="${i < day.met ? 'on' : ''} ${i === day.threshold - 1 && day.threshold < day.active ? 'last' : ''}"></i>`).join('')}</div>`;
+  `<span class="h num ${day.validated ? '' : 'muted'}" style="gap:${gap}px;font-size:${text}px" aria-label="Série de ${plural(day.streak, 'jour')}">${flame(size, day.validated)}<span>${day.streak}</span></span>`;
+/** Flamme et nombre en grand. Au-delà de 99 jours, le nombre prend la place de deux chiffres. */
+const bigStreak = (day, px, text, gap = 1) =>
+  `<div class="h num" style="font-size:${day.streak > 99 ? text * 0.72 : text}px;line-height:1">${flame(px, day.validated)}<span style="margin-left:${gap}px">${day.streak}</span></div>`;
+const streakUnit = day => `${day.streak > 1 ? 'jours' : 'jour'} de série`;
 
-/** « Encore 2 pour valider », ou ce que la journée est devenue. */
-function headline(day) {
-  if (day.paused) return 'En pause';
-  if (day.perfect) return 'Journée parfaite';
-  if (day.validated) return 'Journée validée';
-  if (!day.reachable) return 'Validation hors de portée';
-  return `Encore ${day.left} ${day.danger ? 'avant minuit' : 'pour valider'}`;
+/* ---------- Semaine ---------- */
+/** Cercle à morceaux : un par objectif qu'il faut pour valider. `open` : l'ouverture laissée en bas, en degrés. `round` : bouts ronds. */
+function dayRing(day, px, width, { open = 0, round = false } = {}) {
+  const r = (px - width) / 2;
+  const turn = 2 * Math.PI * r;
+  const count = day.threshold;
+  // Un bout rond dépasse d'une demi-épaisseur de chaque côté.
+  const gap = round ? (width + 4) / turn * 360 : count > 1 ? 2.4 / turn * 360 : 0;
+  const sweep = (360 - open - gap * (count - (open ? 1 : 0))) / count;
+  const start = open ? 90 + open / 2 : -90;
+  const on = day.paused ? '--muted' : day.validated ? '--coral' : '--sun';
+  const arcs = Array.from({ length: count }, (_, i) =>
+    `<circle cx="${px / 2}" cy="${px / 2}" r="${r}" fill="none" stroke="${i < day.met ? `var(${on})` : 'var(--track)'}" stroke-width="${width}" ${round ? 'stroke-linecap="round"' : ''}`
+    + ` stroke-dasharray="${sweep / 360 * turn} ${turn}" transform="rotate(${start + i * (sweep + gap)} ${px / 2} ${px / 2})"/>`).join('');
+  return `<svg width="${px}" height="${px}" viewBox="0 0 ${px} ${px}" style="overflow:visible">${arcs}</svg>`;
 }
+/** Un jour de la semaine. Avec `letter`, l'initiale est dans la pastille et remplace la coche. */
+function dayDot(day, state, px, letter) {
+  const disc = (color, content, extra = '') => `<span class="disc" style="width:${px}px;height:${px}px;background:${color};${extra}">${content}</span>`;
+  const initial = color => `<span style="font-size:${Math.round(px * 0.52)}px;line-height:1;color:${color}">${letter}</span>`;
+  if (state === 'done') return disc('var(--sun)', letter ? initial('var(--ink)') : icon('check', px * 0.6, 'var(--ink)'));
+  if (state === 'frozen') return disc('var(--water)', icon('freeze', px * 0.7, 'var(--ink)'));
+  if (state === 'missed') return disc('var(--track)', icon('cross', px * 0.6, 'var(--muted)'));
+  if (state === 'none') return disc('var(--track)', letter ? initial('var(--muted)') : '');
+  if (day.paused) return disc('none', icon('pause', px * 0.6, 'var(--muted)'), 'border:2.5px solid var(--muted)');
+  if (day.validated) return disc('var(--coral)', letter ? initial('var(--ink)') : icon('check', px * 0.6, 'var(--ink)'));
+  const ringed = dayRing(day, px, px * 0.146);
+  return letter ? `<span style="position:relative;display:block">${ringed}<span class="disc" style="position:absolute;inset:0">${initial('var(--text)')}</span></span>` : ringed;
+}
+/** Lettres au-dessus des pastilles. */
+const weekAbove = (day, px, text) => `<div class="week" style="font-size:${text}px">${day.week.map(d =>
+  `<div class="${d.state === 'today' ? 'today' : ''}">${d.letter}${dayDot(day, d.state, px)}</div>`).join('')}</div>`;
+/** Lettres dans les pastilles : une ligne de moins. */
+const weekInside = (day, px, days = day.week) => `<div class="h" style="justify-content:space-between">${days.map(d => dayDot(day, d.state, px, d.letter)).join('')}</div>`;
+
+/* ---------- Mesures automatiques ---------- */
+function measure(goal, { text = 12, symbol = 13, gap = 3, bar = 3, space = 3, tracking = 0 } = {}) {
+  const quiet = goal.status === 'MISSED' || goal.status === 'UNKNOWN';
+  const color = goal.noAccess ? 'var(--coral)' : quiet ? 'var(--muted)' : `var(--${goal.id})`;
+  return `<div class="measure" data-goal="${goal.id}"><div class="h num nowrap ${quiet ? 'muted' : ''}" style="gap:${gap}px;font-size:${text}px;letter-spacing:${tracking}em" aria-label="${goal.name}, ${goal.statusText}">`
+    + `${icon(goal.noAccess ? 'alert' : goal.id, symbol, color)}<span>${goal.noAccess ? 'Accès' : goal.short}</span></div>`
+    + `<div class="bar" style="height:${bar}px;margin-top:${space}px"><i style="width:${Math.round(goal.fill * 100)}%;background:${color}"></i></div></div>`;
+}
+
+/* ---------- Tuiles qui se remplissent ---------- */
+/** La tuile est le bouton. `across` : le niveau avance vers la droite au lieu de monter. */
+function levelTile(goal, body, { style = '', across = false, inset = '8px 10px 7px' } = {}) {
+  const full = goal.achieved;
+  const colors = `--goal:var(--${goal.id});--edge:color-mix(in srgb, var(--${goal.id}) ${full ? 68 : 40}%, ${full ? '#000' : 'var(--outline)'})`;
+  const level = `${across ? 'width' : 'height'}:${Math.round(goal.ratio * 1000) / 10}%`;
+  const face = `<span class="face">${full ? '' : `<span class="fill ${across ? 'across' : ''}" style="${level}"></span>`}<span class="body" style="inset:${inset}">${body}</span></span>`;
+  return goal.action
+    ? `<button type="button" class="tile ${full ? 'full' : ''}" data-act="${goal.action}" aria-label="${ACTION_TEXT[goal.action]}, ${goal.full}" style="${colors};${style}">${face}</button>`
+    : `<div class="tile ${full ? 'full' : ''}" role="img" aria-label="${goal.name}, ${goal.full}" style="${colors};${style}">${face}</div>`;
+}
+const tileIcon = (goal, px) => icon(goal.id, px, goal.achieved ? 'var(--ink)' : `var(--${goal.id})`);
+/** Ce que fera un appui : « + » pour l'eau et la lecture, une case à cocher pour la séance. */
+function tileMark(goal, px, lead = false) {
+  if (goal.achieved && !(lead && goal.action)) return icon('check', px * 0.85);
+  const sign = goal.action === 'session'
+    ? `<svg width="${px}" height="${px}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="3"/></svg>`
+    : `<svg width="${px}" height="${px}" viewBox="0 0 24 24">${stroke(3, 'M12,4.5v15M4.5,12h15')}</svg>`;
+  return lead ? `<span class="lead" style="margin:-2px -3px -2px 0;padding:2px">${sign}</span>` : sign;
+}
+/** Icône et signe en haut, valeur et légende en bas. */
+const stacked = (goal, { symbol, value, caption = 11, lead = false }) =>
+  `<span class="top">${tileIcon(goal, symbol)}${tileMark(goal, symbol * 0.85, lead)}</span><span><span class="line num" style="font-size:${value}px">${goal.brief}</span>${caption ? `<span class="line" style="font-size:${caption}px">${goal.caption}</span>` : ''}</span>`;
+/** Tout sur une rangée : icône, valeur et légende, signe. */
+const inRow = (goal, { symbol, value, caption = 11, gap = 8 }) =>
+  `<span class="h" style="height:100%;gap:${gap}px">${tileIcon(goal, symbol)}<span class="grow"><span class="line num" style="font-size:${value}px">${goal.brief}</span>${caption ? `<span class="line" style="font-size:${caption}px">${goal.caption}</span>` : ''}</span>${tileMark(goal, symbol * 0.85)}</span>`;
+
+/* ---------- Où en est la journée ---------- */
+const count = day => day.paused ? '' : `${day.met}/${day.active}`;
+const urgent = day => day.danger && day.reachable;
+/** « Encore 2 pour valider », ou ce que la journée est devenue. */
+function headline(day, short = false) {
+  if (day.paused) return 'En pause';
+  if (day.perfect) return short ? 'Parfaite' : 'Journée parfaite';
+  if (day.validated) return short ? 'Validée' : 'Journée validée';
+  if (!day.reachable) return 'Hors de portée';
+  return `Encore ${day.left}${short ? '' : day.danger ? ' avant minuit' : ' pour valider'}`;
+}
+/** La phrase à gauche, « 3/7 » à droite. */
+const status = (day, text) => `<div class="h nowrap" style="font-size:${text}px;gap:6px"><span class="grow ${urgent(day) ? 'late' : ''}">${headline(day)}</span><span class="num muted">${count(day)}</span></div>`;
+
+/** Fond du panneau : il suit l'humeur de la mascotte. */
+const tint = day => day.paused ? '--muted' : { ASLEEP: '--sleep', NEUTRAL: '--sprout', HAPPY: '--sprout', RADIANT: '--sun', WILTING: '--coral' }[day.mood];
+const panel = (style, content) => `<div class="panel" style="${style}">${content}</div>`;
+/** Bloc posé à une place exacte, en dp. */
+const at = (left, top, width, height, content, style = '') => `<div style="position:absolute;left:${left}px;top:${top}px;width:${width}px;height:${height}px;${style}">${content}</div>`;
+/** Tout ce qui est posé sur un fond teinté hors du panneau lui-même. */
+const tinted = content => `<div class="tinted">${content}</div>`;
+const columns = (gap, items, style = '') => `<div class="h" style="gap:${gap}px;height:100%;${style}">${items.join('')}</div>`;
+const grid = (cols, gap, items) => `<div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:${gap};height:100%;align-content:space-between">${items.join('')}</div>`;
 
 /* =====================================================================
-   5. Les cinq widgets. Tailles : 41, 42, 43 (cases de large × de haut)
+   5. Les six widgets. Tailles : 41, 42, 43 (cases de large × de haut)
    ===================================================================== */
 
 /** Le widget de l'application, mise en page par mise en page (TodayWidget.kt). */
 function renderCurrent(day, size) {
+  const button = (goal, content, style) =>
+    `<button type="button" class="btn" data-act="${goal.action}" aria-label="${ACTION_TEXT[goal.action]}" style="${style}"><span class="face">${content}</span></button>`;
+  const doneBox = (content, style) => `<div class="done" style="${style}"><div class="face">${content}</div></div>`;
+  const iconButton = (goal, style) => goal.action
+    ? button(goal, (goal.action === 'session' ? '' : '<span>+</span>') + icon(goal.id, 16), style)
+    : doneBox(check(16), style);
+  const textButton = (goal, style) => goal.action
+    ? button(goal, actionLabel(goal.action, day.s), style)
+    : doneBox(`${check(16)}<span>${day.s.sessionDone ? 'Séance' : 'Repos'}</span>`, style);
+  const countTag = (text, long = false) => day.paused
+    ? `<span class="h nowrap" style="gap:4px;font-size:${text}px">${icon('pause', text, 'var(--muted)')}En pause</span>`
+    : `<span class="h num nowrap" style="gap:4px;font-size:${text}px">${day.validated ? check(text) : ''}${day.met}/${day.active}${long ? ' objectifs' : ''}</span>`;
   const rings = diameter => `<div class="h">${day.goals.map(g => `<div class="grow h" style="justify-content:center">${ring(g, diameter)}</div>`).join('')}</div>`;
-  const header = (text, flameSize) => `<div class="h" style="padding:0 4px;justify-content:space-between">${streakTag(day, text, flameSize)}${countTag(day, text)}</div>`;
-  const bar = height => `<div class="h" style="gap:8px;height:${height}px;font-size:13px">${manual(day).map(g => textButton(g, day.s, 'flex:1;height:100%')).join('')}</div>`;
+  const header = (text, flameSize) => `<div class="h" style="padding:0 4px;justify-content:space-between">${streakTag(day, text, flameSize)}${countTag(text)}</div>`;
+  const bar = height => `<div class="h" style="gap:8px;height:${height}px;font-size:13px">${manual(day).map(g => textButton(g, 'flex:1;height:100%')).join('')}</div>`;
   if (size === 41) {
     return `<div class="h" style="height:100%"><div class="grow v" style="gap:4px">${header(14, 16)}${rings(22)}</div>`
       + manual(day).map(g => iconButton(g, 'width:38px;height:100%;margin-left:4px')).join('') + '</div>';
@@ -855,192 +943,190 @@ function renderCurrent(day, size) {
     return `<div class="h grow" style="gap:8px">${mascot(day.s.stage, day.mood, 72)}<div class="grow v" style="gap:8px">${header(18, 24)}${rings(28)}</div></div>`
       + `<div style="height:4px"></div>${bar(40)}`;
   }
-  return `<div class="h grow" style="gap:16px">${mascot(day.s.stage, day.mood, 100)}<div class="v" style="gap:4px;align-items:flex-start">${streakTag(day, 24, 40)}${countTag(day, 18, true)}</div></div>`
+  return `<div class="h grow" style="gap:16px">${mascot(day.s.stage, day.mood, 100)}<div class="v" style="gap:4px;align-items:flex-start">${streakTag(day, 24, 40)}${countTag(18, true)}</div></div>`
     + `${rings(36)}<div style="height:8px"></div>${bar(44)}`;
 }
 
-/** A. Seulement ce qui n'est pas fait. Une ligne disparaît quand l'objectif est atteint. */
-function renderRemaining(day, size) {
-  // Ordre fixe, gestes d'abord : une ligne ne change pas de place sous le doigt.
-  const order = ['water', 'reading', 'sport', 'steps', 'screen', 'sleep', 'bedtime'];
-  const todo = order.map(id => day.goals.find(g => g.id === id)).filter(g => g && !g.achieved && g.status !== 'MISSED');
-  const over = day.goals.filter(g => g.achieved || g.status === 'MISSED');
-  const mark = (g, px) => g.achieved ? icon(g.id, px, `var(--${g.id})`) : `<span style="opacity:.55">${icon(g.id, px, 'var(--muted)')}</span>`;
-
-  if (size === 41) {
-    const buttons = todo.filter(g => g.action);
-    const others = todo.filter(g => !g.action);
-    const status = others.length
-      ? `<span class="muted" style="font-size:12px">Reste</span>${others.map(g => icon(g.noAccess ? 'alert' : g.id, 15, g.noAccess ? 'var(--coral)' : `var(--${g.id})`)).join('')}`
-      : '';
-    const title = day.left && day.reachable && !day.paused ? `Encore ${plural(day.left, 'objectif')}` : headline(day).replace('Validation hors', 'Hors');
-    return `<div class="h" style="height:100%;gap:6px"><div class="grow v" style="gap:7px;padding-left:4px">`
-      + `<span class="nowrap ${day.danger && day.reachable ? 'late' : ''}" style="font-size:15px">${title}</span>`
-      + `<span class="h" style="gap:5px">${status}<span style="margin-left:${others.length ? 4 : 0}px">${streakTag(day, 13, 16, 2)}</span></span></div>`
-      + (todo.length ? buttons.map(g => iconButton(g, 'width:46px;height:100%')).join('') : mascot(day.s.stage, day.mood, 60)) + '</div>';
-  }
-
-  const header = `<div class="h" style="height:22px;gap:12px;padding:0 2px"><span class="grow nowrap ${day.danger && day.reachable ? 'late' : ''}" style="font-size:16px">${headline(day)}</span>`
-    + (day.lost.length ? `<span role="img" aria-label="Accès à rétablir" style="margin-right:-6px">${icon('alert', 14, 'var(--coral)')}</span>` : '')
-    + `${day.paused ? '' : `<span class="muted num" style="font-size:14px">${day.met}/${day.active}</span>`}${streakTag(day, 14, 18, 3)}</div>`;
-  const room = size === 42 ? 3 : 5;
-  const shown = todo.slice(0, room);
-  if (!shown.length) {
-    const px = size === 42 ? 112 : 172;
-    const text = day.perfect ? 'Plus rien à faire.' : 'Le reste ne se rattrape pas aujourd\'hui.';
-    return header + `<div class="h grow" style="gap:10px;align-items:flex-end">${mascot(day.s.stage, day.mood, px)}<div class="v grow" style="gap:12px;align-self:center"><span style="font-size:16px">${text}</span>`
-      + `<div class="h" style="gap:7px;flex-wrap:wrap">${over.map(g => mark(g, 16)).join('')}</div></div></div>`;
-  }
-  const big = shown.length <= (size === 42 ? 2 : 3);
-  const lines = shown.map(g => `<div class="line" data-goal="${g.id}">${ring(g, big ? 42 : 34)}<div class="grow"><div class="label">${g.name}</div>`
-    + `<div class="amount num" style="${big ? 'font-size:17px' : ''}">${g.full}</div></div>${g.action ? button(g, actionLabel(g.action, day.s), big ? 'height:44px' : '') : ''}</div>`).join('');
-  const strip = shown.length < 3 || size === 43
-    ? `<div class="strip" style="padding-left:2px">${over.length ? `<span class="muted" style="font-size:12px;margin-right:2px">${over.some(g => g.status === 'MISSED') ? 'Terminé' : 'Fait'}</span>${over.map(g => mark(g, 16)).join('')}` : ''}</div>`
-    : '';
-  return header + `<div class="v grow" style="gap:4px;margin-top:6px;justify-content:space-evenly">${lines}</div>${strip}`;
-}
-
-/** B. La série et la semaine ; la journée est le prochain jour à gagner. */
-function renderStreak(day, size) {
-  const dayDot = (state, px) => {
-    if (state === 'done') return `<span style="display:grid;place-items:center;width:${px}px;height:${px}px;border-radius:50%;background:var(--sun)">${icon('check', px * 0.6, 'var(--ink)')}</span>`;
-    if (state === 'frozen') return `<span style="display:grid;place-items:center;width:${px}px;height:${px}px;border-radius:50%;background:var(--water)">${icon('freeze', px * 0.7, 'var(--ink)')}</span>`;
-    if (state === 'missed') return `<span style="display:grid;place-items:center;width:${px}px;height:${px}px;border-radius:50%;background:var(--outline)">${icon('cross', px * 0.6, 'var(--muted)')}</span>`;
-    if (state === 'none') return `<span style="width:${px}px;height:${px}px;border-radius:50%;background:var(--outline)"></span>`;
-    if (day.paused) return `<span style="display:grid;place-items:center;width:${px}px;height:${px}px;border-radius:50%;border:2.5px solid var(--muted)">${icon('pause', px * 0.6, 'var(--muted)')}</span>`;
-    if (day.validated) return `<span style="display:grid;place-items:center;width:${px}px;height:${px}px;border-radius:50%;background:var(--coral)">${icon('check', px * 0.6, 'var(--ink)')}</span>`;
-    // Aujourd'hui : un arc par objectif à atteindre.
-    const width = 3.5;
-    const r = (px - width) / 2;
-    const turn = 2 * Math.PI * r;
-    const part = turn / day.threshold;
-    const gap = day.threshold > 1 ? 2.4 : 0;
-    const arcs = Array.from({ length: day.threshold }, (_, i) =>
-      `<circle cx="${px / 2}" cy="${px / 2}" r="${r}" fill="none" stroke="var(${i < day.met ? '--sun' : '--outline'})" stroke-width="${width}" stroke-dasharray="${part - gap} ${turn}" transform="rotate(${-90 + 360 * i / day.threshold} ${px / 2} ${px / 2})"/>`).join('');
-    return `<svg width="${px}" height="${px}" viewBox="0 0 ${px} ${px}">${arcs}</svg>`;
-  };
-  const week = px => `<div class="week">${day.week.map(d => `<div class="${d.state === 'today' ? 'today' : ''}">${d.letter}${dayDot(d.state, px)}</div>`).join('')}</div>`;
-  const next = day.base + 1;
-  const goal = day.paused ? 'Série en pause'
-    : day.validated ? 'Jour gagné'
-    : !day.reachable ? (day.s.gels && day.base ? 'Protégé par un gel' : 'La série va retomber')
-    : `Encore ${plural(day.left, 'objectif')}`;
-  const why = day.lost.length && !day.danger ? 'accès à rétablir'
-    : day.paused || day.validated ? `${day.met}/${day.active} aujourd'hui`
-    : !day.reachable ? `${day.met}/${day.active} aujourd'hui`
-    : day.danger ? `avant minuit (${day.met}/${day.active})`
-    : `pour le jour ${next} (${day.met}/${day.active})`;
-  const sentence = `<div class="grow"><div class="nowrap" style="font-size:14px">${goal}</div><div class="nowrap ${(day.danger && day.reachable) || day.lost.length ? 'late' : 'muted'}" style="font-size:12px;margin-top:3px">${why}</div></div>`;
-  // Au-delà de 99 jours, le nombre prend la place de deux chiffres.
-  const big = (px, text) => `<div class="h num ${day.validated ? '' : 'muted'}" style="gap:4px;font-size:${day.streak > 99 ? text * 0.7 : text}px;line-height:1">${flame(px, day.validated)}<span style="color:var(--text)">${day.streak}</span></div>`;
-
-  if (size === 41) {
-    return `<div class="h" style="height:100%;gap:8px">${big(34, 28)}<div class="grow v" style="gap:6px"><span class="nowrap ${day.danger && day.reachable ? 'late' : ''}" style="font-size:12px">${day.paused ? 'En pause' : `${day.met}/${day.active}`}${day.danger ? ' ce soir' : ''}</span>${segments(day)}</div>`
-      + manual(day).map(g => iconButton(g, 'width:38px;height:100%;margin-left:-3px')).join('') + '</div>';
-  }
-  const top = (px, text, dots) => `<div class="h" style="gap:8px"><div class="v" style="width:102px;align-items:center;gap:5px">${big(px, text)}<span class="muted" style="font-size:12px">${day.streak > 1 ? 'jours' : 'jour'} de série</span></div><div class="grow">${week(dots)}</div></div>`;
-  if (size === 42) {
-    return `<div class="grow v" style="justify-content:center">${top(46, 38, 24)}</div>`
-      + `<div class="h" style="gap:6px;height:48px;padding-left:4px">${sentence}${manual(day).map(g => iconButton(g, 'width:46px;height:100%')).join('')}</div>`;
-  }
-  const milestone = Math.ceil((day.streak + 1) / 7) * 7;
-  const gels = `<div class="h" style="gap:6px;padding:0 4px;font-size:13px">${[0, 1].map(i => icon('freeze', 18, i < day.s.gels ? 'var(--water)' : 'var(--outline)')).join('')}`
-    + `<span class="muted grow nowrap" style="margin-left:2px">${day.s.gels ? `${plural(day.s.gels, 'gel')} en réserve` : 'Aucun gel'}</span><span class="muted nowrap">${day.s.gels < 2 ? `Prochain à ${milestone} jours` : ''}</span></div>`;
-  return `<div class="grow v" style="justify-content:space-evenly">${top(52, 42, 24)}${gels}<div class="v" style="gap:8px;padding:0 4px">${sentence.replace('class="grow"', 'class="h" style="justify-content:space-between"')}${segments(day)}</div></div>`
-    + `<div class="h" style="gap:8px;height:44px;font-size:13px;margin-top:4px">${manual(day).map(g => textButton(g, day.s, 'flex:1;height:100%')).join('')}</div>`;
-}
-
-/** C. La mascotte dans son décor, sa réplique, et le geste qu'elle propose en grand. */
-function renderMascot(day, size) {
-  const tint = { ASLEEP: '--sleep', NEUTRAL: '--sprout', HAPPY: '--sprout', RADIANT: '--sun', WILTING: '--coral' }[day.mood];
-  const width = { 41: 78, 42: 112, 43: 138 }[size];
-  const px = { 41: 72, 42: 108, 43: 134 }[size];
-  const scene = `<div class="scene" style="width:${width}px;background:color-mix(in srgb, var(${tint}) 20%, var(--surface))">`
-    + (size === 41 ? '' : `<div style="position:absolute;top:10px;left:12px">${streakTag(day, 15, 20, 3)}</div>`)
-    + mascot(day.s.stage, day.mood, px) + '</div>';
-  const goals = manual(day);
-  const lead = day.paused ? null : day.idea;
-  // Ordre fixe : seule la largeur change, un second appui au même endroit tombe sur le même objectif ou un voisin utile.
-  const actions = height => `<div class="h" style="gap:6px;height:${height}px;font-size:14px">${goals.map(g =>
-    g === lead ? textButton(g, day.s, 'flex:1;height:100%') : iconButton(g, `${lead ? 'width:44px' : 'flex:1'};height:100%`, 'soft')).join('')}</div>`;
-  const text = (font) => `<div style="font-size:${font}px;line-height:1.28;text-wrap:pretty">${day.line}</div>`;
-
-  if (size === 41) {
-    const main = lead ?? goals.find(g => g.action);
-    return scene + `<div class="h" style="height:100%;gap:8px;padding-left:${width - 2}px"><div class="grow">${text(13)}</div>${main ? iconButton(main, 'width:48px;height:100%', lead ? '' : 'soft') : ''}</div>`;
-  }
-  const gauge = `<div class="h" style="gap:9px;height:17px"><div class="grow">${segments(day)}</div>${day.paused ? '' : countTag(day, 14)}</div>`;
-  if (size === 43 && lead && goals.length > 1) {
-    const others = goals.filter(g => g !== lead).map(g => iconButton(g, 'flex:1;height:100%', 'soft')).join('');
-    return scene + `<div class="v" style="height:100%;padding-left:${width + 2}px;gap:12px"><div class="grow h">${text(18)}</div>${gauge}`
-      + `<div class="v" style="gap:6px"><div class="h" style="height:48px;font-size:15px">${textButton(lead, day.s, 'flex:1;height:100%')}</div><div class="h" style="gap:6px;height:40px">${others}</div></div></div>`;
-  }
-  return scene + `<div class="v" style="height:100%;padding-left:${width + 2}px;gap:${size === 42 ? 9 : 14}px"><div class="grow h">${text(size === 42 ? 15 : 18)}</div>${gauge}${actions(size === 42 ? 44 : 52)}</div>`;
-}
-
-/** D. Les trois objectifs saisis à la main sont eux-mêmes les boutons, et se remplissent. */
-function renderTiles(day, size) {
-  const tile = goal => {
-    const full = goal.achieved;
-    const style = `--goal:var(--${goal.id});--edge:color-mix(in srgb, var(--${goal.id}) ${full ? 68 : 40}%, ${full ? '#000' : 'var(--outline)'})`;
-    const mark = full ? icon('check', 16) : goal.action === 'session' ? '' : '<span class="plus">+</span>';
-    const symbol = icon(goal.id, size === 43 ? 26 : 20, full ? 'var(--ink)' : `var(--${goal.id})`);
-    const body = size === 41
-      ? `<span class="top">${icon(goal.id, 16, full ? 'var(--ink)' : `var(--${goal.id})`)}${mark}</span><span class="big" style="font-size:13px">${goal.short}</span>`
-      : `<span class="top">${symbol}${mark}</span><span><span class="big num" style="display:block;${size === 43 ? 'font-size:19px' : ''}">${goal.short}</span><span class="small">${goal.target}</span></span>`;
-    const face = `<span class="face">${full ? '' : `<span class="fill" style="height:${Math.round(goal.ratio * 100)}%"></span>`}<span class="body" ${size === 41 ? 'style="inset:6px 8px"' : ''}>${body}</span></span>`;
+/** Ta version : les places et les tailles sont mesurées sur l'image envoyée. */
+function renderYours(day, size) {
+  const [water, ...others] = [day.goals.find(g => g.id === 'water'), ...manual(day).filter(g => g.id !== 'water')];
+  const round = (goal, px) => {
+    const colors = `width:${px}px;height:${px}px;background:${goal.achieved ? `var(--${goal.id})` : 'var(--outline)'}`;
+    const symbol = icon(goal.action ? goal.id : 'check', px / 2, goal.achieved ? 'var(--ink)' : `var(--${goal.id})`);
     return goal.action
-      ? `<button type="button" class="tile ${full ? 'full' : ''}" data-act="${goal.action}" aria-label="${ACTION_TEXT[goal.action]}, ${goal.full}" style="${style};height:100%">${face}</button>`
-      : `<div class="tile ${full ? 'full' : ''}" style="${style};height:100%">${face}</div>`;
+      ? `<button type="button" class="disc" data-act="${goal.action}" aria-label="${ACTION_TEXT[goal.action]}" style="${colors}">${symbol}</button>`
+      : `<div class="disc" role="img" aria-label="${goal.name}, ${goal.full}" style="${colors}">${symbol}</div>`;
   };
-  const tiles = `<div class="h" style="gap:8px;height:100%">${manual(day).map(tile).join('')}</div>`;
+  /** `k` : 1 pour la tuile dessinée en 4×2. */
+  const waterTile = (k, width) => !water ? '' : levelTile(water,
+    `<span class="top">${icon('water', 13.4 * k, water.achieved ? 'var(--ink)' : 'var(--water)')}${water.achieved ? icon('check', 10 * k) : `<svg width="${7.6 * k}" height="${7.6 * k}" viewBox="0 0 24 24" style="margin-top:${2.4 * k}px">${stroke(3.4, 'M12,2v20M2,12h20')}</svg>`}</span>`
+    + `<span><span class="line num" style="font-size:${11 * k}px;line-height:1.2;letter-spacing:-.032em">${water.short}</span><span class="line" style="font-size:${8.4 * k}px;line-height:1.2;letter-spacing:-.06em;margin-top:${1.6 * k}px">${water.target}</span></span>`,
+    { style: `flex:none;width:${width}px;height:100%;--r:${10.5 * k}px;--slice:${2.8 * k}px`, inset: `${5.4 * k}px ${6.8 * k}px ${3.8 * k}px` });
+  // Le texte de l'image est du 13 réduit : plus serré que du vrai 9.
+  const small = { text: 9.3, symbol: 10, gap: 2.7, bar: 2.8, space: 2.6, tracking: -0.055 };
+
+  // Le bas du widget : deux ronds, les mesures, la tuile d'eau.
+  const bottom = top => at(126, top, 188.5, 56.4, columns(0, [
+    others.length ? `<div class="v" style="gap:5.2px;margin:1.2px 7px 0 0">${others.map(g => round(g, 23)).join('')}</div>` : '',
+    `<div class="grow" style="height:44.2px;margin:.5px 8px 0 0">${grid(2, '10.4px 6.6px', measured(day).map(g => measure(g, small)))}</div>`,
+    waterTile(1, 55.6),
+  ]));
+  const side = (px, streak, unit, top) => panel(`left:0;top:0;bottom:0;width:112px`,
+    `<div style="position:absolute;top:${top}px;left:0;right:0;display:grid;justify-items:center">${streak}${unit}</div>${mascot(day.s.stage, day.mood, px)}`);
+
   if (size === 41) {
-    return `<div class="h" style="height:100%;gap:8px"><div class="v" style="width:58px;gap:7px;padding-left:3px">${streakTag(day, 15, 18, 3)}${day.paused ? icon('pause', 16, 'var(--muted)') : countTag(day, 15)}</div><div class="grow" style="height:100%">${tiles}</div></div>`;
+    return panel('left:0;top:0;bottom:0;width:112px;flex-direction:row;align-items:flex-end;justify-content:flex-start;padding-left:2px',
+      `${mascot(day.s.stage, day.mood, 66)}<div class="v" style="align-items:center;align-self:center;width:42px;gap:2px;font-size:${day.streak > 99 ? 16 : 20}px;line-height:1">${flame(24, day.validated)}<span class="num">${day.streak}</span></div>`) + bottom(10.3);
   }
-  const measured = day.goals.filter(g => !ACTIONS[g.id]);
-  const auto = g => {
-    const missed = g.status === 'MISSED';
-    const color = missed ? 'var(--muted)' : `var(--${g.id})`;
-    const value = g.noAccess ? 'Accès' : g.short;
-    if (size === 43) return `<div class="auto v" data-goal="${g.id}" style="align-items:center;gap:5px">${ring(g, 38)}<span class="num nowrap ${missed || g.status === 'UNKNOWN' ? 'muted' : ''}" style="font-size:13px">${value}</span></div>`;
-    return `<div class="auto" data-goal="${g.id}"><div class="h num nowrap ${missed || g.status === 'UNKNOWN' ? 'muted' : ''}" style="gap:4px;font-size:13px">${icon(g.noAccess ? 'alert' : g.id, 15, g.noAccess ? 'var(--coral)' : color)}${value}</div>`
-      + `<div class="bar"><i style="width:${Math.round(g.fill * 100)}%;background:${color}"></i></div></div>`;
-  };
-  const strip = measured.length ? `<div class="h" style="gap:10px;padding:0 3px">${measured.map(auto).join('')}</div>` : '';
   if (size === 42) {
-    return `<div class="h" style="height:22px;gap:12px;padding:0 3px">${streakTag(day, 16, 20)}<span class="grow nowrap muted ${day.danger && day.reachable ? 'late' : ''}" style="font-size:13px">${day.paused ? '' : headline(day)}</span>${countTag(day, 16)}</div>`
-      + `<div style="margin:7px 0 10px">${strip}</div><div class="grow">${manual(day).length ? tiles : ''}</div>`;
+    return side(108, `<div style="margin-left:-11.2px">${bigStreak(day, 38, 32, -2.8)}</div>`, `<span class="muted" style="font-size:10px;letter-spacing:-.01em;margin:0 0 0 -5.6px">${streakUnit(day)}</span>`, 7)
+      + at(124.8, 26.6, 189.6, 42, weekAbove(day, 23.6, 11)) + bottom(101.6);
   }
-  return `<div class="h" style="gap:10px;height:62px;padding-right:4px">${mascot(day.s.stage, day.mood, 62)}<span class="grow v" style="gap:4px"><span class="nowrap ${day.danger && day.reachable ? 'late' : ''}" style="font-size:15px">${headline(day)}</span>${day.paused ? '' : `<span class="muted num" style="font-size:13px">${day.met}/${day.active} objectifs</span>`}</span>${streakTag(day, 18, 24)}</div>`
-    + `<div style="margin:8px 0 12px">${strip}</div><div class="grow">${tiles}</div>`;
+  return side(112, bigStreak(day, 46, 38, 0), `<span class="muted" style="font-size:12px;margin-top:4px">${streakUnit(day)}</span>`, 22)
+    + at(124.8, 26, 189.6, 42, weekAbove(day, 23.6, 11))
+    + at(126, 98, 188, 62, grid(2, '12px 14px', measured(day).map(g => measure(g, { text: 13, symbol: 15, gap: 4, bar: 4, space: 4 }))))
+    + at(126, 176, 188, 74, columns(10, [...others.map(g => round(g, 42)), '<span class="grow" style="margin-left:-10px"></span>', waterTile(1.3, 74)]));
+}
+
+/** 1. Les jauges : eau, lecture et sport sont trois jauges hautes, à égalité. */
+function renderGauges(day, size) {
+  const tiles = (gap, look, inset) => columns(gap, manual(day).map(g => levelTile(g, stacked(g, look), { style: 'height:100%', inset })));
+  if (size === 41) {
+    return panel('left:0;top:0;bottom:0;width:84px', `<div style="position:absolute;top:6px">${streakTag(day, 15, 18, 2)}</div>${mascot(day.s.stage, day.mood, 54)}`)
+      + at(93, 10, 74, 57, `<div class="v" style="height:100%;justify-content:center;gap:5px"><span class="${urgent(day) ? 'late' : ''}" style="font-size:13px">${headline(day, true)}</span><span class="h" style="gap:5px">${dayDot(day, 'today', 18)}<span class="num muted" style="font-size:13px">${count(day)}</span></span></div>`)
+      + at(170, 10, 144, 57, tiles(5, { symbol: 16, value: 11.5, caption: 0 }, '6px 4px 6px 5px'));
+  }
+  if (size === 42) {
+    return panel('left:0;top:0;bottom:0;width:88px', `<div class="v" style="position:absolute;top:9px;align-items:center;gap:3px"><div style="margin-left:-6px">${bigStreak(day, 30, 26)}</div><span class="muted" style="font-size:11px">${streakUnit(day)}</span></div>${mascot(day.s.stage, day.mood, 90)}`)
+      + at(98, 9, 216, 46, `<div class="v" style="gap:6px">${status(day, 13)}${weekInside(day, 22)}</div>`)
+      + (manual(day).length ? at(98, 62, measured(day).length ? 152 : 216, 96, tiles(5, { symbol: 18, value: 12.5, caption: 10.5 }, '8px 4px 6px 6px')) : '')
+      + at(manual(day).length ? 258 : 98, 64, manual(day).length ? 56 : 216, 91, grid(1, '0', measured(day).map(g => measure(g, { text: 11, symbol: 11 }))));
+  }
+  return panel('left:0;top:0;bottom:0;width:112px', `<div class="v" style="position:absolute;top:20px;align-items:center;gap:5px"><div style="margin-left:-8px">${bigStreak(day, 42, 36)}</div><span class="muted" style="font-size:12px">${streakUnit(day)}</span></div>${mascot(day.s.stage, day.mood, 112)}`)
+    + at(124, 12, 190, 52, `<div class="v" style="gap:8px">${status(day, 14)}${weekInside(day, 22)}</div>`)
+    + at(124, 74, 190, 54, grid(2, '8px 12px', measured(day).map(g => measure(g, { text: 13, symbol: 15, gap: 4 }))))
+    + at(124, 140, 190, 110, tiles(6, { symbol: 22, value: 15, caption: 11 }, '10px 7px 8px 8px'));
+}
+
+/** 2. Le bandeau : la série, la semaine et la mascotte passent en haut, sur toute la largeur. */
+function renderBand(day, size) {
+  const tiles = (body, inset) => columns(8, manual(day).map(g => levelTile(g, body(g), { style: 'height:100%', inset })));
+  const strip = look => columns(10, measured(day).map(g => measure(g, look)), 'align-items:flex-start');
+  if (size === 41) {
+    return panel('left:0;top:0;right:0;height:28px;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;padding:0 12px 0 8px',
+      `<span style="align-self:flex-end">${mascot(day.s.stage, day.mood, 28)}</span>${streakTag(day, 14, 17, 2)}<span class="grow nowrap ${urgent(day) ? 'late' : ''}" style="font-size:12px">${headline(day, true)} <span class="num muted">${count(day)}</span></span><div style="width:118px">${weekInside(day, 15)}</div>`)
+      + at(8, 32, 308, 41, tiles(g => inRow(g, { symbol: 16, value: 12.5, caption: 0, gap: 6 }), '0 9px'));
+  }
+  if (size === 42) {
+    return panel('left:0;top:0;right:0;height:67px', '')
+      + at(4, 3, 64, 64, mascot(day.s.stage, day.mood, 64))
+      + tinted(at(68, 9, 76, 52, `<div class="v" style="align-items:center;gap:4px"><div style="margin-left:-5px">${bigStreak(day, 30, 26)}</div><span class="muted nowrap" style="font-size:11px">${streakUnit(day)}</span></div>`)
+      + at(152, 11, 162, 48, `<div class="v" style="gap:7px">${status(day, 12)}${weekInside(day, 20)}</div>`))
+      + at(12, 74, 300, 24, strip({ text: 13, symbol: 15, gap: 4 }))
+      + at(10, 106, 304, 52, tiles(g => inRow(g, { symbol: 18, value: 13, gap: 5 }), '0 7px'));
+  }
+  return panel('left:0;top:0;right:0;height:112px', '')
+    + at(6, 4, 108, 108, mascot(day.s.stage, day.mood, 108))
+    + tinted(at(122, 12, 190, 90, `<div class="v" style="height:100%;justify-content:space-between"><div class="h" style="gap:8px;margin-left:-4px">${bigStreak(day, 36, 30)}<span class="muted" style="font-size:13px">${streakUnit(day)}</span></div>${status(day, 14)}${weekInside(day, 22)}</div>`))
+    + at(12, 123, 300, 28, strip({ text: 13.5, symbol: 15, gap: 3, bar: 4, space: 4 }))
+    + at(10, 163, 304, 87, tiles(g => stacked(g, { symbol: 24, value: 18, caption: 12 }), '10px 11px 8px'));
+}
+
+/** 3. Le cercle : aujourd'hui entoure la mascotte et se ferme quand la journée est validée. */
+function renderCircle(day, size) {
+  const past = day.week.slice(0, 6);
+  const pill = (text, height) => {
+    const label = day.validated && !day.paused ? `${icon('check', text)}${headline(day, true)}` : headline(day, true);
+    const colors = day.paused || !day.reachable ? 'background:var(--surface);color:var(--text)'
+      : `background:var(${day.validated ? '--coral' : urgent(day) ? '--coral' : '--sun'});color:var(--ink)`;
+    return `<span class="h nowrap" style="gap:3px;height:${height}px;padding:0 ${height / 2}px;border-radius:${height / 2}px;font-size:${text}px;${colors}">${label}</span>`;
+  };
+  /** Le cercle, la mascotte dedans, l'étiquette dans l'ouverture. */
+  const hero = (px, width, plant, text, height) => `<div style="position:relative;width:${px}px;height:${px}px">${dayRing(day, px, width, { round: true, open: text ? 84 : 0 })}`
+    + `<div style="position:absolute;left:${(px - plant) / 2}px;bottom:${text ? px * 0.13 : width + 1}px">${mascot(day.s.stage, day.mood, plant)}</div>`
+    + `${text ? `<div style="position:absolute;left:-20px;right:-20px;bottom:${px * 0.015}px;display:flex;justify-content:center">${pill(text, height)}</div>` : ''}</div>`;
+  const tile = (g, look, inset = '0 9px 0 10px') => levelTile(g, inRow(g, look), { across: true, inset, style: 'width:100%;min-height:0' });
+
+  if (size === 41) {
+    return panel('left:0;top:0;bottom:0;width:80px;justify-content:center', hero(69, 6, 50))
+      + at(86, 10, 64, 57, `<div class="v" style="height:100%;justify-content:center;gap:6px">${streakTag(day, 16, 20, 2)}<span class="num nowrap ${urgent(day) ? 'late' : ''}" style="font-size:12px">${day.paused ? 'En pause' : day.left && day.reachable ? `Encore ${day.left}` : count(day)}</span></div>`)
+      + at(154, 10, 160, 57, columns(5, manual(day).map(g => levelTile(g, stacked(g, { symbol: 17, value: 12, caption: 0 }), { across: true, inset: '7px 6px 6px 7px', style: 'height:100%' }))));
+  }
+  const top = (text, flameSize) => `<div class="h" style="align-self:stretch;justify-content:space-between;padding:0 12px 0 10px">${bigStreak(day, flameSize, text, 2)}<span class="num" style="font-size:${text * 0.8}px">${count(day)}</span></div>`;
+  if (size === 42) {
+    return panel('left:0;top:0;bottom:0;width:122px;justify-content:space-between;padding:8px 0 10px', `${top(20, 24)}${hero(100, 8, 80, 12, 19)}<div style="width:94px">${weekInside(day, 13, past)}</div>`)
+      + (manual(day).length ? at(131, 10, measured(day).length ? 118 : 183, 148, `<div class="v" style="gap:5px;height:100%">${manual(day).map(g => tile(g, { symbol: 20, value: 14 })).join('')}</div>`) : '')
+      + at(manual(day).length ? 257 : 131, 13, manual(day).length ? 57 : 183, 142, grid(1, '0', measured(day).map(g => measure(g, { text: 11, symbol: 12, space: 4 }))));
+  }
+  return panel('left:0;top:0;bottom:0;width:144px;justify-content:space-between;padding:14px 0 16px', `${top(24, 30)}${hero(130, 10, 104, 14, 24)}<div style="width:120px">${weekInside(day, 17, past)}</div>`)
+    + at(154, 10, 160, 164, `<div class="v" style="gap:6px;height:100%">${manual(day).map(g => tile(g, { symbol: 24, value: 16, caption: 12, gap: 11 }, '0 12px')).join('')}</div>`)
+    + at(156, 186, 157, 60, grid(2, '10px 12px', measured(day).map(g => measure(g, { text: 13, symbol: 14 }))));
+}
+
+/** 4. Saime parle : la mascotte dit ce qu'il manque et quel geste est le plus rapide. */
+function renderTalk(day, size) {
+  const lead = day.paused || day.validated || day.s.moment === 'nuit' ? null : day.idea;
+  const tiles = (gap, look, inset) => columns(gap, manual(day).map(g => levelTile(g, stacked(g, { ...look, lead: g === lead }), { style: 'height:100%;--empty:var(--surface)', inset })));
+  const bubble = (left, top, width, height, content, tail) => at(left, top, width, height,
+    `<svg width="9" height="14" viewBox="0 0 9 14" style="position:absolute;left:-8px;top:${tail}px"><path fill="var(--surface)" d="M9,0V14L1.2,8.200Q0,7 1.200,5.800z"/></svg><div class="bubble">${content}</div>`);
+  const ground = (top, height, look) => at(0, top, 324, height, columns(12, measured(day).map(g => measure(g, look))), 'background:var(--surface);padding:0 14px');
+  const sky = panel('inset:0', '');
+
+  if (size === 41) {
+    return sky + at(3, 9, 68, 68, mascot(day.s.stage, day.mood, 68))
+      + bubble(76, 9, 90, 59, `<div class="v" style="gap:3px"><span class="${urgent(day) ? 'late' : ''}" style="font-size:12px;line-height:1.2">${headline(day)}</span><span class="h" style="gap:6px">${streakTag(day, 12, 15, 2)}<span class="num muted" style="font-size:12px">${count(day)}</span></span></div>`, 26)
+      + at(171, 9, 145, 59, tiles(4, { symbol: 16, value: 11.5, caption: 0 }, '6px 5px 6px 5px'));
+  }
+  const top = (text, flameSize, unit) => `<div class="h" style="gap:4px">${bigStreak(day, flameSize, text, 2)}<span class="muted nowrap" style="font-size:${unit}px">${streakUnit(day)}</span></div>`;
+  const words = font => `<span style="font-size:${font}px;line-height:1.25;text-wrap:pretty">${day.line}</span>`;
+  if (size === 42) {
+    return sky + tinted(at(10, 8, 136, 24, top(20, 24, 11)) + at(154, 9, 160, 22, weekInside(day, 20)))
+      + at(4, 35, 106, 106, mascot(day.s.stage, day.mood, 106))
+      + ground(141, 27, { text: 12, symbol: 13, bar: 3, space: 1 })
+      + bubble(114, 37, 200, 44, words(13), 15)
+      + at(114, 86, 200, 49, tiles(6, { symbol: 17, value: 13, caption: 0 }, '6px 8px 5px'));
+  }
+  return sky + tinted(at(12, 12, 136, 28, top(22, 27, 11)) + at(154, 14, 158, 22, weekInside(day, 20)))
+    + at(2, 78, 140, 140, mascot(day.s.stage, day.mood, 140))
+    + ground(218, 42, { text: 13, symbol: 15, bar: 4, space: 4 })
+    + bubble(144, 50, 168, 84, words(15), 50)
+    + at(144, 142, 168, 68, tiles(6, { symbol: 18, value: 12.5, caption: 10.5 }, '7px 6px 6px 7px'));
 }
 
 const PROPOSALS = {
-  actuel: { name: 'Actuel', short: 'Tout montrer à égalité', render: renderCurrent,
-    idea: 'Les sept objectifs au même niveau, la mascotte à gauche, trois boutons en bas. C\'est le widget déjà installé.',
-    hard: 'Rien, il existe. Les anneaux disent où tu en es, mais pas combien il en faut pour valider.' },
-  reste: { name: 'Ce qu\'il reste', short: 'Seulement ce qui n\'est pas fait', render: renderRemaining,
-    idea: 'Une ligne par objectif à faire, avec son chiffre et son bouton. La ligne s\'en va quand c\'est atteint, et le widget se vide au fil de la journée. La mascotte n\'arrive qu\'à la fin.',
-    hard: 'Après le dernier verre, la lecture prend la place de l\'eau sous le doigt : il faudra ignorer un appui trop rapproché. En 4×2, trois lignes au plus.' },
-  serie: { name: 'La série', short: 'Le nombre de jours d\'abord', render: renderStreak,
-    idea: 'La flamme en grand et les sept derniers jours. Aujourd\'hui est un cercle à fermer, un morceau par objectif. Les objectifs un par un restent dans l\'application.',
-    hard: 'Le widget ne reçoit aujourd\'hui que la journée en cours : il faudra lui passer les six précédentes. Le cercle en morceaux est une image de plus à dessiner.' },
-  saime: { name: 'Saime', short: 'La mascotte et un seul conseil', render: renderMascot,
-    idea: 'La mascotte en grand, une phrase qui dit où tu en es, et le geste le plus utile en vert. Les deux autres restent à côté, en petit. En 4×1, il ne reste que le geste conseillé.',
-    hard: 'Les phrases doivent tenir en trois lignes, même avec une police agrandie : il en faudra de plus courtes que dans l\'application.' },
-  tuiles: { name: 'Les tuiles', short: 'L\'objectif est le bouton', render: renderTiles,
-    idea: 'Eau, lecture et sport sont trois grandes tuiles : tu appuies dessus et elles se remplissent. Les mesures automatiques tiennent sur une ligne, avec leurs chiffres. Pas de mascotte en 4×2.',
-    hard: 'Un widget ne sait pas remplir une fraction de hauteur : le niveau sera une image, refaite à chaque verre. C\'est la version la plus chargée.' },
+  taversion: { name: 'Ta version', short: 'Ton mélange, tel quel', render: renderYours,
+    idea: 'Le 4×2 reprend ton image à 1 dp près. Tu n\'as pas dessiné le 4×1 ni le 4×3 : ils gardent les mêmes éléments, répartis dans la place disponible.',
+    small: 'En 4×1, la semaine disparaît.',
+    hard: 'Les deux ronds font 23 dp, il en faut au moins 40 pour viser juste. Le widget ne reçoit que la journée en cours : il faudra lui fournir les six précédentes. Le niveau d\'eau et le cercle à morceaux sont des images, refaites à chaque changement.' },
+  jauges: { name: 'Les jauges', short: 'Trois gestes à égalité', render: renderGauges,
+    idea: 'Lecture et sport deviennent des jauges comme l\'eau, assez grandes pour le pouce : tu vois ce qui est fait et où appuyer. Elles prennent la place de la bande vide, et une ligne en haut dit combien il en manque.',
+    small: 'En 4×1, les mesures et la semaine disparaissent, sauf aujourd\'hui.',
+    hard: 'Trois niveaux à dessiner en image au lieu d\'un, plus le cercle d\'aujourd\'hui, et les six jours passés à fournir. Une jauge fait 47 dp de large : « 1,25 L » y tient, mais pas avec une police très agrandie.' },
+  bandeau: { name: 'Le bandeau', short: 'La série en haut, les gestes en bas', render: renderBand,
+    idea: 'Le panneau se couche en haut du widget, avec la série, la semaine et une mascotte plus petite. Le bas récupère toute la largeur : les mesures tiennent sur une ligne et les boutons ont la place pour leur texte.',
+    small: 'En 4×1, les mesures disparaissent.',
+    hard: 'C\'est la plus simple des quatre, tout est en lignes. Il reste les trois niveaux et le cercle à dessiner en image, et les six jours passés à fournir. À 64 dp, l\'humeur de la mascotte se voit moins.' },
+  cercle: { name: 'Le cercle', short: 'La journée autour de la mascotte', render: renderCircle,
+    idea: 'Le petit cercle d\'aujourd\'hui devient le plus grand élément, et il se ferme quand la journée est validée. La mascotte est dedans : sa place sert enfin à dire où tu en es. Les six autres jours passent en dessous, en petit.',
+    small: 'En 4×1, les mesures et les six autres jours disparaissent.',
+    hard: 'Le cercle et la mascotte sont à réunir dans une seule image, refaite à chaque objectif atteint et à chaque humeur. Les niveaux avancent vers la droite, en image aussi. Les six jours passés sont à fournir.' },
+  parle: { name: 'Saime parle', short: 'La mascotte dit quoi faire', render: renderTalk,
+    idea: 'La bande vide devient une bulle : la mascotte dit combien il en manque et le geste le plus rapide, marqué d\'un « + » vert. Le panneau devient tout le décor, et les mesures passent au sol.',
+    small: 'En 4×1, les mesures et la semaine disparaissent, et la phrase devient plus courte.',
+    hard: 'Chaque phrase doit tenir sur deux lignes, même avec une police agrandie : il en faudra de plus courtes que dans l\'application. La pointe de la bulle et les niveaux sont des images, et les six jours passés sont à fournir.' },
+  actuel: { name: 'Actuel', short: 'Le widget déjà installé', render: renderCurrent,
+    idea: 'Les sept objectifs au même niveau, la mascotte à gauche, trois boutons en bas. Il est là pour comparer.',
+    hard: 'Rien, il existe déjà.' },
 };
 const SIZES = { '4x1': 41, '4x2': 42, '4x3': 43 };
 
 /* =====================================================================
    6. État de la page
    ===================================================================== */
-const STORAGE_KEY = 'saime-widget-aujourdhui';
+const STORAGE_KEY = 'saime-widget-aujourdhui-2';
 const prefersDark = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 const fromPreset = key => ({ ...structuredClone(EMPTY_DAY), ...PRESETS[key].set });
-const view = { proposal: 'reste', size: '4x2', theme: prefersDark, preset: 'chemin' };
+const view = { proposal: 'taversion', size: '4x2', theme: prefersDark, preset: 'chemin' };
 let state = fromPreset('chemin');
 
 function load() {
@@ -1051,13 +1137,13 @@ function load() {
       Object.assign(view, saved.view);
     }
   } catch { /* Stockage indisponible : la page repart de l'état de départ. */ }
-  // Lien direct, par exemple #p=serie&taille=4x3&theme=light&etat=danger
+  // Lien direct, par exemple #p=cercle&taille=4x3&theme=light&etat=danger
   const link = new URLSearchParams(location.hash.slice(1));
   if (PRESETS[link.get('etat')]) { view.preset = link.get('etat'); state = fromPreset(view.preset); }
   if (link.get('p')) view.proposal = link.get('p');
   if (link.get('taille')) view.size = link.get('taille');
   if (link.get('theme')) view.theme = link.get('theme');
-  if (!PROPOSALS[view.proposal] && view.proposal !== 'toutes') view.proposal = 'reste';
+  if (!PROPOSALS[view.proposal] && view.proposal !== 'toutes') view.proposal = 'taversion';
   if (!SIZES[view.size]) view.size = '4x2';
 }
 function save() {
@@ -1076,7 +1162,7 @@ function update(changes) {
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const widgetHtml = (id, day) =>
-  `<div class="w s${SIZES[view.size]}" data-widget="${id}">${day.active ? PROPOSALS[id].render(day, SIZES[view.size]) : '<div class="grow h muted" style="justify-content:center">Aucun objectif actif pour l\'instant.</div>'}</div>`;
+  `<div class="w s${SIZES[view.size]}" data-widget="${id}" style="--tint:var(${tint(day)})">${day.active ? PROPOSALS[id].render(day, SIZES[view.size]) : '<div class="grow h muted" style="justify-content:center">Aucun objectif actif pour l\'instant.</div>'}</div>`;
 
 function render() {
   const day = computeDay(state);
@@ -1089,13 +1175,15 @@ function render() {
   $('page').classList.toggle('all', all);
   $('clock').textContent = MOMENTS[state.moment].time;
   $('slot').innerHTML = all ? '' : widgetHtml(view.proposal, day);
-  $('board').innerHTML = all ? Object.keys(PROPOSALS).map(id => `<figure><figcaption>${PROPOSALS[id].name}</figcaption>${widgetHtml(id, day)}</figure>`).join('') : '';
+  $('board').innerHTML = all ? Object.keys(PROPOSALS).map(id => `<figure><figcaption>${PROPOSALS[id].name}<span>${PROPOSALS[id].short}</span></figcaption>${widgetHtml(id, day)}</figure>`).join('') : '';
   if (!all) {
-    const { idea, hard } = PROPOSALS[view.proposal];
-    const notes = `<div class="note"><div><h3>Le parti pris</h3><p>${idea.replaceAll(' :', `${NB}:`)}</p></div><div><h3>Ce qui serait délicat</h3><p>${hard.replaceAll(' :', `${NB}:`)}</p></div></div>`;
-    if ($('notes').dataset.shown !== view.proposal) {
+    const { idea, small, hard } = PROPOSALS[view.proposal];
+    const text = view.size === '4x1' && small ? `${idea} ${small}` : idea;
+    const shown = `${view.proposal} ${view.size}`;
+    const notes = `<div class="note"><div><h3>${view.proposal === 'taversion' || view.proposal === 'actuel' ? 'Ce que c\'est' : 'Ce qui change'}</h3><p>${text.replaceAll(' :', `${NB}:`)}</p></div><div><h3>Ce qui serait délicat</h3><p>${hard.replaceAll(' :', `${NB}:`)}</p></div></div>`;
+    if ($('notes').dataset.shown !== shown) {
       $('notes').innerHTML = notes;
-      $('notes').dataset.shown = view.proposal;
+      $('notes').dataset.shown = shown;
     }
   }
   if (back) document.querySelector(`[data-widget="${back[0]}"] [data-act="${back[1]}"]`)?.focus({ preventScroll: true });
@@ -1195,8 +1283,8 @@ const goalStatus = (id, value) => day => {
 const label = text => `<span class="name">${text}</span>`;
 
 function buildControls() {
-  // Propositions, taille, thème
-  for (const [id, proposal] of [...Object.entries(PROPOSALS), ['toutes', { name: 'Les cinq', short: 'Côte à côte, même journée' }]]) {
+  // Entrées, taille, thème
+  for (const [id, proposal] of [...Object.entries(PROPOSALS), ['toutes', { name: 'Côte à côte', short: 'Les six, même journée' }]]) {
     const node = element(`<button type="button" class="tab" data-key="${id}"><b>${proposal.name}</b><span>${proposal.short}</span></button>`);
     node.addEventListener('click', () => { view.proposal = id; render(); revealTab(); });
     syncers.push(() => node.setAttribute('aria-pressed', String(view.proposal === id)));
@@ -1237,8 +1325,8 @@ function buildControls() {
 
   section('Série et validation', rows(
     slider('threshold', label('Seuil de validation'), 1, 7, 1, day => `${day.threshold} sur ${day.active}`),
-    slider('streak', label('Série jusqu\'à hier'), 0, 60, 1, () => plural(state.lostYesterday ? 0 : state.streak, 'jour')),
-    slider('gels', label('Gels en réserve'), 0, 2, 1, () => String(state.gels)),
+    slider('streak', label('Série jusqu\'à hier'), 0, 150, 1, () => plural(state.lostYesterday ? 0 : state.streak, 'jour')),
+    slider('gels', label('Gels en stock'), 0, 2, 1, () => String(state.gels)),
     toggle('usedFreeze', 'Gel utilisé avant-hier'),
     toggle('lostYesterday', 'Série perdue hier'),
     toggle('pause', 'Mode pause'),
