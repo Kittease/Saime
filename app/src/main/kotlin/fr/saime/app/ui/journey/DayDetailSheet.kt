@@ -15,6 +15,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -98,16 +99,16 @@ private fun GoalRow(progress: GoalProgress, appLabels: Map<String, String>) {
                 style = MaterialTheme.typography.titleSmall,
             )
             Text(
-                text = progress.valueText(appLabels),
+                text = LocalResources.current.valueText(progress, appLabels),
                 color = colors.textMuted,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
         when (progress.status) {
-            GoalStatus.MET -> SaimeChip(stringResource(R.string.journey_goal_met), tone = ChipTone.SPROUT)
-            GoalStatus.ON_TRACK -> SaimeChip(stringResource(R.string.journey_goal_on_track), tone = ChipTone.SPROUT)
-            GoalStatus.MISSED -> SaimeChip(stringResource(R.string.journey_goal_missed))
-            GoalStatus.PENDING -> SaimeChip(stringResource(R.string.journey_goal_pending))
+            GoalStatus.MET -> SaimeChip(stringResource(R.string.goal_status_met), tone = ChipTone.SPROUT)
+            GoalStatus.ON_TRACK -> SaimeChip(stringResource(R.string.goal_status_on_track), tone = ChipTone.SPROUT)
+            GoalStatus.MISSED -> SaimeChip(stringResource(R.string.goal_status_missed))
+            GoalStatus.PENDING -> SaimeChip(stringResource(R.string.goal_status_pending))
             GoalStatus.UNKNOWN -> SaimeChip(stringResource(R.string.journey_goal_unknown))
         }
     }

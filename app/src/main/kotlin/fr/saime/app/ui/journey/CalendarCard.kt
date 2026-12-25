@@ -18,7 +18,6 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,6 +53,9 @@ import java.util.Locale
 
 /** Bleu glace des gels : la conception n'en prévoit pas, on reprend celui de l'hydratation. */
 internal val FreezeColor: Color = GoalId.WATER.visuals.color
+
+/** Pâle, mais assez rose pour ne pas se confondre avec une pause en thème sombre. */
+private const val MISSED_ALPHA = 0.35f
 
 /** Un mois, un rond par jour à la couleur de son résultat ; toucher un jour suivi ouvre son détail. */
 @Composable
@@ -105,7 +107,7 @@ internal fun CalendarCard(
 @Composable
 private fun MonthButton(icon: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
     IconButton(onClick, enabled = enabled) {
-        Icon(icon, description, tint = if (enabled) SaimeTheme.colors.text else LocalContentColor.current)
+        Icon(icon, description, tint = if (enabled) SaimeTheme.colors.text else SaimeTheme.colors.outline)
     }
 }
 
@@ -199,7 +201,7 @@ private fun CalendarStatus.look(): DayLook {
         CalendarStatus.FROZEN -> full(FreezeColor)
         CalendarStatus.REPAIRED -> DayLook(colors.sprout.soft(), colors.sprout, colors.text)
         CalendarStatus.PAUSED -> DayLook(colors.outline, colors.outline, colors.textMuted)
-        CalendarStatus.MISSED -> DayLook(colors.coral.soft(), Color.Transparent, colors.text)
+        CalendarStatus.MISSED -> DayLook(colors.coral.copy(alpha = MISSED_ALPHA), Color.Transparent, colors.text)
         CalendarStatus.IN_PROGRESS -> DayLook(Color.Transparent, colors.text, colors.text)
         CalendarStatus.UPCOMING -> DayLook(Color.Transparent, colors.outline, colors.textMuted)
         CalendarStatus.UNTRACKED -> DayLook(Color.Transparent, Color.Transparent, colors.textMuted)

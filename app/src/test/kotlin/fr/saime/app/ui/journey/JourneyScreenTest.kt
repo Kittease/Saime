@@ -98,9 +98,9 @@ class JourneyScreenTest {
         compose.onNodeWithContentDescription("Mercredi 2 décembre : Validée").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("5 objectifs sur 7").assertExists()
-        compose.onNodeWithText("Instagram : 8 min pour 15 max", substring = true).assertExists()
+        compose.onNodeWithText("Instagram : 8 min · cible 15 min", substring = true).assertExists()
         // La nuit n'a pas d'heure de coucher : ce n'est pas un coucher à midi.
-        compose.onNodeWithText("Pas de donnée", substring = true).assertExists()
+        compose.onNodeWithText("Aucune donnée reçue", substring = true).assertExists()
     }
 
     @Test

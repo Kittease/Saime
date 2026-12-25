@@ -54,31 +54,9 @@
         <item quantity="other">%1$d objectifs sur %2$d</item>
     </plurals>
     <string name="journey_detail_xp">%1$,d XP</string>
-    <string name="journey_goal_met">Atteint</string>
-    <string name="journey_goal_on_track">En bonne voie</string>
-    <string name="journey_goal_missed">Raté</string>
-    <string name="journey_goal_pending">À faire</string>
     <string name="journey_goal_unknown">En attente</string>
-    <string name="journey_value_none">Pas de donnée</string>
-    <string name="journey_value_steps">%1$,d sur %2$,d pas</string>
-    <string name="journey_value_screen_time">%1$d min pour %2$d max</string>
-    <string name="journey_value_screen_time_app">%1$s : %2$d min pour %3$d max</string>
-    <plurals name="journey_value_reading">
-        <item quantity="one">%1$d chapitre sur %2$d</item>
-        <item quantity="many">%1$d chapitres sur %2$d</item>
-        <item quantity="other">%1$d chapitres sur %2$d</item>
-    </plurals>
-    <plurals name="journey_value_sport">
-        <item quantity="one">%1$d séance</item>
-        <item quantity="many">%1$d séances</item>
-        <item quantity="other">%1$d séances</item>
-    </plurals>
-    <string name="journey_value_sport_none">Pas de séance</string>
-    <string name="journey_value_sport_rest">Jour de repos</string>
-    <string name="journey_value_sleep">%1$s sur %2$s</string>
-    <string name="journey_value_bedtime">%1$s, visé %2$s</string>
-    <string name="journey_value_water">%1$s L sur %2$s L</string>
-    <string name="journey_hours_minutes">%1$d h %2$02d</string>
+    <!-- Application la plus proche de sa limite, puis son temps. -->
+    <string name="journey_value_app">%1$s : %2$s</string>
 
     <!-- Séries par objectif -->
     <string name="journey_goal_streaks">Séries par objectif</string>
