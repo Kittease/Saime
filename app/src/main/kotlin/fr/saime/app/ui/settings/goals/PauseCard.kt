@@ -1,6 +1,7 @@
 package fr.saime.app.ui.settings.goals
 
 import android.content.res.Resources
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
@@ -20,6 +21,7 @@ import fr.saime.app.ui.components.ButtonStyle
 import fr.saime.app.ui.components.SaimeButton
 import fr.saime.app.ui.components.SaimeCard
 import fr.saime.app.ui.theme.SaimeTheme
+import fr.saime.app.ui.theme.Spacing
 import fr.saime.domain.engine.settings.GoalsEdit
 import fr.saime.domain.engine.settings.pauseOn
 import java.time.Instant
@@ -90,6 +92,7 @@ private fun PauseEndDialog(today: LocalDate, initial: LocalDate?, onChoose: (Loc
             SaimeButton(
                 stringResource(R.string.goals_settings_pause_choose),
                 onClick = { picker.selectedDateMillis?.let { onChoose(it.utcDate) } },
+                modifier = Modifier.padding(end = Spacing.sm, bottom = Spacing.sm),
                 enabled = picker.selectedDateMillis != null,
             )
         },
@@ -100,7 +103,9 @@ private fun PauseEndDialog(today: LocalDate, initial: LocalDate?, onChoose: (Loc
     ) {
         DatePicker(
             picker,
+            // Sans titre, la date choisie serait rognée en haut ; elle se voit déjà dans la grille.
             title = null,
+            headline = null,
             showModeToggle = false,
             colors = colors,
         )
