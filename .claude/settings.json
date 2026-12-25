@@ -1,6 +1,7 @@
 {
   "env": {
     "JAVA_HOME": "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home",
-    "ANDROID_HOME": "/opt/homebrew/share/android-commandlinetools"
+    "ANDROID_HOME": "/opt/homebrew/share/android-commandlinetools",
+    "ANDROID_SERIAL": "emulator-5554"
   }
 }

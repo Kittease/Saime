@@ -1,0 +1,79 @@
+#!/bin/sh
+# Émulateur Android des recettes. Depuis que le téléphone porte les vraies données de l'utilisateur, les agents ne
+# font plus leurs essais dessus mais ici : mêmes dimensions d'écran (1440 × 3200), Android 17, sans fenêtre.
+#
+#   tools/emulator start    crée l'appareil virtuel « saime » au besoin, le démarre et attend la fin du démarrage
+#   tools/emulator status   « prêt », « démarrage » ou « arrêté »
+#   tools/emulator stop     l'éteint
+#
+# Une fois prêt, il répond à `adb -s emulator-5554`. `.claude/settings.json` fixe ANDROID_SERIAL=emulator-5554 :
+# toutes les commandes `adb` des agents vont donc à l'émulateur, jamais au téléphone, même s'il est branché.
+set -eu
+
+sdk="${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}"
+image="system-images;android-37.0;google_apis;arm64-v8a"
+name="saime"
+serial="emulator-5554"
+adb="$sdk/platform-tools/adb"
+log="${TMPDIR:-/tmp}/saime-emulator.log"
+
+booted() {
+  [ "$("$adb" -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]
+}
+
+running() {
+  "$adb" devices | grep -q "^$serial"
+}
+
+case "${1:-}" in
+  start)
+    if ! "$sdk/emulator/emulator" -list-avds | grep -qx "$name"; then
+      echo no | "$sdk/cmdline-tools/latest/bin/avdmanager" create avd -n "$name" -k "$image" -d pixel_9_pro >/dev/null
+      cfg="$HOME/.android/avd/$name.avd/config.ini"
+      {
+        echo "hw.lcd.width=1440"
+        echo "hw.lcd.height=3200"
+        echo "hw.lcd.density=560"
+        echo "hw.ramSize=4096"
+        echo "hw.keyboard=yes"
+        echo "disk.dataPartition.size=6G"
+      } >> "$cfg"
+    fi
+    if ! running; then
+      nohup "$sdk/emulator/emulator" -avd "$name" -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot \
+        -gpu swiftshader_indirect > "$log" 2>&1 &
+    fi
+    i=0
+    until booted; do
+      i=$((i + 1))
+      if [ "$i" -gt 120 ]; then echo "l'émulateur ne démarre pas, voir $log" >&2; exit 1; fi
+      sleep 3
+    done
+    # Un écran qui s'éteint ou se verrouille fausserait les recettes.
+    "$adb" -s "$serial" shell settings put system screen_off_timeout 1800000 >/dev/null
+    "$adb" -s "$serial" shell svc power stayon true >/dev/null
+    "$adb" -s "$serial" shell locksettings set-disabled true >/dev/null 2>&1 || true
+    "$adb" -s "$serial" shell input keyevent 82 >/dev/null
+    # Comme le téléphone : français, heure de Paris, thème sombre (`adb shell cmd uimode night no` pour le thème clair).
+    if [ "$("$adb" -s "$serial" shell getprop persist.sys.locale | tr -d '\r')" != "fr-FR" ]; then
+      "$adb" -s "$serial" root >/dev/null
+      sleep 2
+      "$adb" -s "$serial" shell "setprop persist.sys.locale fr-FR; setprop persist.sys.timezone Europe/Paris; stop; start"
+      sleep 5
+      until booted; do sleep 3; done
+      "$adb" -s "$serial" shell input keyevent 82 >/dev/null
+    fi
+    "$adb" -s "$serial" shell cmd uimode night yes >/dev/null
+    echo "prêt"
+    ;;
+  status)
+    if booted; then echo "prêt"; elif running; then echo "démarrage"; else echo "arrêté"; fi
+    ;;
+  stop)
+    if running; then "$adb" -s "$serial" emu kill >/dev/null; echo "arrêté"; else echo "déjà arrêté"; fi
+    ;;
+  *)
+    echo "usage: tools/emulator start|status|stop" >&2
+    exit 2
+    ;;
+esac

@@ -1,7 +1,7 @@
 # Saime
 
 Application Android personnelle de suivi d'habitudes (Kotlin, Compose, Glance), pour un seul appareil :
-Xiaomi 15 Ultra, Android 17, HyperOS 4, branché en USB et pilotable en ADB.
+Xiaomi 15 Ultra, Android 17, HyperOS 4.
 
 ## À lire avant de coder
 
@@ -19,7 +19,7 @@ Xiaomi 15 Ultra, Android 17, HyperOS 4, branché en USB et pilotable en ADB.
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleDebug
 ./gradlew :app:lintDebug
-./gradlew :app:installDebug         # sur le téléphone : prendre tools/device-lock d'abord
+./gradlew :app:installDebug         # sur l'émulateur : prendre tools/device-lock d'abord
 ```
 
 `JAVA_HOME` (JDK 21) et `ANDROID_HOME` sont fournis par `.claude/settings.json`. Hors de Claude Code :
@@ -32,5 +32,6 @@ Xiaomi 15 Ultra, Android 17, HyperOS 4, branché en USB et pilotable en ADB.
 - Jamais d'accès direct à l'heure système : passer par `Clock`.
 - Pas de texte en dur dans les écrans : ressources `strings_<fonctionnalité>.xml`.
 - Le backlog est dans OpenBoard, projet `SAIME` (`openboard help`). Les tickets sont la source de vérité du reste à faire.
-- Le téléphone est partagé : `tools/device-lock acquire|release SAIME-N` autour de toute commande `adb` qui installe, lance ou manipule l'application.
+- Le téléphone porte les vraies données de l'utilisateur : aucune commande `adb` vers lui. Les essais se font sur l'émulateur (`tools/emulator start`, cible par défaut grâce à `ANDROID_SERIAL`), partagé : `tools/device-lock acquire|release SAIME-N` autour de toute commande `adb` qui installe, lance ou manipule l'application.
+- Les données de l'utilisateur doivent survivre à chaque mise à jour : migration Room testée, valeurs par défaut pour tout champ ajouté, anciens exports toujours importables.
 - Les preuves de recette (captures) vont dans `.recette/SAIME-N/`, hors git.

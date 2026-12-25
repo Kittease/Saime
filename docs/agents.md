@@ -37,54 +37,56 @@ Chaque critère du ticket doit être vérifié pour de vrai, pas supposé.
 
 - **Automatique** : `./gradlew :domain:test`, `./gradlew :app:testDebugUnitTest`,
   `./gradlew :app:assembleDebug`, `./gradlew :app:lintDebug`.
-  L'utilisateur peut se servir de son téléphone pendant ta recette. Avant **toute lecture** de l'écran
-  (`uiautomator dump`, `screencap`), comme avant tout `input`, vérifie que l'application au premier plan est Saime
-  ou l'écran système que tu viens d'ouvrir (`dumpsys window | grep mCurrentFocus`). Sinon ne lis rien, n'appuie
-  sur rien, attends 30 s et revérifie : ce qui est à l'écran est privé. N'ouvre jamais le volet de notifications
-  et ne capture jamais l'écran verrouillé. Si le volet est resté ouvert (`mCurrentFocus=…NotificationShade`),
-  referme-le sans le lire avec `adb shell cmd statusbar collapse`, puis revérifie le premier plan.
   Lance `lintDebug` seul, pas en même temps que les tests : il a planté deux fois sur une erreur interne
   quand les deux tournaient ensemble, et passe une fois relancé.
-- **Sur le téléphone** (critères marqués 📱) : prends le verrou, fais court, rends-le.
+- **Sur l'émulateur** (critères marqués 📱) : prends le verrou, fais court, rends-le.
+
+**Le téléphone est hors limites.** Depuis le 25 décembre 2026, l'utilisateur se sert de Saime tous les jours : son
+téléphone porte ses vraies données. Aucun agent n'y envoie plus de commande `adb`, même s'il est branché. Les recettes se
+font sur un émulateur Android 17 de mêmes dimensions (1440 × 3200), en français, thème sombre :
 
 ```sh
+tools/emulator start                        # le démarre s'il ne tourne pas, répond « prêt »
 tools/device-lock acquire SAIME-N           # attend son tour ; à relancer pour prolonger au-delà de 15 min
+adb devices                                 # doit lister emulator-5554, et c'est la cible par défaut (ANDROID_SERIAL)
 ./gradlew :app:installDebug
 adb shell am start -n fr.saime.app/.MainActivity
 adb exec-out screencap -p > /Users/camercey/Documents/perso/saime/.recette/SAIME-N/01-accueil.png
 tools/device-lock release SAIME-N
 ```
 
-Règles sur le téléphone :
-- Il est déverrouillé et reste allumé. Ne change aucun réglage système en dehors de ce que le ticket
-  demande, n'ouvre pas d'autres applications que Saime sauf si un critère l'exige (Mi Fitness,
-  Instagram, réglages), et ne touche à aucune donnée personnelle.
-- Tous les agents installent le même `fr.saime.app`. Les données de l'application peuvent venir du build
-  d'un autre : pars d'un état connu avec les outils de debug (`docs/architecture.md`, « Outils de
-  debug »), ou `adb shell pm clear fr.saime.app` si nécessaire.
-- Avant tout `adb shell input` (tap, touche retour, texte), vérifie que l'application au premier plan est
-  bien celle que tu vises (`adb shell dumpsys window | grep mCurrentFocus`), et après un tap, vérifie que
-  l'écran a changé avant d'enchaîner. Un tap peut se perdre : un script qui continue à l'aveugle envoie
-  ses touches dans une autre application du téléphone.
-- Juste après un lancement à froid, attends 0,6 s après la prise du focus avant le premier tap : avant, il peut se perdre
-  (SAIME-50 : 2 perdus sur 31 entre 0 et 0,3 s, aucun sur 35 à partir de 0,6 s).
-- Avant chaque geste, envoie `adb shell input keyevent 0`. Quand l'écran s'est atténué, HyperOS avale le premier appui pour
-  le rallumer : `input tap` réussit, mais aucune fenêtre ne le reçoit (SAIME-47).
-- N'enchaîne pas les installations : après sept en une dizaine de minutes, Play Protect a ouvert un dialogue qui bloque
-  `adb install`. N'y réponds pas, arrête l'installation et signale-le dans le ticket.
+Règles sur l'émulateur :
+- `ANDROID_SERIAL=emulator-5554` est fourni par `.claude/settings.json`. Vérifie-le (`echo $ANDROID_SERIAL`) avant ta
+  première commande `adb` ; s'il est vide, exporte-le toi-même. N'utilise jamais `adb -s` avec un autre appareil et ne
+  retire jamais cette variable : sans elle, une commande pourrait partir vers le téléphone.
+- L'émulateur est partagé, comme l'était le téléphone : un seul `fr.saime.app`, donc le verrou autour de toute commande
+  qui installe, lance ou manipule l'application. Ne l'éteins pas et ne le redémarre pas : d'autres agents l'attendent.
+- Ses données sont jetables : pars d'un état connu avec les outils de debug (`docs/architecture.md`, « Outils de
+  debug » : `RESET`, `SEED`, `SET_TIME`, `FAKE`…). Pas de montre, pas de Mi Fitness, pas d'Instagram : les valeurs
+  viennent de `FAKE`, `HEALTH_STEPS`, `USAGE`.
+- Ce que l'émulateur ne montre pas : HyperOS (gel des applications, lanceur, démarrage automatique, paramètres
+  restreints) et les mesures réelles. Un critère qui en dépend reste non coché, avec l'explication.
+- Thème clair : `adb shell cmd uimode night no`, puis remets `yes`.
+- Pour juger une animation, enregistre-la (`adb shell screenrecord --time-limit 6 /sdcard/a.mp4`, puis `adb pull`) et
+  découpe-la en images avec `ffmpeg -i a.mp4 -vf fps=30 img-%03d.png` : regarde les images une à une.
+- Avant tout `adb shell input`, vérifie que l'application au premier plan est bien celle que tu vises
+  (`adb shell dumpsys window | grep mCurrentFocus`), et après un tap, vérifie que l'écran a changé avant d'enchaîner.
+- Juste après un lancement à froid, attends 0,6 s après la prise du focus avant le premier tap.
 - Juste après `installDebug`, une diffusion `am broadcast` peut se perdre : attends quelques secondes et
   vérifie `result=-1` avant de continuer.
 - Dans un script de recette, un `acquire` qui expire renvoie le code 1 : écris
   `tools/device-lock acquire SAIME-N || exit 1`, et `tools/device-lock check SAIME-N || exit 1` avant chaque
-  étape longue. Trois recettes ont été faussées par un script qui continuait sans le verrou.
+  étape longue.
 - Regarde tes captures d'écran (outil Read) : une capture non regardée ne prouve rien.
 - Range les preuves dans `/Users/camercey/Documents/perso/saime/.recette/SAIME-N/` (hors git).
 
-**Confirmation d'installation USB.** L'utilisateur a autorisé une fois pour toutes l'installation de
-`fr.saime.app` par USB (25 décembre 2026) : `installDebug` passe sans boîte de dialogue. Si
-`INSTALL_FAILED_USER_RESTRICTED` réapparaît, ne valide rien en ADB et ne cherche pas une autre voie
-d'installation : c'est une confirmation réservée à l'utilisateur. Laisse alors les critères 📱 non cochés
-avec la mention « en attente de la confirmation d'installation USB » et passe le ticket en Review.
+**Les données de l'utilisateur doivent survivre à la mise à jour.** Il installe chaque release par-dessus la précédente
+(`README.md`, « Publier une version »). Donc :
+- tout changement du schéma Room vient avec sa migration et son test ; sans migration, l'application refuse de s'ouvrir ;
+- une clé DataStore ou un champ sérialisé ajouté a une valeur par défaut ; rien de ce qui est enregistré n'est renommé ni
+  retiré ;
+- un export fait avec une version précédente doit toujours s'importer (`BackupFormat`).
+Si ton ticket touche à l'un de ces trois points, dis-le en tête du compte rendu.
 
 Si un critère ne peut pas être vérifié (matériel, donnée réelle absente, autorisation que seul
 l'utilisateur peut donner), ne le coche pas : explique précisément ce qui manque.
