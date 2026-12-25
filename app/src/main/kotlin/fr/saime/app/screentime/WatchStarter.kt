@@ -27,6 +27,10 @@ import kotlinx.coroutines.launch
  * Lance [WatchService] après chaque rafraîchissement s'il ne tourne pas : ouverture, démarrage du téléphone, alarme,
  * widget. Tué à l'improviste, il est relancé par une alarme de garde : HyperOS empêche le système de le faire tant que
  * le démarrage automatique n'est pas accordé à Saime.
+ *
+ * L'alarme passe par une diffusion : HyperOS refuse parfois un service démarré directement dans un processus mort.
+ * Elle ne peut rien contre le gel : sans batterie « sans restriction », HyperOS suspend parfois Saime à l'ouverture
+ * d'une autre application, et retient ses alarmes, même exactes et avec réveil, jusqu'au retour à l'accueil.
  */
 @Singleton
 class WatchStarter @Inject constructor(
@@ -76,7 +80,7 @@ class WatchStarter @Inject constructor(
 
     internal companion object {
         /** Durée maximale d'une panne, écran allumé. */
-        val GUARD_EVERY: Duration = Duration.ofMinutes(5)
+        val GUARD_EVERY: Duration = Duration.ofMinutes(1)
         val RETRY: Duration = Duration.ofSeconds(1)
     }
 }
