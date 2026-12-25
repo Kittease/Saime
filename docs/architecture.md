@@ -366,17 +366,48 @@ Pilotables en ADB, pour valider sur le téléphone sans attendre des jours ni d�
 adb shell am broadcast -n fr.saime.app/.debug.DebugReceiver -a fr.saime.app.debug.<ACTION> [extras]
 ```
 
+`am broadcast` attend la fin de l'action et affiche son résultat : `result=-1, data="…"` si elle a réussi, `result=1` et
+la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi dans logcat, tag `SaimeDebug`.
+
 | Action | Effet |
 |---|---|
-| `RESET` | Vide la base et les réglages (retour à l'accueil si `--ez onboarding true`) |
-| `SEED --es scenario <nom>` | Charge un état connu : `fresh`, `streak6`, `streak29`, `broken`, `perfect_yesterday`, `month`… |
-| `SET_TIME --es at 2026-12-25T21:00` | Décale l'horloge de l'application (`--es at now` pour revenir) |
-| `REFRESH` | Lance `RefreshDay` et le planificateur tout de suite |
-| `FAKE --es goal STEPS --ef value 8200` | Force la valeur d'une source automatique pour aujourd'hui (source `DEBUG`) |
-| `NOTIFY --es kind STREAK_SAVER` | Envoie tout de suite une notification de ce type |
-| `DUMP` | Écrit l'état du jour (objectifs, série, XP, prochaine alarme) dans logcat, tag `SaimeDebug`, en JSON |
+| `RESET` | Efface tout et revient à l'heure réelle, accueil terminé ; à l'accueil avec `--ez onboarding true` |
+| `SEED --es scenario streak6` | Remplace toutes les données par un état connu (tableau ci-dessous) |
+| `SET_TIME --es at 2026-12-25T21:00` | Décale l'horloge de l'application, qui continue d'avancer (`--es at now` pour revenir). À faire suivre de `REFRESH` |
+| `REFRESH` | Lance `RefreshDay`, qui prévient ses abonnés, planificateur de notifications compris |
+| `FAKE --es goal STEPS --ef value 8200` | Force un objectif automatique (source `DEBUG`), puis rafraîchit |
+| `NOTIFY --es kind STREAK_SAVER` | Envoie tout de suite une notification de ce type (ajoutée par le ticket des notifications) |
+| `DUMP` | Écrit l'état du jour (objectifs, série, XP, mascotte, coffres, célébrations) en JSON |
 
-Une entrée de source `DEBUG` l'emporte sur les autres sources pour le même jour.
+Pour lire le JSON : `… -a fr.saime.app.debug.DUMP | sed -n 's/.*data="\(.*\)"$/\1/p' | jq .streak`. Dans logcat, un JSON
+de plus de 3 000 caractères s'étale sur plusieurs lignes, à recoller.
+
+`FAKE` accepte `STEPS`, `SLEEP_DURATION` (minutes), `BEDTIME` (`--es value 23:10`) et `SCREEN_TIME` (minutes, avec
+`--es package …` ; par défaut la première application suivie). `--es date 2026-12-24` vise un autre jour, à partir
+d'hier. Une valeur forcée l'emporte sur les vraies sources **et sur une saisie manuelle** : `--ez clear true` à la place
+de `value` l'enlève. Lecture, eau et sport ne se forcent pas, ils additionnent toutes les sources.
+
+| Scénario | État |
+|---|---|
+| `fresh` | Accueil terminé aujourd'hui, aucune donnée |
+| `streak6` | 6 jours validés, 4/7 : la prochaine validation donne un gel |
+| `streak29` | 29 jours validés, 4/7 : la prochaine validation atteint le palier de 30 |
+| `broken` | Série de 12 perdue hier, sans gel ni réparation possible, 3/7 |
+| `repairable` | Série de 5 perdue hier, rétablie si la journée atteint 6/7 ; 4/7 |
+| `perfect_yesterday` | Journée parfaite hier, coffre à ouvrir, 3/7 |
+| `month` | 30 jours variés, avec tous les résultats de journée ; 4/7 |
+| `evening_danger` | 21 h (l'horloge est décalée), 3 objectifs sur les 5 requis, série de 10 en danger |
+
+- `SEED` compte les jours depuis la date de l'application : `SET_TIME` avant lui choisit le jour de la semaine. Seuls
+  `RESET` et `--es at now` ramènent à l'heure réelle : finir une recette par l'un des deux.
+- Les célébrations d'un scénario sont déjà vues, sauf le coffre à ouvrir et la série perdue. Ses mesures automatiques
+  sont des valeurs forcées, ses gestes (eau, lecture, sport) des saisies normales, qui s'annulent dans l'application.
+- Avancer l'horloge puis revenir laisse les badges et les célébrations gagnés entre-temps : recharger un scénario.
+- Le système ignore ce décalage : une alarme se pose à l'heure réelle plus `échéance - clock.now()`, jamais à
+  l'échéance elle-même.
+- **Ajouter une action** ne modifie aucun fichier existant : un module Hilt du source set `debug`, dans le paquet de la
+  fonctionnalité, avec `@Binds @IntoMap @StringKey("NOTIFY")` vers un `DebugAction`. De même, un `DumpSection` ajoute
+  une clé à `DUMP`, par exemple la prochaine alarme.
 
 ## 9. Tests et vérification
 

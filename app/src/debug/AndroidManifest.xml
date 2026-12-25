@@ -6,6 +6,12 @@
         <activity
             android:name=".debug.GalleryActivity"
             android:exported="true" />
+
+        <!-- Il peut tout effacer : la permission DUMP le réserve au shell d'ADB, aucune application ne l'a. -->
+        <receiver
+            android:name=".debug.DebugReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
     </application>
 
 </manifest>

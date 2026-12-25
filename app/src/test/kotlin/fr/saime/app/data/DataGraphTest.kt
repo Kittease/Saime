@@ -16,15 +16,12 @@ import fr.saime.domain.repo.NotificationLogRepository
 import fr.saime.domain.repo.PlayerRepository
 import fr.saime.domain.repo.SettingsRepository
 import fr.saime.domain.repo.SuggestionRepository
-import fr.saime.domain.time.Clock
-import fr.saime.domain.time.SystemClock
 import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Provider
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -48,7 +45,6 @@ class DataGraphTest {
     @Inject lateinit var settings: Provider<SettingsRepository>
     @Inject lateinit var suggestions: SuggestionRepository
     @Inject lateinit var notificationLog: NotificationLogRepository
-    @Inject lateinit var clock: Clock
     @Inject lateinit var initializer: StorageInitializer
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
@@ -89,10 +85,5 @@ class DataGraphTest {
         settings.get().update { it.copy(firstName = "Zoé") }
         initializer.start().join()
         assertEquals("Zoé", settings.get().get().firstName)
-    }
-
-    @Test
-    fun `sans remplacement, l'horloge est celle du téléphone`() {
-        assertSame(SystemClock, clock)
     }
 }
