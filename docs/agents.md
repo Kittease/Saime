@@ -37,6 +37,8 @@ Chaque critère du ticket doit être vérifié pour de vrai, pas supposé.
 
 - **Automatique** : `./gradlew :domain:test`, `./gradlew :app:testDebugUnitTest`,
   `./gradlew :app:assembleDebug`, `./gradlew :app:lintDebug`.
+  Lance `lintDebug` seul, pas en même temps que les tests : il a planté deux fois sur une erreur interne
+  quand les deux tournaient ensemble, et passe une fois relancé.
 - **Sur le téléphone** (critères marqués 📱) : prends le verrou, fais court, rends-le.
 
 ```sh
@@ -58,6 +60,8 @@ Règles sur le téléphone :
   bien celle que tu vises (`adb shell dumpsys window | grep mCurrentFocus`), et après un tap, vérifie que
   l'écran a changé avant d'enchaîner. Un tap peut se perdre : un script qui continue à l'aveugle envoie
   ses touches dans une autre application du téléphone.
+- Juste après `installDebug`, une diffusion `am broadcast` peut se perdre : attends quelques secondes et
+  vérifie `result=-1` avant de continuer.
 - Regarde tes captures d'écran (outil Read) : une capture non regardée ne prouve rien.
 - Range les preuves dans `/Users/camercey/Documents/perso/saime/.recette/SAIME-N/` (hors git).
 
