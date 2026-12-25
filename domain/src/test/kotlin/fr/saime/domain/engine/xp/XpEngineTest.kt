@@ -1,6 +1,9 @@
 package fr.saime.domain.engine.xp
 
+import fr.saime.domain.engine.day.DayEvaluator
 import fr.saime.domain.model.DaySummary
+import fr.saime.domain.model.Entry
+import fr.saime.domain.model.EntrySource
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.GoalStatus.MET
 import fr.saime.domain.model.GoalStatus.MISSED
@@ -8,9 +11,14 @@ import fr.saime.domain.model.GoalStatus.ON_TRACK
 import fr.saime.domain.model.GoalStatus.PENDING
 import fr.saime.domain.model.GoalStatus.UNKNOWN
 import fr.saime.domain.model.PlantStage
+import fr.saime.domain.model.Settings
+import fr.saime.domain.model.SportStepType
 import fr.saime.domain.model.XpBonus
 import fr.saime.domain.model.XpBonusReason
+import fr.saime.domain.time.bedtimeToMinutes
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -36,6 +44,24 @@ class XpEngineTest {
     fun `un objectif atteint ne cumule pas son XP avec l'XP partiel`() {
         val day = day(listOf(goal(GoalId.STEPS, MET, halfDone = true), goal(GoalId.WATER, MISSED)))
         assertEquals(10, xp(day))
+    }
+
+    @Test
+    fun `un coucher raté n'est jamais à moitié fait, un coucher à l'heure rapporte 10 XP`() {
+        fun bedtimeXp(at: LocalTime): Int {
+            val date = LocalDate.of(2026, 12, 24)
+            val entry = Entry(
+                goal = GoalId.BEDTIME,
+                date = date,
+                at = Instant.parse("2026-12-24T07:00:00Z"),
+                value = bedtimeToMinutes(at).toDouble(),
+                source = EntrySource.MANUAL,
+            )
+            val evaluation = DayEvaluator.evaluate(Settings(), listOf(entry), SportStepType.CARDIO, closed = true)
+            return xp(day(evaluation.goals))
+        }
+        assertEquals(0, bedtimeXp(LocalTime.of(23, 16)))
+        assertEquals(10, bedtimeXp(LocalTime.of(23, 15)))
     }
 
     @Test
