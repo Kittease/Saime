@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Export et import (ui.settings.data). -->
+<resources>
+    <string name="data_export_title">Exporter</string>
+    <string name="data_export_explanation">Enregistre dans un fichier tes réglages, tes journées, ta série et tes badges. À toi de choisir où le garder.</string>
+    <string name="data_export_action">Exporter mes données</string>
+    <string name="data_exported">C\'est fait, ton fichier est enregistré.</string>
+    <string name="data_export_failed">Je n\'ai pas pu écrire ce fichier. Essaie un autre emplacement.</string>
+
+    <string name="data_import_title">Importer</string>
+    <string name="data_import_explanation">Retrouve les données d\'un fichier exporté par Saime. Tu verras ce qu\'il contient avant de confirmer.</string>
+    <string name="data_import_action">Choisir un fichier</string>
+    <string name="data_imported">C\'est fait, tes données sont de retour.</string>
+    <string name="data_import_failed">L\'import a échoué. Tes données n\'ont pas changé.</string>
+    <string name="data_import_unreadable">Ce fichier n\'est pas un export de Saime, ou il est abîmé. Tes données n\'ont pas changé.</string>
+    <string name="data_import_newer_version">Ce fichier vient d\'une version plus récente de Saime. Tes données n\'ont pas changé.</string>
+
+    <!-- Aperçu avant l'import -->
+    <string name="data_preview_title">Importer ce fichier\u00A0?</string>
+    <string name="data_preview_exported">Exporté le</string>
+    <string name="data_preview_period">Période</string>
+    <!-- « 25 novembre 2026 au 25 décembre 2026 » -->
+    <string name="data_preview_period_value">%1$s au %2$s</string>
+    <string name="data_preview_period_empty">Aucune journée</string>
+    <string name="data_preview_streak">Série</string>
+    <string name="data_preview_level">Niveau</string>
+    <string name="data_preview_content">Contenu</string>
+    <!-- « 31 jours, 412 mesures » -->
+    <string name="data_preview_content_value">%1$s, %2$s</string>
+    <plurals name="data_preview_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <plurals name="data_preview_entries">
+        <item quantity="one">%1$d mesure</item>
+        <item quantity="many">%1$d mesures</item>
+        <item quantity="other">%1$d mesures</item>
+    </plurals>
+    <string name="data_preview_warning">Toutes tes données actuelles seront remplacées, sans retour possible.</string>
+    <string name="data_preview_outdated">Ce que tu as noté après le %1$s n\'y est pas\u00A0: ces journées peuvent être ratées, et ta série perdue.</string>
+    <string name="data_preview_confirm">Remplacer mes données</string>
+    <string name="data_preview_cancel">Annuler</string>
+</resources>

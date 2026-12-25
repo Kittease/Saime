@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import fr.saime.app.BuildConfig
 import fr.saime.app.R
 import fr.saime.app.ui.components.SaimeCard
 import fr.saime.app.ui.nav.AppNavigator
@@ -38,7 +39,7 @@ private enum class SettingsSection(
     DATA(Route.DataSettings, R.string.settings_data_title, R.string.settings_data_summary),
 }
 
-/** Liste des rubriques de réglages. */
+/** Liste des rubriques de réglages, puis « À propos ». */
 @Composable
 fun SettingsScreen(navigator: AppNavigator) {
     PageScaffold(stringResource(R.string.nav_tab_settings)) { padding ->
@@ -52,18 +53,22 @@ fun SettingsScreen(navigator: AppNavigator) {
         ) {
             SettingsSection.entries.forEach { section ->
                 SaimeCard(Modifier.fillMaxWidth(), onClick = { navigator.open(section.route) }) {
-                    Text(
-                        text = stringResource(section.title),
-                        color = SaimeTheme.colors.text,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        text = stringResource(section.summary),
-                        color = SaimeTheme.colors.textMuted,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    CardTexts(stringResource(section.title), stringResource(section.summary))
                 }
+            }
+            SaimeCard(Modifier.fillMaxWidth()) {
+                CardTexts(
+                    stringResource(R.string.about_title),
+                    stringResource(R.string.about_version, stringResource(R.string.app_name), BuildConfig.VERSION_NAME),
+                    stringResource(R.string.about_privacy),
+                )
             }
         }
     }
+}
+
+@Composable
+private fun CardTexts(title: String, vararg lines: String) {
+    Text(title, color = SaimeTheme.colors.text, style = MaterialTheme.typography.titleMedium)
+    lines.forEach { Text(it, color = SaimeTheme.colors.textMuted, style = MaterialTheme.typography.bodyMedium) }
 }
