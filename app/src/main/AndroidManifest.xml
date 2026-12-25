@@ -15,6 +15,12 @@
         </intent>
     </queries>
 
+    <!-- Health Connect (data.health.HealthReadPermission). -->
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+
     <application
         android:name=".SaimeApplication"
         android:allowBackup="false"
@@ -40,6 +46,22 @@
                 <data android:scheme="saime" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.health.HealthRationaleActivity"
+            android:exported="false" />
+
+        <!-- Exigé par Health Connect, qui ouvre cette explication depuis sa demande d'autorisation. -->
+        <activity-alias
+            android:name=".ViewPermissionUsageActivity"
+            android:exported="true"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".ui.health.HealthRationaleActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- WorkManager est configuré par SaimeApplication, pour que Hilt crée ses travaux. -->
         <provider

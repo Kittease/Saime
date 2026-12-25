@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Explication des autorisations Health Connect. -->
+<resources>
+    <string name="health_rationale_title">Tes données de santé</string>
+    <string name="health_rationale_intro">Saime lit dans Santé Connect ce que ta montre a mesuré, pour remplir tes objectifs à ta place.</string>
+    <string name="health_rationale_steps_title">Pas</string>
+    <string name="health_rationale_steps">Ton total du jour, pour l\'objectif Pas.</string>
+    <string name="health_rationale_sleep_title">Sommeil</string>
+    <string name="health_rationale_sleep">La durée de ta nuit et l\'heure à laquelle tu t\'endors, pour les objectifs Sommeil et Coucher.</string>
+    <string name="health_rationale_exercise_title">Exercice</string>
+    <string name="health_rationale_exercise">Tes séances, pour te proposer de les valider. Rien n\'est compté sans ton accord.</string>
+    <string name="health_rationale_background_title">Accès en arrière-plan</string>
+    <string name="health_rationale_background">Pour garder les widgets et les rappels à jour quand l\'application est fermée.</string>
+    <string name="health_rationale_privacy">Tout reste sur ton téléphone : Saime n\'a ni compte ni serveur. Tu peux retirer ces accès quand tu veux dans Santé Connect.</string>
+</resources>
