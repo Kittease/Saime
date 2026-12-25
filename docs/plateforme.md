@@ -161,6 +161,11 @@ Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
 - Les alarmes disparaissent au redémarrage : les reposer sur `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`,
   `TIME_SET` et `TIMEZONE_CHANGED` [O].
 - Notifications : `adb shell pm grant fr.saime.app android.permission.POST_NOTIFICATIONS`.
+- Processus tué en arrière-plan (`am kill`), écran allumé et téléphone branché : l'alarme exacte le relance et la
+  notification part en moins d'une seconde [T]. Téléphone en veille, débranché ou redémarré : non vérifié [?].
+- Dans le volet, HyperOS montre l'icône de l'application à la place de la petite icône, visible seulement dans la barre
+  d'état. Il replie les notifications et, dès deux, les groupe par application : les boutons n'apparaissent qu'une fois
+  la notification dépliée [T].
 - WorkManager : période minimale de 15 min, inexacte. Pour la synchro, pas pour les rappels.
 - **Démarrage automatique** (opération MIUI 10008) :
   - écran général : `adb shell am start -a miui.intent.action.OP_AUTO_START` [T] ;
