@@ -107,4 +107,10 @@ class TodayBoardTest {
         assertEquals(0.25f, fill(ON_TRACK))
         assertEquals(0f, fill(UNKNOWN))
     }
+
+    @Test
+    fun `une mesure n'est plus attendue une fois l'objectif joue`() {
+        val waiting = GoalStatus.entries.filter { goal(GoalId.SLEEP_DURATION, it).awaitsMeasure }
+        assertEquals(listOf(PENDING, ON_TRACK, UNKNOWN), waiting)
+    }
 }

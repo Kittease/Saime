@@ -47,6 +47,10 @@ data class TodayBoard(
 val GoalProgress.isAchieved: Boolean
     get() = status == GoalStatus.MET || status == GoalStatus.ON_TRACK
 
+/** L'objectif attend encore une mesure : si sa source n'a plus accès aux données, il ne bougera pas. */
+val GoalProgress.awaitsMeasure: Boolean
+    get() = status != GoalStatus.MET && status != GoalStatus.MISSED
+
 /**
  * Part de l'anneau à remplir. Il suit d'abord l'état : le `ratio` d'un coucher réussi est nul, puisqu'il mesure la
  * tolérance consommée. Atteint ou raté, il est plein.

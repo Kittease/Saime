@@ -33,6 +33,8 @@ data class Settings(
     /** Longueur de série promise à l'accueil (7, 14 ou 30 jours) ; `null` sans engagement. */
     val streakCommitmentDays: Int? = null,
     val onboardingDone: Boolean = false,
+    /** Où reprendre l'accueil ; sans effet une fois [onboardingDone]. */
+    val onboardingStep: OnboardingStep = OnboardingStep.WELCOME,
     /** Premier jour suivi ; `null` tant que l'accueil n'est pas terminé. */
     val startDate: LocalDate? = null,
 )
