@@ -179,6 +179,10 @@ avoir une valeur par défaut.
 `PlayerState.sportCycleOn(date, today, settings)` (`engine.sport`) donne le cycle et la position d'aujourd'hui ou d'hier, et
 `SportDay.of(…)` ce qu'un écran en montre : étape due, chemin du cycle, prochaine étape, séances du jour.
 
+Le cycle se change avec `SportActions.editCycle(CycleEdit)` : ajouter, retirer, déplacer une étape, ou reprendre à l'une
+d'elles. Il est dans `Settings` et sa position dans `PlayerState` : ne pas modifier l'un sans l'autre, sinon l'étape due
+change. `SportCycleEngine.preview(…)` donne les étapes des deux prochaines semaines.
+
 ### Horloge
 
 ```kotlin
@@ -215,7 +219,7 @@ cachée. Ils reçoivent l'heure en paramètre.
 | `DayEvaluator` | réglages + entrées du jour + étape de sport due + journée clôturée ou non → `DayEvaluation` : `List<GoalProgress>`, `metCount`, seuil, journée validée / parfaite |
 | `ScreenTimeEngine` | événements d'usage + applications suivies + jours → minutes par jour et par application ; un jour passé que le journal ne couvre plus est absent, pas à 0. `ForegroundState` : application à l'écran |
 | `SleepEngine` | sessions de sommeil de la montre → nuit principale de chaque jour : coucher, réveil, temps endormi ; siestes écartées |
-| `SportCycleEngine` | cycle + position + séances du jour → étape due, objectif atteint, nouvelle position à la clôture |
+| `SportCycleEngine` | cycle + position + séances du jour → étape due, objectif atteint, nouvelle position à la clôture ; aperçu des jours à venir |
 | `SuggestionEngine` | séances de la montre + jours encore modifiables → suggestions ; moins de 10 min écartées |
 | `StreakEngine` | journées clôturées (ordre chronologique) + journée en cours → résultat de chaque journée, série en cours, record, gels en stock, gels gagnés / consommés, réparation, séries par objectif |
 | `XpEngine` | journée + contexte (retour gagnant) → XP du jour ; XP total → niveau, stade, XP restant |
