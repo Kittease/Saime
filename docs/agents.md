@@ -41,7 +41,8 @@ Chaque critère du ticket doit être vérifié pour de vrai, pas supposé.
   (`uiautomator dump`, `screencap`), comme avant tout `input`, vérifie que l'application au premier plan est Saime
   ou l'écran système que tu viens d'ouvrir (`dumpsys window | grep mCurrentFocus`). Sinon ne lis rien, n'appuie
   sur rien, attends 30 s et revérifie : ce qui est à l'écran est privé. N'ouvre jamais le volet de notifications
-  et ne capture jamais l'écran verrouillé.
+  et ne capture jamais l'écran verrouillé. Si le volet est resté ouvert (`mCurrentFocus=…NotificationShade`),
+  referme-le sans le lire avec `adb shell cmd statusbar collapse`, puis revérifie le premier plan.
   Lance `lintDebug` seul, pas en même temps que les tests : il a planté deux fois sur une erreur interne
   quand les deux tournaient ensemble, et passe une fois relancé.
 - **Sur le téléphone** (critères marqués 📱) : prends le verrou, fais court, rends-le.
