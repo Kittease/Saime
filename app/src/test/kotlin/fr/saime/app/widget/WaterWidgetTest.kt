@@ -17,6 +17,11 @@ import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.compose
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.Configuration
+import androidx.work.Worker
+import androidx.work.WorkerFactory
+import androidx.work.WorkerParameters
+import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -80,9 +85,23 @@ class WaterWidgetTest {
         else -> emptyList()
     }
 
-    /** Glance redessine un widget posé dans un travail WorkManager. */
+    /**
+     * Pose le widget. Glance le redessine dans un travail WorkManager qui durerait plus que le test, puis échouerait
+     * dans le suivant, sa base fermée : le travail est bien demandé, mais ne fait rien. [shown] dessine sans lui.
+     */
     private fun place() {
-        WorkManagerTestInitHelper.initializeTestWorkManager(context)
+        val idle = object : WorkerFactory() {
+            override fun createWorker(context: Context, className: String, parameters: WorkerParameters) =
+                IdleWorker(context, parameters)
+        }
+        WorkManagerTestInitHelper.initializeTestWorkManager(
+            context,
+            Configuration.Builder()
+                .setWorkerFactory(idle)
+                .setExecutor(SynchronousExecutor())
+                .setTaskExecutor(SynchronousExecutor())
+                .build(),
+        )
         val manager = shadowOf(AppWidgetManager.getInstance(context))
         manager.addBoundWidget(
             1,
@@ -151,4 +170,8 @@ class WaterWidgetTest {
 
     private fun ScheduledAlarm.isMidnight() =
         shadowOf(operation).savedIntent.component?.className == MidnightReceiver::class.java.name
+
+    private class IdleWorker(context: Context, parameters: WorkerParameters) : Worker(context, parameters) {
+        override fun doWork(): Result = Result.success()
+    }
 }
