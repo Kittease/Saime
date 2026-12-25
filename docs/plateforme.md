@@ -166,7 +166,8 @@ Réglages à poser et comment les refaire à la main : [hyperos.md](hyperos.md).
   `TIME_SET` et `TIMEZONE_CHANGED` [O].
 - Notifications : `adb shell pm grant fr.saime.app android.permission.POST_NOTIFICATIONS`.
 - Processus tué en arrière-plan (`am kill`), écran allumé et téléphone branché : l'alarme exacte le relance et la
-  notification part en moins d'une seconde [T]. Écran éteint ou téléphone redémarré : non vérifié [?].
+  notification part en moins d'une seconde [T]. Processus vivant, écran éteint et veille profonde : 4 s de retard [T].
+  Processus tué écran éteint, ou téléphone redémarré : non vérifié [?].
 - Dans le volet, HyperOS montre l'icône de l'application à la place de la petite icône, visible seulement dans la barre
   d'état. Il replie les notifications et, dès deux, les groupe par application : les boutons n'apparaissent qu'une fois
   la notification dépliée [T].
@@ -200,7 +201,8 @@ Réglages à poser et comment les refaire à la main : [hyperos.md](hyperos.md).
   ADB [T]. À relire avec
   `adb shell am start -a android.settings.APP_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE fr.saime.app`.
 - `dumpsys battery unplug` annule « rester allumé en charge » : l'écran s'éteindrait après son délai, et le téléphone se
-  verrouillerait. `adb shell input keyevent 0` toutes les 10 s le garde allumé [T].
+  verrouillerait. `adb shell input keyevent 0` toutes les 10 s le garde allumé [T]. `dumpsys battery reset` rallume un
+  instant l'écran verrouillé, comme un vrai branchement [T].
 - **Icône en cache** : le tiroir d'applications garde l'ancienne icône après une mise à jour par ADB, même si
   `versionCode`, `versionName` ou le nom de la ressource change, ou si le paquet est désactivé puis réactivé.
   La fiche système de l'application montre, elle, la bonne icône [T]. Un redémarrage du téléphone devrait

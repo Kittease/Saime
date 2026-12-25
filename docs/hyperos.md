@@ -56,6 +56,25 @@ Deux essais de 20 min, Saime balayée des récentes, débranchement simulé, éc
 
 Au repos, écran allumé, la veille prend environ 0,3 % d'un cœur [T].
 
+### Écran éteint
+
+Téléphone verrouillé, les deux réglages posés, débranchement simulé, 45 min (17:12 à 17:57) [T]. L'utilisateur l'a déverrouillé
+16 s à 17:24 ; la suite, 32 min sans interruption, contient le rappel et deux des trois passages du travail périodique.
+
+| Mesure | Résultat |
+|---|---|
+| Rappel de sport dû à 17:30:00 | Publié à 17:30:04 |
+| Travail périodique | 17:14:58, 17:29:59, 17:44:59 : toutes les 15 min |
+| Processus et service | Le même processus du début à la fin, service au premier plan, jamais gelé |
+| Veille profonde d'Android | Atteinte en moins de 5 min, sans effet sur les deux premières lignes |
+| Processeur, écran éteint | 1,2 s en 45 min, soit environ 0,8 s pour 30 min ; aucune sonde |
+
+- Les 38 s de processeur en 25 min vues une fois par SAIME-43 ne se sont pas reproduites ; leur cause reste inconnue.
+- Limite : le câble USB était branché, et ADB actif. Le débranchement simulé trompe la gestion de batterie, mais le processeur
+  du téléphone s'endort sans doute moins que dans une poche [?].
+- Pour refaire la mesure, relever `/proc/<pid>/stat`, `dumpsys greezer` et `logcat` : `DUMP` passe par une diffusion, qui
+  dégèlerait Saime et masquerait un gel.
+
 ## À vérifier par l'utilisateur
 
 Ces points demandent de verrouiller ou de redémarrer le téléphone, qui a un schéma de verrouillage : aucun agent ne peut le
@@ -73,9 +92,11 @@ rouvrir.
 2. Le brief doit arriver dans les secondes qui suivent. S'il n'arrive que 45 min après l'heure de lever, le déverrouillage n'a
    pas été vu : noter l'heure et regarder « Service de veille » dans Autorisations et sources.
 
-**Écran verrouillé** : verrouiller le téléphone peu avant un rappel et vérifier qu'il s'affiche.
+Le service voit bien le premier déverrouillage et rafraîchit la journée dans la seconde [T], mais l'essai a eu lieu à 17:24, trop
+tard pour un brief : son envoi reste à voir.
 
-L'écran éteint pendant 45 min (rappel, travail périodique, consommation) est mesuré par le ticket SAIME-51.
+**Écran verrouillé** : verrouiller le téléphone peu avant un rappel et vérifier qu'il s'affiche. Le rappel est publié à l'heure
+écran éteint [T] ; seul son affichage reste à voir.
 
 ## Lire les notifications
 
