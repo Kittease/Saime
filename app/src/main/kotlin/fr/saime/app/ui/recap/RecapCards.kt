@@ -164,12 +164,12 @@ private fun ChangeChip(change: Int?) {
 
 @Composable
 private fun DayCount.text(): String =
-    if (counted == 0) stringResource(R.string.goal_no_value) else stringResource(R.string.recap_count, reached, counted)
+    if (counted == 0) stringResource(R.string.goal_no_value) else stringResource(R.string.recap_count, reached, elapsed)
 
 @Composable
 private fun DayCount.sentence(): String =
     if (counted == 0) {
         stringResource(R.string.recap_no_result)
     } else {
-        pluralStringResource(R.plurals.recap_days, reached, reached, counted)
+        pluralStringResource(R.plurals.recap_days, reached, reached, elapsed)
     }

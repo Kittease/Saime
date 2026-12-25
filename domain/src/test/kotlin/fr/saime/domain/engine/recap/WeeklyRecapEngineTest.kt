@@ -76,8 +76,8 @@ class WeeklyRecapEngineTest {
     @Test
     fun `5 jours validés contre 3 donnent une évolution de +2`() {
         val recap = recap(validatedWeek(lastMonday, 3) + validatedWeek(monday, 5))
-        assertEquals(DayCount(reached = 5, counted = 7, change = 2), recap.validated)
-        assertEquals(DayCount(reached = 0, counted = 7, change = 0), recap.perfect)
+        assertEquals(DayCount(reached = 5, counted = 7, elapsed = 7, change = 2), recap.validated)
+        assertEquals(DayCount(reached = 0, counted = 7, elapsed = 7, change = 0), recap.perfect)
         assertEquals(WeekTrend.BETTER, recap.trend)
         assertTrue(recap.message in RecapLines.catalog.getValue(WeekTrend.BETTER))
     }
@@ -96,7 +96,7 @@ class WeeklyRecapEngineTest {
         val withPerfect = days(monday, five, all, five)
         val recap = recap(plain + withPerfect)
         assertEquals(0, recap.validated.change)
-        assertEquals(DayCount(1, 3, 1), recap.perfect)
+        assertEquals(DayCount(1, 3, 3, 1), recap.perfect)
         assertEquals(WeekTrend.BETTER, recap.trend)
     }
 
@@ -104,9 +104,9 @@ class WeeklyRecapEngineTest {
     fun `chaque objectif a ses jours réussis et son évolution`() {
         val recap = recap(week(lastMonday, STEPS to 2, READING to 6) + week(monday, STEPS to 5, READING to 4))
         assertEquals(GoalId.entries, recap.goals.map { it.goal })
-        assertEquals(DayCount(5, 7, 3), recap.goal(STEPS).days)
-        assertEquals(DayCount(4, 7, -2), recap.goal(READING).days)
-        assertEquals(DayCount(7, 7, 0), recap.goal(WATER).days)
+        assertEquals(DayCount(5, 7, 7, 3), recap.goal(STEPS).days)
+        assertEquals(DayCount(4, 7, 7, -2), recap.goal(READING).days)
+        assertEquals(DayCount(7, 7, 7, 0), recap.goal(WATER).days)
     }
 
     @Test
@@ -147,7 +147,7 @@ class WeeklyRecapEngineTest {
     @Test
     fun `première semaine sans semaine précédente, pas de comparaison`() {
         val recap = recap(week(monday, READING to 2))
-        assertEquals(DayCount(2, 7, null), recap.goal(READING).days)
+        assertEquals(DayCount(2, 7, 7, null), recap.goal(READING).days)
         assertNull(recap.validated.change)
         assertNull(recap.perfect.change)
         assertNull(recap.goal(READING).previousAverage)
@@ -160,7 +160,7 @@ class WeeklyRecapEngineTest {
     @Test
     fun `aucune journée, bilan vide`() {
         val recap = recap(emptyList())
-        assertEquals(DayCount(0, 0, null), recap.validated)
+        assertEquals(DayCount(0, 0, 0, null), recap.validated)
         assertNull(recap.validated.rate)
         assertEquals(emptyList(), recap.goals)
         assertEquals(0, recap.xp)
@@ -172,10 +172,10 @@ class WeeklyRecapEngineTest {
     @Test
     fun `installée un mercredi, seuls les jours existants comptent`() {
         val recap = recap(days(monday.plusDays(2), five, five, emptySet(), five, all))
-        assertEquals(DayCount(4, 5, null), recap.validated)
-        assertEquals(DayCount(1, 5, null), recap.perfect)
-        assertEquals(DayCount(1, 5, null), recap.goal(WATER).days)
-        assertEquals(DayCount(4, 5, null), recap.goal(STEPS).days)
+        assertEquals(DayCount(4, 5, 5, null), recap.validated)
+        assertEquals(DayCount(1, 5, 5, null), recap.perfect)
+        assertEquals(DayCount(1, 5, 5, null), recap.goal(WATER).days)
+        assertEquals(DayCount(4, 5, 5, null), recap.goal(STEPS).days)
     }
 
     @Test
@@ -183,14 +183,14 @@ class WeeklyRecapEngineTest {
         val before = days(lastMonday.plusDays(2), five, five, five, five, five)
         val now = days(monday, five, five, five, five, five, five, emptySet())
         val recap = recap(before + now)
-        assertEquals(DayCount(reached = 6, counted = 7, change = -1), recap.validated)
+        assertEquals(DayCount(reached = 6, counted = 7, elapsed = 7, change = -1), recap.validated)
         assertEquals(WeekTrend.WORSE, recap.trend)
     }
 
     @Test
     fun `sans aucun jour de la semaine en commun, pas de comparaison`() {
         val recap = recap(days(lastMonday.plusDays(5), five, five) + days(monday, five, five))
-        assertEquals(DayCount(2, 2, null), recap.validated)
+        assertEquals(DayCount(2, 2, 2, null), recap.validated)
         assertEquals(WeekTrend.NO_COMPARISON, recap.trend)
     }
 
@@ -204,8 +204,8 @@ class WeeklyRecapEngineTest {
             else closed(date, if (index == 5) all - READING else all - READING - WATER)
         }
         val recap = recap(now)
-        assertEquals(DayCount(1, 2, null), recap.goal(WATER).days)
-        assertEquals(DayCount(4, 7, null), recap.goal(READING).days)
+        assertEquals(DayCount(1, 2, 2, null), recap.goal(WATER).days)
+        assertEquals(DayCount(4, 7, 7, null), recap.goal(READING).days)
         assertEquals(WATER, recap.weakest)
     }
 
@@ -216,7 +216,7 @@ class WeeklyRecapEngineTest {
             if (index < 2) closed(date, all - WATER) else closed(date, all - WATER - READING, all - WATER)
         }
         val recap = recap(now)
-        assertEquals(DayCount(0, 2, null), recap.goal(WATER).days)
+        assertEquals(DayCount(0, 2, 2, null), recap.goal(WATER).days)
         assertEquals(READING, recap.weakest)
     }
 
@@ -224,8 +224,8 @@ class WeeklyRecapEngineTest {
     fun `une journée en pause ne compte pas, sauf son XP`() {
         val paused = day(monday.plusDays(1), all.associateWith { MISSED }, paused = true, xp = 10)
         val recap = recap(validatedWeek(lastMonday, 7) + closed(monday, five) + paused)
-        assertEquals(DayCount(1, 1, 0), recap.validated)
-        assertEquals(DayCount(1, 1, 0), recap.goal(STEPS).days)
+        assertEquals(DayCount(1, 1, 1, 0), recap.validated)
+        assertEquals(DayCount(1, 1, 1, 0), recap.goal(STEPS).days)
         assertEquals(10, recap.xp)
     }
 
@@ -246,29 +246,39 @@ class WeeklyRecapEngineTest {
             closed = false,
         )
         val recap = recap(validatedWeek(lastMonday, 7) + week(monday).dropLast(1) + sunday)
-        assertEquals(DayCount(6, 6, 0), recap.validated)
-        assertEquals(DayCount(6, 6, 0), recap.goal(STEPS).days)
+        assertEquals(DayCount(6, 6, 7, 0), recap.validated)
+        assertEquals(DayCount(6, 6, 7, 0), recap.goal(STEPS).days)
         // Les 4 000 pas de dimanche ne sont pas définitifs : la moyenne reste celle des six autres jours.
         assertEquals(0.0, recap.goal(STEPS).average)
-        assertEquals(DayCount(7, 7, 0), recap.goal(SCREEN_TIME).days)
-        assertEquals(DayCount(7, 7, 7), recap.goal(READING).days)
-        assertEquals(DayCount(6, 7, -1), recap.goal(BEDTIME).days)
+        assertEquals(DayCount(7, 7, 7, 0), recap.goal(SCREEN_TIME).days)
+        assertEquals(DayCount(7, 7, 7, 7), recap.goal(READING).days)
+        assertEquals(DayCount(6, 7, 7, -1), recap.goal(BEDTIME).days)
         // Nuit trop courte : déjà perdue, même si la journée n'est pas clôturée.
-        assertEquals(DayCount(6, 7, -1), recap.goal(SLEEP_DURATION).days)
+        assertEquals(DayCount(6, 7, 7, -1), recap.goal(SLEEP_DURATION).days)
     }
 
     @Test
     fun `dimanche soir, une journée déjà validée compte`() {
         val sunday = day(monday.plusDays(6), all.associateWith { if (it in five) MET else PENDING }, closed = false)
         val recap = recap(validatedWeek(lastMonday, 6) + week(monday).dropLast(1) + sunday)
-        assertEquals(DayCount(7, 7, 1), recap.validated)
-        assertEquals(DayCount(6, 6, 6), recap.perfect)
+        assertEquals(DayCount(7, 7, 7, 1), recap.validated)
+        assertEquals(DayCount(6, 6, 7, 6), recap.perfect)
+    }
+
+    @Test
+    fun `dimanche soir, tous les chiffres affichés comptent les mêmes jours`() {
+        val sunday = day(monday.plusDays(6), all.associateWith { if (it in five) MET else PENDING }, closed = false)
+        val recap = recap(week(monday, WATER to 1).dropLast(1) + sunday)
+        assertEquals(setOf(7), (recap.goals.map { it.days } + recap.validated + recap.perfect).map { it.elapsed }.toSet())
+        // L'eau peut encore être réussie dimanche : « 1 sur 7 », mais elle se compare sur les six jours joués.
+        assertEquals(DayCount(1, 6, 7, null), recap.goal(WATER).days)
+        assertEquals(WATER, recap.weakest)
     }
 
     @Test
     fun `la nuit pas encore reçue ne compte pas avant la clôture`() {
         val today = day(monday, mapOf(BEDTIME to UNKNOWN), closed = false)
-        assertEquals(DayCount(0, 0, null), recap(listOf(today)).goal(BEDTIME).days)
+        assertEquals(DayCount(0, 0, 1, null), recap(listOf(today)).goal(BEDTIME).days)
         assertNull(recap(listOf(today)).weakest)
     }
 
@@ -291,7 +301,7 @@ class WeeklyRecapEngineTest {
         assertEquals(10_000.0, recap.goal(STEPS).average)
         assertEquals(5_000.0, recap.goal(STEPS).previousAverage)
         assertEquals(1.0, recap.goal(READING).average)
-        assertEquals(DayCount(1, 3, 1), recap.goal(STEPS).days)
+        assertEquals(DayCount(1, 3, 3, 1), recap.goal(STEPS).days)
     }
 
     @Test

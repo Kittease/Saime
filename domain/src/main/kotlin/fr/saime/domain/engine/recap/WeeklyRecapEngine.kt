@@ -24,22 +24,22 @@ object WeeklyRecapEngine {
      * en manquer.
      *
      * Le bilan se lit dès le dimanche soir : dans une journée non clôturée, ce qui est atteint ou perdu compte déjà,
-     * ce qui est encore en attente ne compte ni pour ni contre.
+     * ce qui est encore en attente ne compte ni pour ni contre dans les comparaisons ([DayCount.counted]).
      */
     fun recap(date: LocalDate, days: List<DaySummary>): WeeklyRecap {
         val monday = mondayOf(date)
         val week = days.weekFrom(monday)
         val previous = days.weekFrom(monday.minusWeeks(1))
 
-        val validated = compare(week, previous) { day -> day.decided(day.evaluation.validated) }
-        val perfect = compare(week, previous) { day -> day.decided(day.evaluation.perfect) }
+        val validated = compare(week, previous, week.active.size) { day -> day.decided(day.evaluation.validated) }
+        val perfect = compare(week, previous, week.active.size) { day -> day.decided(day.evaluation.perfect) }
         val trend = trendOf(validated.change, perfect.change)
         val goals = GoalId.entries
             .filter { goal -> week.active.any { it.progress(goal) != null } }
             .map { goal ->
                 GoalRecap(
                     goal = goal,
-                    days = compare(week, previous) { it.reached(goal) },
+                    days = compare(week, previous, week.active.count { it.progress(goal) != null }) { it.reached(goal) },
                     average = week.average(goal),
                     previousAverage = previous.average(goal),
                 )
@@ -88,13 +88,14 @@ object WeeklyRecapEngine {
         Week(filter { it.date in monday..monday.plusDays(6) }.sortedBy { it.date })
 
     /** [result] : réussi ou raté, `null` si le jour ne compte pas. */
-    private fun compare(week: Week, previous: Week, result: (DaySummary) -> Boolean?): DayCount {
+    private fun compare(week: Week, previous: Week, elapsed: Int, result: (DaySummary) -> Boolean?): DayCount {
         val now = week.results(result)
         val before = previous.results(result)
         val common = now.keys intersect before.keys
         return DayCount(
             reached = now.values.count { it },
             counted = now.size,
+            elapsed = elapsed,
             change = if (common.isEmpty()) {
                 null
             } else {

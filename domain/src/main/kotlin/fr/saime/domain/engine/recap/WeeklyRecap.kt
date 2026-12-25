@@ -27,8 +27,13 @@ data class WeeklyRecap(
 
 data class DayCount(
     val reached: Int,
-    /** Jours pris en compte : ni pause, ni jour sans donnée, ni journée en cours encore indécise. */
+    /** Jours déjà joués : ni pause, ni jour sans donnée, ni journée en cours encore indécise. Sert à comparer. */
     val counted: Int,
+    /**
+     * Jours à afficher à côté de [reached] : ceux de la semaine jusqu'à aujourd'hui compris, hors pause, même si la
+     * journée en cours est indécise. La même base pour toute la semaine, sauf un objectif suivi une partie des jours.
+     */
+    val elapsed: Int,
     /**
      * Jours réussis en plus ou en moins par rapport à la semaine précédente, sur les seuls jours de la semaine
      * comptés dans les deux : une semaine entamée ou commencée un mercredi reste comparable. `null` s'il n'y en a aucun.

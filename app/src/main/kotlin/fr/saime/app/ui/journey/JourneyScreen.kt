@@ -129,7 +129,7 @@ private fun RecapCard(recap: WeeklyRecap, onClick: () -> Unit) {
                     R.plurals.journey_recap_validated,
                     validated.reached,
                     validated.reached,
-                    validated.counted,
+                    validated.elapsed,
                     recap.xp,
                 )
             },

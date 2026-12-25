@@ -20,8 +20,8 @@ class WeeklyPlanEngineTest {
 
     private fun recap(weakest: GoalId?) = WeeklyRecap(
         weekStart = monday,
-        validated = DayCount(3, 7, null),
-        perfect = DayCount(0, 7, null),
+        validated = DayCount(3, 7, 7, null),
+        perfect = DayCount(0, 7, 7, null),
         xp = 0,
         goals = emptyList(),
         weakest = weakest,

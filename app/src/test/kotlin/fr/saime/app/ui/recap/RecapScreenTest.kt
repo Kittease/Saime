@@ -110,8 +110,8 @@ class RecapScreenTest {
         fun row(goal: String, days: String, change: String) = compose
             .onNode(hasText(goal) and hasText(days) and hasContentDescription(change))
             .assertExists()
-        row("Lecture", "4 jours réussis sur 6", "3 jours de plus que la semaine précédente")
-        row("Hydratation", "2 jours réussis sur 6", "3 jours de moins que la semaine précédente")
+        row("Lecture", "4 jours réussis sur 7", "3 jours de plus que la semaine précédente")
+        row("Hydratation", "2 jours réussis sur 7", "3 jours de moins que la semaine précédente")
     }
 
     @Test

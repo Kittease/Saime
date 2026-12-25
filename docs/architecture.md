@@ -234,7 +234,7 @@ cachée. Ils reçoivent l'heure en paramètre.
 | `BadgeEngine` | journées clôturées + journée en cours + toutes les lectures + état du joueur → badges obtenus, nouveaux badges, progression vers les autres |
 | `MascotEngine` | journée + heure + état de la série + niveau, réglages, coffres → humeur, stade, situation, réplique |
 | `NotificationPlanner` | `PlannerInput` (état du jour, série, heure, journal des notifications, réglages) → `plan` : notification à envoyer maintenant (ou aucune), prochaine échéance ; `compose` : texte et boutons d'un type donné ; `isRelevant` : faux si une notification affichée est à retirer ; `typicalDay` : créneaux d'une journée type |
-| `WeeklyRecapEngine` | date + journées de sa semaine et de la précédente → comparaison par objectif, objectif le plus faible et ses trois plans, meilleur progrès, tendance et phrase de synthèse. `phase` : semaine à venir, en cours ou finie |
+| `WeeklyRecapEngine` | date + journées de sa semaine et de la précédente → comparaison par objectif, objectif le plus faible et ses trois plans, meilleur progrès, tendance et phrase de synthèse. `phase` : semaine à venir, en cours ou finie. `DayCount` : `elapsed` est la base affichée (« 1 sur 7 »), `counted` celle des comparaisons |
 | `WeeklyPlanEngine` | bilan + plans choisis + date → `choice` : plans à proposer, plan retenu, choix encore ouvert ou non ; plans choisis + journée → `reminder` : plan à rappeler le lundi |
 | `CelebrationEngine` | célébrations en attente → étapes à montrer, dans l'ordre : objectifs atteints regroupés, badge annoncé avec son événement, dernier événement d'un type après une absence |
 | `GoalHistoryEngine` | objectif + journées + premier jour suivi + date → 30 derniers jours (réussi, raté, en cours, en pause, sans donnée), cible et échelle de la courbe, heures rondes de l'axe du coucher |
@@ -453,6 +453,8 @@ son contenu à écrire. Il se déclare avec `@Binds @IntoSet`, plus son récepte
   sont les composants communs. Pas de Nunito ici : un widget n'a que les polices du système.
 - Un widget à plusieurs hauteurs prend `SizeMode.Exact` et choisit sa mise en page selon `LocalSize` (`TodayLayout`),
   jamais `Responsive` ([plateforme.md](plateforme.md) §7). Une forme dessinée est blanche, puis teintée (`WidgetRing`).
+- Une description pour lecteur d'écran se pose sur un texte ou une image, jamais sur un conteneur
+  ([plateforme.md](plateforme.md) §7).
 - L'aperçu du sélecteur est dessiné à part (`widget_<nom>_preview.xml`) : à refaire si le widget change.
 - `SaimeWidgets.requestPin("water")` propose d'ajouter un widget, `anyPlaced()` dit s'il y en a un.
 
