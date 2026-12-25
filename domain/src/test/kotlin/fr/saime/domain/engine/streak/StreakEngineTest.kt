@@ -105,6 +105,40 @@ class StreakEngineTest {
         assertTrue(result.atRisk)
     }
 
+    /** Clôturée, avec [met] objectifs atteints et un coucher pas encore connu. */
+    private fun awaiting(index: Int, met: Int): DaySummary {
+        val others = GoalId.entries - GoalId.BEDTIME
+        val statuses = others.mapIndexed { i, goal -> goal to if (i < met) GoalStatus.MET else GoalStatus.MISSED }
+        return day(index, met, statuses = statuses.toMap() + (GoalId.BEDTIME to GoalStatus.UNKNOWN))
+    }
+
+    @Test
+    fun `une veille que son coucher peut valider suspend la série, sans la casser ni consommer de gel`() {
+        val past = ok(6).mapIndexed { index, met -> day(index, met) } + awaiting(6, met = 4)
+
+        for (today in listOf(0, 6)) {
+            val result = StreakEngine.replay(past, day(7, today, closed = false))
+            assertEquals(date(6), result.pendingDay)
+            assertEquals(IN_PROGRESS, result.outcomes().last())
+            assertEquals(6, result.current, "aujourd'hui à $today")
+            assertEquals(6, result.best)
+            assertEquals(1, result.freezeStock)
+            assertEquals(emptyList(), result.eventDates(CONSUMED) + result.eventDates(EARNED))
+        }
+    }
+
+    @Test
+    fun `une veille que son coucher ne changera pas est jugée tout de suite`() {
+        val before = ok(3).mapIndexed { index, met -> day(index, met) }
+        fun outcome(met: Int) = StreakEngine.replay(before + awaiting(3, met), day(4, 0, closed = false)).let {
+            assertNull(it.pendingDay)
+            it.outcomes().last()
+        }
+        assertEquals(FROZEN, outcome(3))
+        assertEquals(VALIDATED, outcome(5))
+        assertEquals(VALIDATED, outcome(6))
+    }
+
     @Test
     fun `la journée en cours validée avance la série et écarte le danger`() {
         val result = replay(ok(5), today = 5)

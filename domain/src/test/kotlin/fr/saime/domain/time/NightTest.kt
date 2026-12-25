@@ -57,4 +57,14 @@ class NightTest {
         LocalDate.of(2026, 3, 29),
         nightDate("2026-03-28T23:00", "2026-03-29T07:00"),
     )
+
+    @Test
+    fun `une nuit de changement d'heure, le coucher est l'heure lue sur l'horloge`() {
+        fun bedtime(utc: String) = bedtimeToMinutes(Instant.parse(utc).atZone(zone).toLocalTime())
+        // Le 25 octobre 2026, 2 h 30 existe deux fois ; le 29 mars, 2 h 30 n'existe pas.
+        assertEquals(bedtimeToMinutes(LocalTime.of(2, 30)), bedtime("2026-10-25T00:30:00Z"))
+        assertEquals(bedtimeToMinutes(LocalTime.of(2, 30)), bedtime("2026-10-25T01:30:00Z"))
+        assertEquals(bedtimeToMinutes(LocalTime.of(3, 30)), bedtime("2026-03-29T01:30:00Z"))
+        assertEquals(bedtimeToMinutes(LocalTime.of(23, 10)), bedtime("2026-10-24T21:10:00Z"))
+    }
 }

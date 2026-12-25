@@ -286,6 +286,16 @@ class MascotEngineTest {
         assertEquals("La séance du jour", idea(screen, goal(GoalId.SLEEP_DURATION, UNKNOWN), goal(GoalId.SPORT, PENDING)))
         assertEquals("Une synchro de la montre", idea(screen, goal(GoalId.SLEEP_DURATION, UNKNOWN)))
         assertNull(idea(screen))
+        // Le coucher du soir ne se propose pas en plein après-midi.
+        assertNull(idea(screen, goal(GoalId.BEDTIME, PENDING)))
+    }
+
+    @Test
+    fun `le soir, le coucher est la dernière idée à proposer`() {
+        fun idea(vararg goals: GoalProgress) = state(day(goals.toList(), threshold = goals.size), at(20)).fill("{idea}")
+        val bedtime = goal(GoalId.BEDTIME, PENDING)
+        assertEquals("Un coucher à l'heure", idea(goal(GoalId.STEPS, MET), bedtime))
+        assertEquals("Un chapitre", idea(goal(GoalId.READING, PENDING), bedtime))
     }
 
     @Test

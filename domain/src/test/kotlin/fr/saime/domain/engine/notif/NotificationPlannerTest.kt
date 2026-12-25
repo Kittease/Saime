@@ -359,6 +359,69 @@ class NotificationPlannerTest {
         assertNull(path(day(waterMl = 1_500), minutes = 20), "plus assez de temps avant minuit")
     }
 
+    /** Un vrai soir : le coucher est à venir. */
+    private fun tonight(waterMl: Int = 0, chapters: Int = 0, sessions: Int = 0, settings: Settings = READY) =
+        day(waterMl = waterMl, chapters = chapters, sessions = sessions, bedtimeMinutes = null, settings = settings)
+
+    @Test
+    fun `série en danger - le coucher du soir se propose, après les gestes courts et avant une séance`() {
+        fun path(time: String, today: DaySummary, settings: Settings = READY) =
+            input(instant(WEDNESDAY, time), settings, today).rescuePath()?.map { it.goal }
+
+        // Nuit, écran, lecture et sport : il manque un objectif, et l'eau est loin.
+        val oneShort = tonight(chapters = 1, sessions = 1)
+        assertEquals(listOf(GoalId.BEDTIME), path("21:15", oneShort))
+        assertEquals(listOf(GoalId.WATER), path("21:15", tonight(waterMl = 1_500, chapters = 1, sessions = 1)))
+        assertEquals(listOf(GoalId.BEDTIME), path("21:15", tonight(waterMl = 2_000, chapters = 1)))
+        assertEquals(listOf(GoalId.READING, GoalId.BEDTIME), path("21:15", tonight(waterMl = 2_000)))
+    }
+
+    @Test
+    fun `série en danger - passé l'heure limite du coucher, un autre chemin prend sa place`() {
+        val oneShort = tonight(chapters = 1, sessions = 1)
+        fun path(time: String, settings: Settings = READY) =
+            input(instant(WEDNESDAY, time), settings, oneShort).rescuePath()?.map { it.goal }
+
+        assertEquals(listOf(GoalId.BEDTIME), path("23:15"))
+        // Huit verres en 44 min.
+        assertEquals(listOf(GoalId.WATER), path("23:16"))
+        assertNull(path("23:40"))
+
+        val afterMidnight = READY.copy(targets = READY.targets.copy(bedtime = LocalTime.of(0, 30)))
+        assertEquals(listOf(GoalId.BEDTIME), path("23:59", afterMidnight))
+    }
+
+    @Test
+    fun `série en danger - ce qui accompagne le coucher doit tenir avant lui`() {
+        fun path(time: String) =
+            input(instant(WEDNESDAY, time), today = tonight(waterMl = 2_000)).rescuePath()?.map { it.goal }
+        assertEquals(listOf(GoalId.READING, GoalId.BEDTIME), path("22:55"))
+        // Un chapitre ne tient plus avant 23 h 15, et une séance en plus ne tient pas avant minuit.
+        assertNull(path("23:05"))
+    }
+
+    @Test
+    fun `série en danger - quand le coucher suffit, le texte donne l'heure limite et non minuit`() {
+        val planner = input(instant(WEDNESDAY, "21:15"), today = tonight(chapters = 1, sessions = 1), streak = STREAK_OF_12)
+        val variants = NotificationComposer(planner).candidates(STREAK_SAVER)
+        assertTrue(variants.size >= 8, "${variants.size}")
+        variants.forEach {
+            val saver = assertNotNull(NotificationPlanner.compose(STREAK_SAVER, planner, it.id))
+            assertTrue("23\u00A0h\u00A015" in saver.text, saver.text)
+            assertTrue("minuit" !in saver.title + saver.text, saver.text)
+            assertEquals(emptyList(), saver.actions)
+        }
+    }
+
+    @Test
+    fun `le rappel du coucher concerne celui de la journée en cours`() {
+        val evening = input(instant(WEDNESDAY, "22:16"), today = tonight())
+        assertTrue(NotificationPlanner.isRelevant(NotificationKind.WIND_DOWN, evening))
+        val texts = NotificationComposer(evening).candidates(NotificationKind.WIND_DOWN)
+        assertTrue(texts.size >= 8)
+        assertTrue(texts.none { "compte pour demain" in it.title })
+    }
+
     @Test
     fun `série en danger - une nuit trop courte, un coucher tardif ou une donnée absente ne se rattrapent pas`() {
         // Nuit de 5 h, coucher raté, limite d'écran dépassée : 4 objectifs possibles au mieux.

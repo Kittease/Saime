@@ -83,6 +83,30 @@ class WeeklyRecapEngineTest {
     }
 
     @Test
+    fun `le coucher du dimanche ne compte ni pour ni contre avant lundi matin`() {
+        val sunday = monday.plusDays(6)
+        val before = validatedWeek(lastMonday, 7)
+        val saturday = validatedWeek(monday, 6).dropLast(1)
+        fun week(met: Set<GoalId>, bedtime: GoalStatus, closed: Boolean) = recap(
+            before + saturday + day(sunday, all.associateWith { if (it in met) MET else MISSED } + (BEDTIME to bedtime), closed = closed),
+        )
+
+        // Dimanche soir, puis lundi à minuit : tout est atteint sauf le coucher, pas encore connu.
+        for ((status, closed) in listOf(PENDING to false, UNKNOWN to true)) {
+            val open = week(all - BEDTIME, status, closed)
+            assertEquals(DayCount(reached = 6, counted = 6, elapsed = 7, change = 0), open.goal(BEDTIME).days, "$status")
+            assertEquals(7, open.validated.counted)
+            assertEquals(6, open.perfect.counted)
+        }
+        // À un objectif du seuil, la journée entière attend.
+        assertEquals(6, week(five - BEDTIME, UNKNOWN, closed = true).validated.counted)
+        // Lundi matin, la nuit est reçue.
+        val late = week(five - BEDTIME, MISSED, closed = true)
+        assertEquals(DayCount(reached = 6, counted = 7, elapsed = 7, change = -1), late.validated)
+        assertEquals(DayCount(reached = 6, counted = 7, elapsed = 7, change = -1), late.goal(BEDTIME).days)
+    }
+
+    @Test
     fun `meilleure, égale ou moins bonne`() {
         fun trend(before: Int, now: Int) = recap(validatedWeek(lastMonday, before) + validatedWeek(monday, now)).trend
         assertEquals(WeekTrend.BETTER, trend(0, 1))
