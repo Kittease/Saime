@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Widget Aujourd'hui : ta version et quatre variations</title>
-<meta name="claude:search" content="Prototype du widget Aujourd'hui de Saime, une application de suivi d'habitudes. La page compare le mélange choisi après le premier prototype, quatre variations de ce mélange et le widget actuel, sur un faux écran de téléphone. On appuie sur leurs boutons, on règle la journée (pas, eau, sommeil, série, pause) et on les compare dans la même situation, en trois tailles, en thème sombre ou clair.">
+<title>Widget Aujourd'hui : « Le cercle » et les autres pistes</title>
+<meta name="claude:search" content="Prototype du widget Aujourd'hui de Saime, une application de suivi d'habitudes. La page montre la forme retenue, « Le cercle », et la compare au mélange choisi après le premier prototype, à trois autres variations et au widget d'avant, sur un faux écran de téléphone. On appuie sur leurs boutons, on règle la journée (pas, eau, sommeil, série, pause) et on les compare dans la même situation, en trois tailles, en thème sombre ou clair.">
 <style>
 /* ---------- Couleurs de l'application (SaimeColors.kt) ---------- */
 :root {
@@ -373,8 +373,8 @@ svg { display: block; flex: none; }
 <body>
 <main class="page" id="page">
   <header class="intro">
-    <h1>Ta version du widget, et quatre variations</h1>
-    <p>Chaque variation part de ton mélange et change une chose. Appuie sur les boutons du widget : la journée reste la même quand tu passes de l'une à l'autre.</p>
+    <h1>Le widget Aujourd'hui, et ses autres pistes</h1>
+    <p>« Le cercle » est la forme retenue. Appuie sur les boutons du widget : la journée reste la même quand tu passes d'une version à l'autre.</p>
     <nav class="tabs" id="tabs" aria-label="Versions du widget"></nav>
   </header>
 
@@ -730,7 +730,7 @@ const SESSIONS = { cardio: 'Cardio', renfo: 'Renfo', repos: 'Repos' };
 
 const EMPTY_DAY = {
   steps: 0, screen: 0, chapters: 0, session: 'cardio', sessionDone: false, sleep: 460, bedtime: 22 * 60 + 50, synced: false,
-  water: 0, glass: 250, threshold: 5, streak: 12, gels: 1, usedFreeze: false, lostYesterday: false, pause: false, moment: 'matin',
+  water: 0, glass: 250, threshold: 5, streak: 12, gels: 1, usedFreeze: false, pausedBefore: false, lostYesterday: false, pause: false, moment: 'matin',
   healthAccess: true, usageAccess: true, disabled: [], stage: 'pousse',
 };
 const PRESETS = {
@@ -874,7 +874,8 @@ function lastDays(day) {
   const past = [];
   for (let ago = 1; ago <= 6; ago++) {
     let state = 'none';
-    if (day.s.lostYesterday) state = ago === 1 ? 'missed' : 'done';
+    if (day.s.pausedBefore && ago === 3) state = 'paused';
+    else if (day.s.lostYesterday) state = ago === 1 ? 'missed' : 'done';
     else if (day.s.usedFreeze && ago === 2 && credit > 0) state = 'frozen';
     else if (credit > 0) { state = 'done'; credit--; }
     else if (credit === 0 && day.base > 0) { state = 'missed'; credit = -1; }
@@ -926,6 +927,7 @@ function dayDot(day, state, px, letter) {
   if (state === 'done') return disc('var(--sun)', letter ? initial('var(--ink)') : icon('check', px * 0.6, 'var(--ink)'));
   if (state === 'frozen') return disc('var(--water)', icon('freeze', px * 0.7, 'var(--ink)'));
   if (state === 'missed') return disc('var(--track)', icon('cross', px * 0.6, 'var(--muted)'));
+  if (state === 'paused') return disc('var(--track)', icon('pause', px * 0.7, 'var(--muted)'));
   if (state === 'none') return disc('var(--track)', letter ? initial('var(--muted)') : '');
   if (day.paused) return disc('none', icon('pause', px * 0.6, 'var(--muted)'), 'border:2.5px solid var(--muted)');
   if (day.validated) return disc('var(--coral)', letter ? initial('var(--ink)') : icon('check', px * 0.6, 'var(--ink)'));
@@ -999,10 +1001,10 @@ const columns = (gap, items, style = '') => `<div class="h" style="gap:${gap}px;
 const grid = (cols, gap, items) => `<div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:${gap};height:100%;align-content:space-between">${items.join('')}</div>`;
 
 /* =====================================================================
-   5. Les six widgets. Tailles : 41, 42, 43 (cases de large × de haut)
+   5. Les six widgets. « Le cercle » est celui de l'application (TodayWidget.kt). Tailles : 41, 42, 43 (cases de large × de haut)
    ===================================================================== */
 
-/** Le widget de l'application, mise en page par mise en page (TodayWidget.kt). */
+/** Le widget de l'application jusqu'à la version 0.2.0, mise en page par mise en page. */
 function renderCurrent(day, size) {
   const button = (goal, content, style) =>
     `<button type="button" class="btn" data-act="${goal.action}" aria-label="${ACTION_TEXT[goal.action]}" style="${style}"><span class="face">${content}</span></button>`;
@@ -1118,6 +1120,9 @@ function renderBand(day, size) {
 
 /** 3. Le cercle : aujourd'hui entoure la mascotte et se ferme quand la journée est validée. */
 function renderCircle(day, size) {
+  // Du plus rare au plus fréquent : l'eau, qui sert plusieurs fois par jour, est en bas, près du pouce.
+  const buttons = ['sport', 'reading', 'water'].map(id => day.goals.find(g => g.id === id)).filter(Boolean)
+    .map(g => g.id === 'reading' ? { ...g, brief: String(day.s.chapters), caption: day.s.chapters > 1 ? 'chapitres' : 'chapitre' } : g);
   const past = day.week.slice(0, 6);
   const pill = (text, height) => {
     const label = day.validated && !day.paused ? `${icon('check', text)}${headline(day, true)}` : headline(day, true);
@@ -1132,19 +1137,23 @@ function renderCircle(day, size) {
   const tile = (g, look, inset = '0 9px 0 10px') => levelTile(g, inRow(g, look), { across: true, inset, style: 'width:100%;min-height:0' });
 
   if (size === 41) {
+    // Les mesures ne sont pas là : un accès manquant se signale devant le texte.
+    const signal = day.lost.length ? `<span style="margin-left:-2px">${icon('alert', 12, 'var(--coral)')}</span>` : '';
+    const note = `<span class="h ${day.reachable || day.paused ? 'nowrap' : ''}" style="font-size:12px">${signal}<span class="${urgent(day) && !signal ? 'late' : ''}">${headline(day, true)}</span></span>`;
     return panel('left:0;top:0;bottom:0;width:80px;justify-content:center', hero(69, 6, 50))
-      + at(86, 10, 64, 57, `<div class="v" style="height:100%;justify-content:center;gap:6px">${streakTag(day, 16, 20, 2)}<span class="num nowrap ${urgent(day) ? 'late' : ''}" style="font-size:12px">${day.paused ? 'En pause' : day.left && day.reachable ? `Encore ${day.left}` : count(day)}</span></div>`)
-      + at(154, 10, 160, 57, columns(5, manual(day).map(g => levelTile(g, stacked(g, { symbol: 17, value: 12, caption: 0 }), { across: true, inset: '7px 6px 6px 7px', style: 'height:100%' }))));
+      + at(86, 10, 64, 57, `<div class="v" style="height:100%;justify-content:center;gap:6px">${streakTag(day, 16, 20, 2)}${note}</div>`)
+      + at(152, 8, 164, 61, columns(5, buttons.map(g => levelTile(g, stacked(g.id === 'water' ? { ...g, caption: 'Eau' } : g, { symbol: 16, value: 12, caption: 10 }), { across: true, inset: '6px 5px 5px 6px', style: `height:100%;${g.id === 'reading' ? 'flex:none;width:57px' : ''}` }))));
   }
-  const top = (text, flameSize) => `<div class="h" style="align-self:stretch;justify-content:space-between;padding:0 12px 0 10px">${bigStreak(day, flameSize, text, 2)}<span class="num" style="font-size:${text * 0.8}px">${count(day)}</span></div>`;
+  /** La série, seule en haut : même à trois chiffres, elle garde sa taille. La flamme a du vide sur les côtés : décalée, l'ensemble paraît centré. */
+  const top = (text, flameSize) => `<div class="h num" style="margin-left:-5px;gap:2px;font-size:${text}px;line-height:1">${flame(flameSize, day.validated)}<span>${day.streak}</span></div>`;
   if (size === 42) {
-    return panel('left:0;top:0;bottom:0;width:122px;justify-content:space-between;padding:8px 0 10px', `${top(20, 24)}${hero(100, 8, 80, 12, 19)}<div style="width:94px">${weekInside(day, 13, past)}</div>`)
-      + (manual(day).length ? at(131, 10, measured(day).length ? 118 : 183, 148, `<div class="v" style="gap:5px;height:100%">${manual(day).map(g => tile(g, { symbol: 20, value: 14 })).join('')}</div>`) : '')
-      + at(manual(day).length ? 257 : 131, 13, manual(day).length ? 57 : 183, 142, grid(1, '0', measured(day).map(g => measure(g, { text: 11, symbol: 12, space: 4 }))));
+    return panel('left:0;top:0;bottom:0;width:122px;justify-content:space-between;padding:8px 0 10px', `${top(22, 26)}${hero(100, 8, 80, 12, 19)}<div style="width:94px">${weekInside(day, 13, past)}</div>`)
+      + (buttons.length ? at(131, 10, measured(day).length ? 118 : 183, 148, `<div class="v" style="gap:5px;height:100%">${buttons.map(g => tile(g, { symbol: 20, value: 14 })).join('')}</div>`) : '')
+      + at(buttons.length ? 257 : 131, 13, buttons.length ? 57 : 183, 142, grid(1, '0', measured(day).map(g => measure(g, { text: 11, symbol: 12, space: 4 }))));
   }
-  return panel('left:0;top:0;bottom:0;width:144px;justify-content:space-between;padding:14px 0 16px', `${top(24, 30)}${hero(130, 10, 104, 14, 24)}<div style="width:120px">${weekInside(day, 17, past)}</div>`)
-    + at(154, 10, 160, 164, `<div class="v" style="gap:6px;height:100%">${manual(day).map(g => tile(g, { symbol: 24, value: 16, caption: 12, gap: 11 }, '0 12px')).join('')}</div>`)
-    + at(156, 186, 157, 60, grid(2, '10px 12px', measured(day).map(g => measure(g, { text: 13, symbol: 14 }))));
+  return panel('left:0;top:0;bottom:0;width:144px;justify-content:space-between;padding:14px 0 16px', `${top(28, 34)}${hero(130, 10, 104, 14, 24)}<div style="width:120px">${weekInside(day, 17, past)}</div>`)
+    + (buttons.length ? at(154, 10, 160, measured(day).length ? 164 : 240, `<div class="v" style="gap:6px;height:100%">${buttons.map(g => tile(g, { symbol: 24, value: 16, caption: 12, gap: 11 }, '0 12px')).join('')}</div>`) : '')
+    + (buttons.length ? at(156, 186, 157, 60, grid(2, '10px 12px', measured(day).map(g => measure(g, { text: 13, symbol: 14 })))) : at(156, 20, 157, 220, grid(1, '0', measured(day).map(g => measure(g, { text: 13, symbol: 14 })))));
 }
 
 /** 4. Saime parle : la mascotte dit ce qu'il manque et quel geste est le plus rapide. */
@@ -1190,27 +1199,27 @@ const PROPOSALS = {
     idea: 'Le panneau se couche en haut du widget, avec la série, la semaine et une mascotte plus petite. Le bas récupère toute la largeur : les mesures tiennent sur une ligne et les boutons ont la place pour leur texte.',
     small: 'En 4×1, les mesures disparaissent.',
     hard: 'C\'est la plus simple des quatre, tout est en lignes. Il reste les trois niveaux et le cercle à dessiner en image, et les six jours passés à fournir. À 64 dp, l\'humeur de la mascotte se voit moins.' },
-  cercle: { name: 'Le cercle', short: 'La journée autour de la mascotte', render: renderCircle,
-    idea: 'Le petit cercle d\'aujourd\'hui devient le plus grand élément, et il se ferme quand la journée est validée. La mascotte est dedans : sa place sert enfin à dire où tu en es. Les six autres jours passent en dessous, en petit.',
-    small: 'En 4×1, les mesures et les six autres jours disparaissent.',
+  cercle: { name: 'Le cercle', short: 'La forme retenue', render: renderCircle,
+    idea: 'C\'est la forme retenue. Le cercle est la journée : un morceau par objectif à atteindre, et il se ferme quand elle est validée. La mascotte est dedans, l\'étiquette dit combien il en manque, et la série est au-dessus. À droite, les boutons vont du sport à l\'eau. Les six autres jours passent en dessous, en petit.',
+    small: 'En 4×1, les mesures et les six autres jours disparaissent. Un point d\'exclamation signale un accès manquant.',
     hard: 'Le cercle et la mascotte sont à réunir dans une seule image, refaite à chaque objectif atteint et à chaque humeur. Les niveaux avancent vers la droite, en image aussi. Les six jours passés sont à fournir.' },
   parle: { name: 'Saime parle', short: 'La mascotte dit quoi faire', render: renderTalk,
     idea: 'La bande vide devient une bulle : la mascotte dit combien il en manque et le geste le plus rapide, marqué d\'un « + » vert. Le panneau devient tout le décor, et les mesures passent au sol.',
     small: 'En 4×1, les mesures et la semaine disparaissent, et la phrase devient plus courte.',
     hard: 'Chaque phrase doit tenir sur deux lignes, même avec une police agrandie : il en faudra de plus courtes que dans l\'application. La pointe de la bulle et les niveaux sont des images, et les six jours passés sont à fournir.' },
-  actuel: { name: 'Actuel', short: 'Le widget déjà installé', render: renderCurrent,
-    idea: 'Les sept objectifs au même niveau, la mascotte à gauche, trois boutons en bas. Il est là pour comparer.',
-    hard: 'Rien, il existe déjà.' },
+  actuel: { name: 'Avant', short: 'Le widget de la version 0.2.0', render: renderCurrent,
+    idea: 'Les sept objectifs au même niveau, la mascotte à gauche, trois boutons en bas. Il est là pour mémoire : « Le cercle » le remplace.',
+    hard: 'Rien, il a existé.' },
 };
 const SIZES = { '4x1': 41, '4x2': 42, '4x3': 43 };
 
 /* =====================================================================
    6. État de la page
    ===================================================================== */
-const STORAGE_KEY = 'saime-widget-aujourdhui-2';
+const STORAGE_KEY = 'saime-widget-aujourdhui-3';
 const prefersDark = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 const fromPreset = key => ({ ...structuredClone(EMPTY_DAY), ...PRESETS[key].set });
-const view = { proposal: 'taversion', size: '4x2', theme: prefersDark, preset: 'chemin' };
+const view = { proposal: 'cercle', size: '4x2', theme: prefersDark, preset: 'chemin' };
 let state = fromPreset('chemin');
 
 function load() {
@@ -1227,7 +1236,7 @@ function load() {
   if (link.get('p')) view.proposal = link.get('p');
   if (link.get('taille')) view.size = link.get('taille');
   if (link.get('theme')) view.theme = link.get('theme');
-  if (!PROPOSALS[view.proposal] && view.proposal !== 'toutes') view.proposal = 'taversion';
+  if (!PROPOSALS[view.proposal] && view.proposal !== 'toutes') view.proposal = 'cercle';
   if (!SIZES[view.size]) view.size = '4x2';
 }
 function save() {
@@ -1296,7 +1305,8 @@ function onWidgetClick(event) {
     setTimeout(DO[target.dataset.act], WIDGET_DELAY);
     return;
   }
-  const goal = event.target.closest('[data-goal]');
+  // Dans l'application, tout « Le cercle » ouvre Aujourd'hui, sauf ses boutons.
+  const goal = widget.dataset.widget === 'cercle' ? null : event.target.closest('[data-goal]');
   toast(goal ? `Ouvre Saime, page ${NAMES[goal.dataset.goal]}` : "Ouvre Saime, écran Aujourd'hui");
 }
 let toastTimer;
@@ -1412,6 +1422,7 @@ function buildControls() {
     slider('streak', label('Série jusqu\'à hier'), 0, 150, 1, () => plural(state.lostYesterday ? 0 : state.streak, 'jour')),
     slider('gels', label('Gels en stock'), 0, 2, 1, () => String(state.gels)),
     toggle('usedFreeze', 'Gel utilisé avant-hier'),
+    toggle('pausedBefore', 'En pause il y a trois jours'),
     toggle('lostYesterday', 'Série perdue hier'),
     toggle('pause', 'Mode pause'),
   ));
