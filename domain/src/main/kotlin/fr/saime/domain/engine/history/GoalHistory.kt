@@ -5,6 +5,7 @@ import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.GoalProgress
 import fr.saime.domain.model.GoalStatus
 import java.time.LocalDate
+import kotlin.math.ceil
 
 /** Ce qu'une journée a donné pour un objectif. */
 enum class GoalDayResult {
@@ -72,6 +73,9 @@ data class GoalHistory(
 
     val scale: ChartScale get() = ChartScale.of(goal, days.mapNotNull { it.value } + listOfNotNull(target))
 
+    /** Heures rondes à écrire sur l'axe vertical, dans l'unité de l'objectif. Seul le coucher se lit comme une heure. */
+    val hourMarks: List<Int> get() = if (goal == GoalId.BEDTIME) scale.hourMarks() else emptyList()
+
     fun day(date: LocalDate): GoalDay? = days.find { it.date == date }
 
     /** Les [count] derniers jours, aujourd'hui compris. */
@@ -92,7 +96,16 @@ data class ChartScale(val floor: Double, val ceiling: Double) {
     /** Hauteur de [value], de 0 (bas de la courbe) à 1. */
     fun position(value: Double): Float = ((value - floor) / (ceiling - floor)).coerceIn(0.0, 1.0).toFloat()
 
+    /** Heures rondes de l'axe, en minutes : toutes, ou une sur deux, trois… s'il y en aurait trop pour les lire. */
+    fun hourMarks(): List<Int> {
+        val hours = ceil(floor / MINUTES_PER_HOUR).toInt()..(ceiling / MINUTES_PER_HOUR).toInt()
+        val step = (hours.count() + MAX_HOUR_MARKS - 1) / MAX_HOUR_MARKS
+        return hours.step(step.coerceAtLeast(1)).map { it * MINUTES_PER_HOUR }
+    }
+
     companion object {
+        private const val MAX_HOUR_MARKS = 6
+
         /** De la place au-dessus de la plus haute valeur, pour que la ligne de cible reste visible. */
         private const val HEADROOM = 1.1
         private const val MINUTES_PER_HOUR = 60

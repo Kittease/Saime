@@ -154,7 +154,7 @@ private fun GoalStatus.onceClosed(): GoalStatus = when (this) {
 }
 
 /** L'entrée qui fait foi pour une valeur unique : `DEBUG`, puis `MANUAL`, puis la plus récente des automatiques. */
-private fun List<Entry>.preferred(): Entry? =
+internal fun List<Entry>.preferred(): Entry? =
     maxWithOrNull(compareBy<Entry> { it.source.priority }.thenBy { it.at })
 
 private val EntrySource.priority: Int

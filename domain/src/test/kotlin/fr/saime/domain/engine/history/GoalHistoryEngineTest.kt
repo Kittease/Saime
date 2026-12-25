@@ -164,4 +164,19 @@ class GoalHistoryEngineTest {
         val (early, target, late) = listOf(650.0, 660.0, 750.0).map(history.scale::position)
         assertTrue(early in 0.4f..target && target < late && late < 1f, "$early $target $late")
     }
+
+    @Test
+    fun `l'axe du coucher porte des heures rondes, jamais plus de six`() {
+        assertEquals(listOf(540, 600, 660, 720), ChartScale(540.0, 771.0).hourMarks()) // 21 h à 0 h
+        assertEquals(listOf(540, 660, 780, 900, 1020), ChartScale(540.0, 1050.0).hourMarks()) // une sur deux
+        assertEquals(listOf(600), ChartScale(600.0, 601.0).hourMarks())
+        assertTrue((61..1440).all { ChartScale(0.0, it.toDouble()).hourMarks().size in 1..6 })
+    }
+
+    @Test
+    fun `seul le coucher a des heures sur son axe`() {
+        assertEquals(emptyList(), history(GoalId.STEPS, day(0, steps(6_000))).hourMarks)
+        val bedtime = day(0, progress(GoalId.BEDTIME, GoalStatus.MISSED, 750.0, target = 660.0))
+        assertEquals(listOf(600, 660, 720), history(GoalId.BEDTIME, bedtime).hourMarks) // 22 h, 23 h, 0 h
+    }
 }
