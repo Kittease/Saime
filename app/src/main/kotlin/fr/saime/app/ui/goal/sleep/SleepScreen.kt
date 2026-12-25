@@ -28,8 +28,10 @@ import fr.saime.app.ui.components.SaimeButton
 import fr.saime.app.ui.components.SaimeCard
 import fr.saime.app.ui.components.SaimeChip
 import fr.saime.app.ui.goal.common.GoalDetailScaffold
+import fr.saime.app.ui.goal.common.NoticeCard
 import fr.saime.app.ui.goal.common.duration
 import fr.saime.app.ui.nav.AppNavigator
+import fr.saime.app.ui.nav.Route
 import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.app.ui.theme.Spacing
 import fr.saime.domain.engine.sleep.NightDay
@@ -50,13 +52,27 @@ fun SleepScreen(goal: GoalId, navigator: AppNavigator) {
         goal,
         onBack = navigator::back,
         input = { state ->
-            state.day.progress?.let { NightSection(viewModel, it, state.date, state.isToday) }
+            state.day.progress?.let {
+                NightSection(
+                    viewModel,
+                    it,
+                    state.date,
+                    state.isToday,
+                    onRestoreAccess = { navigator.open(Route.SourcesSettings) }.takeIf { state.sourceLost },
+                )
+            }
         },
     )
 }
 
 @Composable
-private fun NightSection(viewModel: SleepViewModel, progress: GoalProgress, date: LocalDate, isToday: Boolean) {
+private fun NightSection(
+    viewModel: SleepViewModel,
+    progress: GoalProgress,
+    date: LocalDate,
+    isToday: Boolean,
+    onRestoreAccess: (() -> Unit)?,
+) {
     val nights = remember(viewModel, date) { viewModel.night(date) }
     val current by nights.collectAsStateWithLifecycle(initialValue = null)
     var editing by rememberSaveable(date) { mutableStateOf(false) }
@@ -67,6 +83,7 @@ private fun NightSection(viewModel: SleepViewModel, progress: GoalProgress, date
         isToday,
         onEdit = { editing = true },
         onClear = { viewModel.clearCorrection(date) },
+        onRestoreAccess = onRestoreAccess,
     )
     if (editing) {
         NightEditorSheet(
@@ -83,6 +100,7 @@ private fun NightSection(viewModel: SleepViewModel, progress: GoalProgress, date
     }
 }
 
+/** @param onRestoreAccess fourni si Saime ne peut plus lire les nuits de la montre. */
 @Composable
 internal fun NightContent(
     night: NightDay,
@@ -90,14 +108,17 @@ internal fun NightContent(
     isToday: Boolean,
     onEdit: () -> Unit,
     onClear: () -> Unit,
+    onRestoreAccess: (() -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        if (night.origin == null) Waiting() else NightCard(night, progress, isToday)
+        // Sans accès, attendre la montre ne servirait à rien.
+        if (onRestoreAccess != null) AccessCard(onRestoreAccess)
+        if (night.origin != null) NightCard(night, progress, isToday) else if (onRestoreAccess == null) Waiting()
         SaimeButton(
             stringResource(if (night.origin == null) R.string.sleep_enter else R.string.sleep_correct),
             onClick = onEdit,
             modifier = Modifier.fillMaxWidth(),
-            style = if (night.origin == null) ButtonStyle.PRIMARY else ButtonStyle.SECONDARY,
+            style = if (night.origin == null && onRestoreAccess == null) ButtonStyle.PRIMARY else ButtonStyle.SECONDARY,
         )
         if (night.origin == NightOrigin.MANUAL) {
             SaimeButton(
@@ -132,6 +153,12 @@ private fun Waiting() = SaimeCard(Modifier.fillMaxWidth()) {
         style = MaterialTheme.typography.bodyMedium,
     )
 }
+
+@Composable
+private fun AccessCard(onRestore: () -> Unit) =
+    NoticeCard(stringResource(R.string.sleep_access_title), stringResource(R.string.sleep_access_explanation)) {
+        SaimeButton(stringResource(R.string.settings_sources_title), onRestore, Modifier.fillMaxWidth())
+    }
 
 @Composable
 private fun NightCard(night: NightDay, progress: GoalProgress, isToday: Boolean) {

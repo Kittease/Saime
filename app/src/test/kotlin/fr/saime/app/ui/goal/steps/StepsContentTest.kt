@@ -49,6 +49,7 @@ class StepsContentTest {
                     refused,
                     onRequestAccess = { clicks += "demande" },
                     onOpenHealthConnect = { clicks += "Santé Connect" },
+                    onOpenSources = { clicks += "Autorisations" },
                     onOpenMiFitness = openMiFitness.takeIf { installed },
                 )
             }
@@ -111,7 +112,8 @@ class StepsContentTest {
 
         refused = true
         compose.onNodeWithText("Ouvrir Santé Connect").performScrollTo().performClick()
-        compose.runOnIdle { assertEquals(listOf("demande", "Santé Connect"), clicks) }
+        compose.onNodeWithText("Autorisations et sources").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(listOf("demande", "Santé Connect", "Autorisations"), clicks) }
     }
 
     @Test

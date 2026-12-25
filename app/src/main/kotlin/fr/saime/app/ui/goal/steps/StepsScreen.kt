@@ -32,6 +32,7 @@ import fr.saime.app.ui.components.SaimeCard
 import fr.saime.app.ui.goal.common.GoalDetailScaffold
 import fr.saime.app.ui.goal.common.duration
 import fr.saime.app.ui.nav.AppNavigator
+import fr.saime.app.ui.nav.Route
 import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.app.ui.theme.Spacing
 import fr.saime.domain.engine.day.StepsDay
@@ -48,13 +49,15 @@ fun StepsScreen(navigator: AppNavigator) {
         onBack = navigator::back,
         input = { state ->
             val target = state.day.progress?.target
-            if (target != null) StepsSection(viewModel, state.date, target.roundToInt())
+            if (target != null) {
+                StepsSection(viewModel, state.date, target.roundToInt()) { navigator.open(Route.SourcesSettings) }
+            }
         },
     )
 }
 
 @Composable
-private fun StepsSection(viewModel: StepsViewModel, today: LocalDate, target: Int) {
+private fun StepsSection(viewModel: StepsViewModel, today: LocalDate, target: Int, onOpenSources: () -> Unit) {
     val context = LocalContext.current
     val days = remember(viewModel, today, target) { viewModel.day(today, target) }
     val day by days.collectAsStateWithLifecycle(initialValue = null)
@@ -80,6 +83,7 @@ private fun StepsSection(viewModel: StepsViewModel, today: LocalDate, target: In
         // Toutes d'un coup : le sommeil et les séances en ont besoin aussi, et une demande refusée deux fois ne revient plus.
         onRequestAccess = { request.launch(HealthReadPermission.entries.toSet()) },
         onOpenHealthConnect = { context.startActivity(healthConnectSettings()) },
+        onOpenSources = onOpenSources,
         onOpenMiFitness = miFitness?.let { intent -> { context.startActivity(intent) } },
     )
 }
@@ -92,12 +96,13 @@ internal fun StepsContent(
     refused: Boolean,
     onRequestAccess: () -> Unit,
     onOpenHealthConnect: () -> Unit,
+    onOpenSources: () -> Unit,
     onOpenMiFitness: (() -> Unit)?,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         if (canRead || day.steps != null) StepsCard(day)
         when {
-            !canRead -> AccessCard(refused, onRequestAccess, onOpenHealthConnect)
+            !canRead -> AccessCard(refused, onRequestAccess, onOpenHealthConnect, onOpenSources)
             day.stale -> SyncCard(onOpenMiFitness)
         }
     }
@@ -148,7 +153,12 @@ private fun SyncCard(onOpenMiFitness: (() -> Unit)?) {
 }
 
 @Composable
-private fun AccessCard(refused: Boolean, onRequest: () -> Unit, onOpenSettings: () -> Unit) {
+private fun AccessCard(
+    refused: Boolean,
+    onRequest: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenSources: () -> Unit,
+) {
     SaimeCard(Modifier.fillMaxWidth()) {
         Title(stringResource(R.string.steps_access_title))
         Body(stringResource(R.string.steps_access_explanation))
@@ -162,6 +172,12 @@ private fun AccessCard(refused: Boolean, onRequest: () -> Unit, onOpenSettings: 
                 style = ButtonStyle.SECONDARY,
             )
         }
+        SaimeButton(
+            stringResource(R.string.settings_sources_title),
+            onOpenSources,
+            Modifier.fillMaxWidth(),
+            style = ButtonStyle.QUIET,
+        )
     }
 }
 

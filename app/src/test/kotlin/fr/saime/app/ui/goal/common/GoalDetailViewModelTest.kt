@@ -1,5 +1,6 @@
 package fr.saime.app.ui.goal.common
 
+import fr.saime.app.data.health.SleepSource
 import fr.saime.app.sync.TodayStateHolder
 import fr.saime.domain.engine.history.GoalDayResult
 import fr.saime.domain.engine.streak.GoalStreak
@@ -9,6 +10,8 @@ import fr.saime.domain.repo.InMemoryDayRepository
 import fr.saime.domain.repo.InMemoryEntryRepository
 import fr.saime.domain.repo.InMemoryPlayerRepository
 import fr.saime.domain.repo.InMemorySettingsRepository
+import fr.saime.domain.source.AutoSource
+import fr.saime.domain.source.SourceResult
 import fr.saime.domain.time.FixedClock
 import fr.saime.domain.usecase.RefreshDay
 import fr.saime.domain.usecase.UserGesture
@@ -41,7 +44,7 @@ class GoalDetailViewModelTest {
     private val days = InMemoryDayRepository()
     private val player = InMemoryPlayerRepository()
     private val refreshDay =
-        RefreshDay(clock, settings, entries, days, player, sources = emptySet(), listeners = emptySet())
+        RefreshDay(clock, settings, entries, days, player, sources = setOf(SleepStub()), listeners = emptySet())
     private val water = WaterActions(clock, settings, entries, UserGesture(clock, player, refreshDay))
 
     @BeforeTest
@@ -67,6 +70,31 @@ class GoalDetailViewModelTest {
         }
 
     private val GoalDetailViewModel.current: GoalDetailState get() = assertNotNull(state.value)
+
+    private var sleepGranted = true
+
+    private inner class SleepStub : AutoSource {
+        override val id = SleepSource.ID
+        override suspend fun isAvailable() = sleepGranted
+        override suspend fun refresh(days: List<LocalDate>) = SourceResult.Success(written = 0)
+    }
+
+    @Test
+    fun `l'accès au sommeil retiré se voit sur le sommeil et le coucher, puis se retrouve`() = runTest {
+        installedOn(today)
+        refreshDay()
+        val models = listOf(viewModel(GoalId.SLEEP_DURATION), viewModel(GoalId.BEDTIME), viewModel(GoalId.STEPS))
+        fun lost() = models.map { it.current.accessLost }
+        assertEquals(listOf(false, false, false), lost())
+
+        sleepGranted = false
+        refreshDay()
+        assertEquals(listOf(true, true, false), lost())
+
+        sleepGranted = true
+        refreshDay()
+        assertEquals(listOf(false, false, false), lost())
+    }
 
     @Test
     fun `rien avant le premier rafraîchissement`() = runTest {

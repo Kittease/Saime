@@ -7,6 +7,8 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.saime.app.sync.TodayStateHolder
+import fr.saime.app.sync.unfedGoals
+import fr.saime.domain.engine.day.awaitsMeasure
 import fr.saime.domain.engine.history.GoalDay
 import fr.saime.domain.engine.history.GoalHistory
 import fr.saime.domain.engine.history.GoalHistoryEngine
@@ -41,6 +43,8 @@ data class GoalDetailState(
     val day: GoalDay,
     /** Journée détaillée sous la courbe ; toujours dans [chart]. */
     val chartDay: GoalDay,
+    /** L'objectif ne reçoit plus de mesure, faute d'autorisation. */
+    val sourceLost: Boolean = false,
 ) {
     val goal: GoalId get() = history.goal
 
@@ -48,6 +52,9 @@ data class GoalDetailState(
     val date: LocalDate get() = day.date
     val isToday: Boolean get() = date == history.today.date
     val chart: GoalHistory get() = history.lastDays(range.days)
+
+    /** Aujourd'hui attend une mesure qui n'arrivera pas : à dire au lieu de rassurer, comme sur Aujourd'hui. */
+    val accessLost: Boolean get() = sourceLost && isToday && day.progress?.awaitsMeasure == true
 }
 
 /** Historique et statistiques d'un objectif, quel qu'il soit. La saisie revient au modèle de vue de chaque objectif. */
@@ -73,7 +80,7 @@ class GoalDetailViewModel @AssistedInject constructor(
     private val choices = MutableStateFlow(Choices())
 
     /** `null` tant que la journée n'a pas été rafraîchie dans ce processus. */
-    val state: StateFlow<GoalDetailState?> = combine(history(), choices) { (history, streak), choices ->
+    val state: StateFlow<GoalDetailState?> = combine(history(), choices) { (history, streak, sourceLost), choices ->
         val day = history.yesterday?.takeIf { choices.yesterday && history.yesterdayEditable } ?: history.today
         val chart = history.lastDays(choices.range.days)
         GoalDetailState(
@@ -82,6 +89,7 @@ class GoalDetailViewModel @AssistedInject constructor(
             range = choices.range,
             day = day,
             chartDay = choices.chartDate?.let(chart::day) ?: day,
+            sourceLost = sourceLost,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
@@ -90,7 +98,7 @@ class GoalDetailViewModel @AssistedInject constructor(
      * saisie pour hier doit se voir tout de suite.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun history(): Flow<Pair<GoalHistory, GoalStreak>> {
+    private fun history(): Flow<Triple<GoalHistory, GoalStreak, Boolean>> {
         val results = today.state.filterNotNull()
         return results.map { it.today.date }.distinctUntilChanged().flatMapLatest { date ->
             combine(
@@ -98,7 +106,11 @@ class GoalDetailViewModel @AssistedInject constructor(
                 results.filter { it.today.date == date },
             ) { saved, result ->
                 val firstDay = result.streak.days.first().date
-                GoalHistoryEngine.history(goal, saved, firstDay, date) to result.streak.goals.getValue(goal)
+                Triple(
+                    GoalHistoryEngine.history(goal, saved, firstDay, date),
+                    result.streak.goals.getValue(goal),
+                    goal in result.unfedGoals,
+                )
             }
         }
     }

@@ -72,6 +72,34 @@ class SleepScreenTest {
     }
 
     @Test
+    fun `sans accès aux nuits, la page le dit et mène aux autorisations, saisie toujours possible`() {
+        var night by mutableStateOf(none)
+        var restored = 0
+        compose.setContent {
+            SaimeTheme {
+                Column {
+                    NightContent(
+                        night,
+                        progress(GoalId.SLEEP_DURATION, GoalStatus.UNKNOWN, 0, 450),
+                        isToday = true,
+                        onEdit = {},
+                        onClear = {},
+                        onRestoreAccess = { restored++ },
+                    )
+                }
+            }
+        }
+        assertShown("Je ne vois plus tes nuits", "Saisir ma nuit")
+        assertHidden("En attente de ta montre")
+        compose.onNodeWithText("Autorisations et sources").performClick()
+        assertEquals(1, restored)
+
+        // La nuit déjà reçue reste affichée : c'est la prochaine qui manquerait.
+        night = watch
+        assertShown("Je ne vois plus tes nuits", "7 h 50", "Montre")
+    }
+
+    @Test
     fun `une saisie incohérente dit pourquoi et ne s'enregistre pas`() {
         var result by mutableStateOf<NightCheck>(NightCheck.Valid(440))
         val input = NightInput(LocalTime.of(23, 40), LocalTime.of(7, 0))

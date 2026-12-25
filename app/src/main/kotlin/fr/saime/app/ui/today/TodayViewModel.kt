@@ -4,16 +4,14 @@ import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.saime.app.data.health.SleepSource
-import fr.saime.app.data.health.StepsSource
 import fr.saime.app.data.usage.UsageAccess
 import fr.saime.app.data.usage.UsageSource
 import fr.saime.app.sync.DaySync
 import fr.saime.app.sync.TodayStateHolder
+import fr.saime.app.sync.goalsWithoutAccess
 import fr.saime.app.ui.settings.goals.GoalsEditor
 import fr.saime.domain.engine.day.QuickAction
 import fr.saime.domain.engine.day.TodayBoard
-import fr.saime.domain.engine.day.awaitsMeasure
 import fr.saime.domain.engine.day.oldestEditableDate
 import fr.saime.domain.engine.recap.WeeklyPlan
 import fr.saime.domain.engine.recap.WeeklyPlanEngine
@@ -50,7 +48,7 @@ import kotlinx.coroutines.launch
 data class TodayUiState(
     val day: RefreshResult,
     val board: TodayBoard,
-    /** Pour les libellés seulement : nom des applications suivies, livre en cours. */
+    /** Pour les libellés seulement : nom des applications suivies, livre en cours, taille du verre. */
     val settings: Settings,
     val suggestions: List<Suggestion>,
     /** Coffres ouverts depuis cet écran, dont le contenu est encore affiché. */
@@ -98,9 +96,7 @@ class TodayViewModel @Inject constructor(
                 suggestions = pending,
                 openedChests = day.player.chests.filter { it.reward != null && it.earnedOn in justOpened },
                 usageAccessLost = day.sources[UsageSource.ID] == SourceResult.Unavailable,
-                healthAccessLost = day.today.goals
-                    .filter { it.awaitsMeasure && day.sources[HEALTH_SOURCES[it.goal]] == SourceResult.Unavailable }
-                    .mapTo(mutableSetOf()) { it.goal },
+                healthAccessLost = day.goalsWithoutAccess - GoalId.SCREEN_TIME,
                 plan = WeeklyPlanEngine.reminder(day.player.weeklyPlans, day.today),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
@@ -154,10 +150,5 @@ class TodayViewModel @Inject constructor(
     private companion object {
         const val STOP_AFTER_MILLIS = 5_000L
         const val MIN_REFRESH_MILLIS = 500L
-        val HEALTH_SOURCES = mapOf(
-            GoalId.STEPS to StepsSource.ID,
-            GoalId.SLEEP_DURATION to SleepSource.ID,
-            GoalId.BEDTIME to SleepSource.ID,
-        )
     }
 }

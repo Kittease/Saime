@@ -22,6 +22,10 @@
     <string name="sleep_waiting">En attente de ta montre</string>
     <string name="sleep_waiting_hint">Ouvre Mi Fitness pour lancer la synchro, ou saisis ta nuit toi-même.</string>
 
+    <!-- Sans accès à Santé Connect -->
+    <string name="sleep_access_title">Je ne vois plus tes nuits</string>
+    <string name="sleep_access_explanation">Ta montre les range dans Santé Connect, et je ne peux pas les lire. Rends-moi l\'accès, ou saisis ta nuit toi-même.</string>
+
     <string name="sleep_enter">Saisir ma nuit</string>
     <string name="sleep_correct">Corriger ma nuit</string>
     <string name="sleep_back_to_watch">Revenir à la donnée de la montre</string>

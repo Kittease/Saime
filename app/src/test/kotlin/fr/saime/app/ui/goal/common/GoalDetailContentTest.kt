@@ -29,6 +29,8 @@ import fr.saime.domain.model.GoalProgress
 import fr.saime.domain.model.GoalStatus
 import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -127,6 +129,26 @@ class GoalDetailContentTest {
         show(state(day).copy(history = GoalHistory(GoalId.SLEEP_DURATION, listOf(day))))
         assertEquals(2, compose.onAllNodesWithText("Nuit trop courte").fetchSemanticsNodes().size)
         compose.onNodeWithText("En cours").assertDoesNotExist()
+    }
+
+    @Test
+    fun `sans accès à la mesure, la puce le dit tant que l'objectif l'attend, et seulement aujourd'hui`() {
+        fun night(status: GoalStatus, date: LocalDate = today) = GoalDay(
+            date,
+            if (status == GoalStatus.MET) GoalDayResult.REACHED else GoalDayResult.OPEN,
+            GoalProgress(GoalId.SLEEP_DURATION, status, 0.0, 450.0, ratio = 0f, halfDone = false),
+        )
+
+        fun lost(vararg days: GoalDay) = state(*days).copy(sourceLost = true)
+        val waiting = lost(night(GoalStatus.UNKNOWN))
+        assertTrue(waiting.accessLost)
+        assertFalse(waiting.copy(sourceLost = false).accessLost)
+        assertFalse(lost(night(GoalStatus.MET)).accessLost)
+        val yesterday = night(GoalStatus.UNKNOWN, today.minusDays(1))
+        assertFalse(lost(yesterday, night(GoalStatus.UNKNOWN)).copy(day = yesterday).accessLost)
+
+        show(waiting)
+        compose.onNodeWithText("Accès à rétablir").assertExists()
     }
 
     @Test

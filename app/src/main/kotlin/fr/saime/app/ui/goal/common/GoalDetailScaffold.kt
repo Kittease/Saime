@@ -72,8 +72,6 @@ fun GoalDetailScaffold(
     goalId: GoalId,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    /** La mesure est arrêtée, faute d'autorisation : la puce d'état le dit au lieu de rassurer. */
-    accessLost: Boolean = false,
     /** Sous l'anneau ; absent si l'objectif est désactivé. */
     input: GoalDetailSlot = {},
     /** En bas de la page, sous la courbe. */
@@ -106,7 +104,6 @@ fun GoalDetailScaffold(
                     onShowDay = viewModel::showDay,
                     input = input,
                     extra = extra,
-                    accessLost = accessLost,
                 )
             }
         }
@@ -147,11 +144,10 @@ internal fun ColumnScope.GoalDetailContent(
     onShowDay: (LocalDate) -> Unit,
     input: GoalDetailSlot,
     extra: GoalDetailSlot,
-    accessLost: Boolean = false,
 ) {
     if (state.history.yesterdayEditable) DayPicker(state.isToday, onEditYesterday)
     // Changer de journée montre une autre mesure : l'anneau repart de zéro au lieu de reculer.
-    key(state.date) { DayRing(state.goal, state.day, accessLost) }
+    key(state.date) { DayRing(state.goal, state.day, state.accessLost) }
     if (state.day.progress != null) input(state)
 
     SectionHeader(stringResource(R.string.goal_stats_title))
@@ -213,9 +209,7 @@ private fun ColumnScope.DayRing(goal: GoalId, day: GoalDay, accessLost: Boolean)
                 }
             }
         }
-        val status = day.progress?.status
-        // Une limite déjà dépassée le reste, accès ou non.
-        if (accessLost && status != null && status != GoalStatus.MISSED) {
+        if (accessLost) {
             SaimeChip(stringResource(R.string.today_status_no_access), tone = ChipTone.CORAL)
         } else {
             StatusChip(day.progress)

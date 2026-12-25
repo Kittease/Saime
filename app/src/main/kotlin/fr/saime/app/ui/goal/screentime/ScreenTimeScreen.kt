@@ -4,10 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,10 +24,10 @@ import fr.saime.app.ui.components.ProgressBar
 import fr.saime.app.ui.components.SaimeButton
 import fr.saime.app.ui.components.SaimeCard
 import fr.saime.app.ui.goal.common.GoalDetailScaffold
+import fr.saime.app.ui.goal.common.NoticeCard
 import fr.saime.app.ui.goal.common.duration
 import fr.saime.app.ui.nav.AppNavigator
 import fr.saime.app.ui.nav.Route
-import fr.saime.app.ui.theme.Dimens
 import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.app.ui.theme.Spacing
 import fr.saime.domain.engine.screentime.AppScreenTime
@@ -48,7 +44,6 @@ fun ScreenTimeScreen(navigator: AppNavigator) {
     GoalDetailScaffold(
         GoalId.SCREEN_TIME,
         onBack = navigator::back,
-        accessLost = state?.accessLost == true,
         input = {
             state?.let {
                 ScreenTimeContent(
@@ -147,20 +142,4 @@ private fun AccessCard(measured: Boolean, onOpenAccess: () -> Unit) = NoticeCard
         onClick = onOpenAccess,
         modifier = Modifier.fillMaxWidth(),
     )
-}
-
-@Composable
-private fun NoticeCard(title: String, text: String, action: @Composable () -> Unit = {}) {
-    val colors = SaimeTheme.colors
-    SaimeCard(Modifier.fillMaxWidth()) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Rounded.Warning, contentDescription = null, Modifier.size(Dimens.icon), tint = colors.coral)
-            Text(title, color = colors.text, style = MaterialTheme.typography.titleMedium)
-        }
-        Text(text, color = colors.text, style = MaterialTheme.typography.bodyMedium)
-        action()
-    }
 }
