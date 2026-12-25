@@ -1,0 +1,96 @@
+package fr.saime.app.ui.today
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasText
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.saime.app.ui.nav.Route
+import fr.saime.app.ui.theme.SaimeTheme
+import fr.saime.domain.engine.day.QuickAction
+import fr.saime.domain.engine.day.TodayBoard
+import fr.saime.domain.model.Entry
+import fr.saime.domain.model.EntrySource
+import fr.saime.domain.model.GoalId
+import fr.saime.domain.model.Settings
+import fr.saime.domain.repo.InMemoryDayRepository
+import fr.saime.domain.repo.InMemoryEntryRepository
+import fr.saime.domain.repo.InMemoryPlayerRepository
+import fr.saime.domain.repo.InMemorySettingsRepository
+import fr.saime.domain.time.FixedClock
+import fr.saime.domain.usecase.RefreshDay
+import kotlin.test.assertEquals
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "fr-rFR-w384dp-h500dp")
+class TodayContentTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val clock = FixedClock("2026-12-25T10:00")
+    private val entries = InMemoryEntryRepository()
+    private val refreshDay = RefreshDay(
+        clock, InMemorySettingsRepository(), entries, InMemoryDayRepository(), InMemoryPlayerRepository(),
+        emptySet(), emptySet(),
+    )
+
+    private fun read(goal: GoalId? = null): TodayUiState = runBlocking {
+        if (goal != null) {
+            entries.put(
+                Entry(goal = goal, date = clock.today(), at = clock.now(), value = 1.0, source = EntrySource.MANUAL),
+            )
+        }
+        val day = refreshDay()
+        TodayUiState(day, TodayBoard.of(day.today, day.player.chests), Settings(), emptyList(), emptyList())
+    }
+
+    private var state by mutableStateOf(read())
+    private val opened = mutableListOf<Route>()
+    private val actions = mutableListOf<QuickAction>()
+
+    private fun show() = compose.setContent {
+        SaimeTheme(reducedMotion = true) {
+            TodayContent(
+                state,
+                refreshing = false,
+                TodayGestures({}, { opened += it }, { actions += it }, {}, {}, {}, {}),
+            )
+        }
+    }
+
+    @Test
+    fun `le bouton d'une carte agit sans ouvrir le detail, la carte l'ouvre`() {
+        show()
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Lecture"))
+        compose.onNodeWithText("+1\u00A0chapitre").performClick()
+        assertEquals(listOf(QuickAction.ADD_CHAPTER), actions)
+        assertEquals(emptyList(), opened)
+        compose.onNodeWithText("Lecture").performClick()
+        assertEquals(listOf<Route>(Route.Goal(GoalId.READING)), opened)
+    }
+
+    @Test
+    fun `la carte du haut qui descend n'emporte pas le defilement`() {
+        show()
+        // Mascotte, jauge, pas, temps d'écran, puis lecture en haut de l'écran.
+        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(4)
+        compose.onNodeWithText("Lecture").assertIsDisplayed()
+        state = read(GoalId.READING)
+        compose.waitForIdle()
+        compose.onNodeWithText("Sport").assertIsDisplayed()
+        compose.onNodeWithText("Sommeil").assertIsDisplayed()
+    }
+}

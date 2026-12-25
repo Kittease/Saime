@@ -129,7 +129,7 @@ internal fun TodayContent(state: TodayUiState, refreshing: Boolean, gestures: To
                         chest = chest,
                         onOpen = { gestures.openChest(chest.earnedOn) },
                         onClose = { gestures.closeChest(chest.earnedOn) },
-                        modifier = animatedItem(),
+                        modifier = Modifier.animatedIn(this),
                     )
                 }
                 items(state.suggestions, key = { "suggestion-${it.id}" }) { suggestion ->
@@ -138,7 +138,7 @@ internal fun TodayContent(state: TodayUiState, refreshing: Boolean, gestures: To
                         today = state.day.today.date,
                         onAccept = { gestures.acceptSuggestion(suggestion.id) },
                         onDismiss = { gestures.dismissSuggestion(suggestion.id) },
-                        modifier = animatedItem(),
+                        modifier = Modifier.animatedIn(this),
                     )
                 }
                 items(board.remaining, key = { it.goal }) { GoalItem(it, state, gestures) }
@@ -146,7 +146,9 @@ internal fun TodayContent(state: TodayUiState, refreshing: Boolean, gestures: To
                     item(key = "achieved") {
                         SectionHeader(
                             stringResource(R.string.today_achieved_title),
-                            animatedItem().padding(top = Spacing.sm),
+                            Modifier
+                                .animatedIn(this)
+                                .padding(top = Spacing.sm),
                         )
                     }
                 }
@@ -164,19 +166,21 @@ private fun LazyItemScope.GoalItem(progress: GoalProgress, state: TodayUiState, 
         settings = state.settings,
         onOpen = { gestures.open(Route.Goal(progress.goal)) },
         onQuickAction = gestures.quickAction,
-        modifier = animatedItem(),
+        modifier = Modifier.animatedIn(this),
     )
 }
 
 /** Une carte qui change de groupe glisse jusqu'à sa nouvelle place. */
 @Composable
-private fun LazyItemScope.animatedItem(): Modifier {
+private fun Modifier.animatedIn(scope: LazyItemScope): Modifier {
     val motion = SaimeTheme.motion
-    return Modifier.animateItem(
-        fadeInSpec = motion.release(),
-        placementSpec = motion.release(),
-        fadeOutSpec = motion.release(),
-    )
+    return with(scope) {
+        animateItem(
+            fadeInSpec = motion.release(),
+            placementSpec = motion.release(),
+            fadeOutSpec = motion.release(),
+        )
+    }
 }
 
 /**
