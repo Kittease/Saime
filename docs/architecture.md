@@ -326,6 +326,11 @@ Paquet `data.usage`, injectable :
 - `ForegroundAppProbe.foregroundPackage()` : l'application à l'écran, `null` si l'écran est éteint ou verrouillé, ou si
   l'accès manque. Fait pour un appel par seconde.
 
+`AppScreenTime.of(apps, entries)` (`engine.screentime`) donne le temps du jour de chaque application suivie, la plus proche de
+sa limite d'abord ; `LostScreenTime.of(day)` dit ce que devient la journée une fois la limite dépassée. `TrackedAppActions`
+(`track`, `untrack`) change la liste et recalcule la journée ; `AppLimit` porte les limites permises. Les minutes s'affichent
+arrondies vers le bas, alors qu'une limite de 15 min est dépassée dès 15 min et 1 s.
+
 ### Health Connect
 
 Une source lit par `HealthConnect` (`data.health`) : `canRead(permission)` pour `isAvailable`, `read { client -> … }` pour
@@ -369,8 +374,9 @@ plus annoncé ; remis à plus tard, il reste à ouvrir depuis sa carte.
 ### Actions de l'utilisateur
 
 Écrans, widgets et boutons de notification passent par les mêmes classes, injectables : `WaterActions`,
-`ReadingActions`, `SportActions`, `NightActions`, `RewardActions` (coffres, célébrations) et `RecapActions` (plan de la
-semaine). Chaque action note l'interaction (`lastOpenedAt`), enregistre, appelle `RefreshDay`, et va au bout même si son appelant est annulé.
+`ReadingActions`, `SportActions`, `NightActions`, `TrackedAppActions`, `RewardActions` (coffres, célébrations) et
+`RecapActions` (plan de la semaine). Chaque action note l'interaction (`lastOpenedAt`), enregistre, appelle `RefreshDay`,
+et va au bout même si son appelant est annulé.
 
 | `ActionResult` | Sens |
 |---|---|
@@ -427,7 +433,7 @@ Plusieurs tickets avancent en même temps. Pour éviter les conflits :
   (`@IntoMap @GoalKey(GoalId.WATER)`), sans toucher à l'écran Aujourd'hui ; exemple dans la KDoc.
 - **Gabarit de détail** (`ui.goal.common`) : `GoalDetailScaffold(goalId, onBack, input = { state -> … }, extra = { state -> … })`
   fournit barre de titre, choix Aujourd'hui / Hier, anneau, statistiques et courbe. Un objectif n'écrit que sa saisie et
-  passe `state.date` aux actions. `Resources.goalValue(goal, value)` écrit une valeur avec son unité (« 1,25 L »).
+  passe `state.date` aux actions. `accessLost` remplace la puce d'état par « Accès à rétablir ». `Resources.goalValue(goal, value)` écrit une valeur avec son unité (« 1,25 L »).
 - **Textes** : un fichier de ressources par fonctionnalité (`res/values/strings_water.xml`,
   `strings_journey.xml`…). `strings.xml` ne contient que le nom de l'application.
 - **Dépendances Gradle** : toutes déclarées par le ticket d'amorçage dans `gradle/libs.versions.toml`.
