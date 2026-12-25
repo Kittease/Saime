@@ -53,6 +53,13 @@ Règles sur le téléphone :
 - Regarde tes captures d'écran (outil Read) : une capture non regardée ne prouve rien.
 - Range les preuves dans `/Users/camercey/Documents/perso/saime/.recette/SAIME-N/` (hors git).
 
+**Confirmation d'installation USB.** HyperOS affiche « Installer cette application via USB ? » à chaque
+`installDebug`. Tant que l'utilisateur n'a pas accepté une fois avec « Se souvenir de mon choix »,
+l'installation échoue avec `INSTALL_FAILED_USER_RESTRICTED`. Ne valide pas cette boîte de dialogue en ADB
+et ne cherche pas une autre voie d'installation : c'est une confirmation réservée à l'utilisateur. Dans ce
+cas, termine tout ce qui ne dépend pas du téléphone, intègre, laisse les critères 📱 non cochés avec la
+mention « en attente de la confirmation d'installation USB », et passe le ticket en Review.
+
 Si un critère ne peut pas être vérifié (matériel, donnée réelle absente, autorisation que seul
 l'utilisateur peut donner), ne le coche pas : explique précisément ce qui manque.
 
