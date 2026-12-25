@@ -106,16 +106,16 @@ Manifeste :
 
 ## 4. Mi Fitness → Health Connect
 
-- **La synchro n'est pas activée sur ce téléphone** : Mi Fitness 3.60.0i déclare l'écriture des pas, du
-  sommeil, des exercices (et distance, calories, fréquence cardiaque…), aucune n'est accordée, et aucune
-  application n'a encore écrit de donnée dans Health Connect [T].
-- Activation : Mi Fitness → Profil → Données tierces → Health Connect → Connecter, puis accorder les
-  types de données. Mettre ensuite Mi Fitness en tête des sources d'activité et de sommeil dans
-  Health Connect [C].
-- Comportement : les données sont écrites après chaque synchro montre → application. Les retours
-  d'utilisateurs la disent irrégulière, souvent déclenchée seulement à l'ouverture de Mi Fitness [C].
-  Délai et finesse des relevés de pas non documentés [?]. Mi Fitness a le démarrage automatique et un
-  service au premier plan sur ce téléphone, donc une synchro de fond est plausible mais non prouvée [T].
+Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
+
+- **Synchro activée le 25 décembre 2026** : Mi Fitness 3.60.0i a l'écriture des pas, du sommeil et des
+  exercices [T]. Aucune mesure reçue à cette date, la montre étant sur son chargeur : arrivée de vrais pas
+  à constater [?].
+- **Pas de rattrapage** : seules les mesures postérieures à l'activation sont envoyées.
+- **Déclenchement** : à l'ouverture de Mi Fitness, en moins d'une seconde. Aucune synchro des mesures en
+  32 min sans l'ouvrir [T]. Prévoir des données en retard.
+- **Pas regroupés par tranches de 30 min**, d'après le code de Mi Fitness : agréger jusqu'à la fin de la
+  journée, pas jusqu'à maintenant [?].
 
 ## 5. Temps d'écran
 
