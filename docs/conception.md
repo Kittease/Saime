@@ -369,7 +369,48 @@ Typographie Nunito (embarquée) ; les widgets, eux, n'ont que la police du syst�
 de 16 dp avec une tranche de 4 dp qui s'écrase à l'appui, anneaux épais à bouts ronds. Animations à ressort,
 courtes ; vibration à chaque validation. Respect du réglage système « réduire les animations ».
 
-## 10. Hors périmètre de la V1
+## 10. Minuteur Pomodoro
+
+Demandé par l'utilisateur le 25 décembre 2026. Un **focus**, une **pause courte**, et une **pause longue** à la place de la
+courte tous les N focus : c'est un cycle.
+
+**Ce n'est pas un objectif.** Il ne rapporte pas d'XP et ne compte ni dans la journée, ni dans la série. Les focus sont
+notés dans un journal, pour afficher « 3 focus aujourd'hui » et pouvoir en faire un objectif plus tard.
+
+| Réglage | Défaut | Bornes |
+|---|---|---|
+| Focus | 25 min | 5 à 90, de 5 en 5 |
+| Pause courte | 5 min | 1 à 30, de 1 en 1 |
+| Pause longue | 15 min | 5 à 60, de 5 en 5 |
+| Pause longue tous les | 4 focus | 2 à 8 |
+| Enchaîner la pause après un focus | oui | |
+| Enchaîner le focus après une pause | non | |
+| Son de fin, vibration de fin | oui | |
+| Garder l'écran allumé pendant le focus | oui | |
+
+**Gestes**
+- *Démarrer* : commence un cycle, ou le segment qui attend.
+- *Suspendre*, *reprendre* : le temps restant est gardé, aussi longtemps qu'il faut. Vaut pour un focus comme pour une pause.
+- *Passer* : commence tout de suite le segment suivant, même s'il ne s'enchaîne pas seul. Un focus passé est abandonné, mais
+  garde sa place dans le cycle.
+- *Arrêter* : abandonne le focus en cours et le cycle. Le prochain départ est un premier focus.
+
+**À la fin d'un segment**, le suivant s'enchaîne ou attend un geste, selon les réglages. Il n'y a pas de délai d'attente.
+
+**Journal.** Chaque focus y entre quand il finit ou qu'il est abandonné : jour, heure de début, durée prévue, durée faite
+(suspensions déduites), terminé ou abandonné. Seuls les focus terminés se comptent. Les pauses n'y sont pas.
+
+**Cas limites**
+- Un focus compte pour le jour où il a commencé, dans le fuseau d'alors.
+- L'application tuée ou le téléphone éteint n'arrêtent pas le minuteur : les fins passées sont rattrapées, chacune à son
+  heure. Tout enchaîné, le rattrapage s'arrête au plus tard à la fin d'un cycle, si le focus suivant serait lui aussi déjà
+  fini : une nuit téléphone éteint ne doit pas donner quinze focus que personne n'a faits.
+- Un réglage changé s'applique au segment suivant. Celui qui tourne ou qui est suspendu garde sa durée. Un segment qui attend
+  n'a pas commencé : il prend le nouveau réglage. Un cycle raccourci finit avec le focus en cours.
+- Changer de fuseau ou passer à l'heure d'été ne touche pas au temps restant. Heure du téléphone avancée à la main : le temps
+  est considéré comme passé. Reculée : le segment ne dure jamais plus que sa durée prévue à partir de maintenant.
+
+## 11. Hors périmètre de la V1
 
 Blocage des applications, jardin à visiter, accessoires de mascotte, social et ligues, création libre
 d'objectifs, repas, poids, humeur, programme sportif détaillé, synchro entre appareils, Play Store.

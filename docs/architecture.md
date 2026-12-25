@@ -36,6 +36,7 @@ Paquets de `:domain` (`fr.saime.domain`) :
 | `engine.notif` | Planificateur de notifications et textes |
 | `engine.recap` | Bilan hebdomadaire |
 | `engine.history` | Historique d'un objectif jour par jour, pour les courbes |
+| `engine.focus` | Minuteur Pomodoro : segments, cycle, rattrapage, bornes des réglages |
 | `engine.settings` | Changements des objectifs, du rythme et de la pause : crans, bornes, refus |
 | `engine.journey` | Écran Parcours : calendrier, prochain gel, engagement, bilans passés |
 | `backup` | Fichier d'export : contenu, lecture stricte, aperçu avant import |
@@ -48,6 +49,7 @@ Paquets de `:app` (`fr.saime.app`) :
 |---|---|
 | `data.db`, `data.settings` | Room, DataStore, implémentations des dépôts |
 | `data.backup` | Export et import de toutes les données |
+| `data.focus` | Minuteur Pomodoro : état en cours, journal, injection |
 | `data.health` | Health Connect : pas, sommeil, exercices |
 | `data.usage` | Statistiques d'usage |
 | `time` | Fourniture de l'horloge (`Clock`, `ClockOverride`) |
@@ -147,6 +149,7 @@ data class Settings(
     val onboardingDone: Boolean,
     val onboardingStep: OnboardingStep,       // où reprendre l'accueil
     val startDate: LocalDate?,
+    val focus: FocusSettings,         // minuteur : durées, focus par cycle, enchaînements, son, vibration, écran allumé
 )
 ```
 
@@ -240,6 +243,7 @@ cachée. Ils reçoivent l'heure en paramètre.
 | `WeeklyPlanEngine` | bilan + plans choisis + date → `choice` : plans à proposer, plan retenu, choix encore ouvert ou non ; plans choisis + journée → `reminder` : plan à rappeler le lundi |
 | `CelebrationEngine` | célébrations en attente → étapes à montrer, dans l'ordre : objectifs atteints regroupés, badge annoncé avec son événement, dernier événement d'un type après une absence |
 | `GoalHistoryEngine` | objectif + journées + premier jour suivi + date → 30 derniers jours (réussi, raté, en cours, en pause, sans donnée), cible et échelle de la courbe, heures rondes de l'axe du coucher |
+| `FocusEngine` | minuteur + réglages + instant → `settle` : fins de segment passées, minuteur à jour, focus à noter ; `apply` : effet d'un geste ; `status` : ce qu'un écran montre |
 | `JourneyEngine` | historique des journées + série → mois du calendrier (statut de chaque jour), journées avant le prochain gel, avancement de l'engagement, bilans des semaines terminées |
 
 ## 4. Dépôts et persistance
@@ -254,6 +258,7 @@ Interfaces dans `:domain` (`repo`), implémentations Room / DataStore dans `:app
 | `PlayerRepository` | `PlayerState` : gels, bonus, badges, coffres, position du cycle, célébrations en attente |
 | `SuggestionRepository` | Suggestions de séance venues de la montre : en attente, acceptée, écartée |
 | `NotificationLogRepository` | Journal des notifications envoyées, ouvertes, suivies d'action |
+| `FocusRepository` | Minuteur Pomodoro en cours, journal des focus |
 
 Les signatures et leurs garanties (tri, bornes incluses, atomicité) sont dans la KDoc de chaque interface.
 Deux règles à connaître : `EntryRepository.put` remplace l'entrée de même `(goal, date, source, key)` ; la file
@@ -265,18 +270,27 @@ Les `testFixtures` de `:domain` fournissent `FixedClock` et une version en mémo
 
 Tables Room :
 `entries`, `day_goal_results`, `day_summaries`, `player_events` (gels, bonus d'XP, coffres, badges, avec
-un type et une date), `suggestions`, `notification_log`, `celebrations`. Les réglages, et dans
+un type et une date), `suggestions`, `notification_log`, `celebrations`, `focus_sessions`. Les réglages, et dans
 `PlayerState` la position du cycle, le nombre de cycles terminés, la dernière ouverture, la dernière
 clôture et les plans choisis dans les bilans, sont dans DataStore, en JSON. Les répliques déjà dites par la mascotte ont
-leur fichier (`mascot.json`), hors de l'export : les perdre ne fait que recommencer le tour.
+leur fichier (`mascot.json`), hors de l'export : les perdre ne fait que recommencer le tour. Le minuteur en cours aussi
+(`focus.json`) : hors de l'export, et un import ne l'arrête pas.
 
 Une valeur JSON illisible (énumération inconnue…) est ignorée seule, sans perdre le reste ; un fichier de
 réglages corrompu est remplacé par les valeurs par défaut. Les instants sont stockés en nanosecondes et les
 jours en `epochDay`.
 
-La version 1 du schéma est celle livrée sur le téléphone : ses données ne s'effacent plus. Toute modification de table
-impose d'augmenter `version` dans `SaimeDatabase` **et** de fournir la migration, sinon la base refuse de s'ouvrir, sans rien
-effacer. Les schémas exportés sont dans `app/schemas`.
+Les données du téléphone ne s'effacent plus. Toute modification de table impose d'augmenter `version` dans `SaimeDatabase`
+**et** de fournir la migration, sinon la base refuse de s'ouvrir, sans rien effacer. Les schémas exportés sont dans
+`app/schemas` ; celui d'une version livrée ne change plus.
+
+| Schéma | Livré avec | Changement |
+|---|---|---|
+| 1 | 0.1.0, 0.2.0 | |
+| 2 | après la 0.2.0 | table `focus_sessions` (`AutoMigration`) |
+
+`MigrationTest` ouvre une base remplie, créée à partir du schéma 1 exporté, et compare chaque ligne. Un build au schéma plus
+ancien ne s'ouvre pas sur une base plus récente : sur l'émulateur partagé, effacer la base avant d'y revenir.
 
 ### Export et import
 
@@ -287,7 +301,11 @@ notifications.
 - Une donnée enregistrée ailleurs que dans ces dépôts doit être ajoutée à `AppData`, sinon l'export la perd. Un champ
   ajouté à `Settings`, `PlayerState` ou `Entry` suit tout seul.
 - Augmenter `BackupFormat.VERSION` dès qu'une application plus ancienne lirait mal le fichier : nouvelle valeur
-  d'énumération, champ renommé, nouveau champ dont la perte compte. Les versions précédentes doivent rester lisibles.
+  d'énumération, champ renommé, nouveau champ dont la perte compte. Les versions précédentes doivent rester lisibles :
+  `BackupFormat.upgraded` complète un ancien fichier avec ce qui lui manque, avant la lecture stricte. Version 1 : 0.1.0 et
+  0.2.0. Version 2 : minuteur (`focusSessions`, vide pour un fichier en version 1).
+- `ReleasedExports` (`testFixtures`) garde un vrai export de chaque version publiée, dont les tests vérifient l'import. En ajouter
+  un à chaque release qui change le format.
 - La lecture est stricte, contrairement à celle du stockage : une valeur inconnue ou une partie manquante fait refuser le
   fichier entier.
 - L'import est tout ou rien, et passe par `RefreshDay.withoutRefresh` : un rafraîchissement déjà commencé réécrirait sinon
@@ -442,6 +460,22 @@ d'`OnboardingActions`.
 - Si aucun rafraîchissement n'a eu lieu depuis minuit, la veille se clôture avant le changement, avec ses réglages.
 - `SavedTextField` (`ui.components`) est un champ d'une ligne qui s'enregistre seul en perdant le focus.
 
+### Minuteur Pomodoro
+
+Aucun compteur ne tourne : `FocusTimer` (`Idle`, `Waiting`, `Running`, `Paused`) porte l'heure de fin, et tout le reste s'en
+déduit à l'instant donné. Règles : conception §10.
+
+- **Afficher** : `FocusEngine.status(timer, settings.focus, clock.now(), clock.zone())`, à rappeler chaque seconde avec
+  `FocusRepository.timer`. Le résultat est juste même si la fin d'un segment n'est pas encore enregistrée.
+  `observeDay(date)` et `completedCount` donnent « 3 focus aujourd'hui ».
+- **Agir** : `FocusActions.perform(FocusAction.START)`, et `edit { … }` pour les réglages. `FocusNumber` porte leurs bornes
+  (`above`, `below`, `set`).
+- **Finir un segment** : appeler `FocusActions.sync()` à `FocusStatus.endsAt` (alarme) et au retour dans l'application. Rien ne
+  le fait tout seul : `RefreshDay` ignore le minuteur. `FocusChange.ended` donne chaque fin à un seul appelant, `perform` et
+  `edit` compris : c'est à lui de sonner. `endedAt` dit si elle est trop ancienne pour ça.
+- Le journal s'écrit avant le minuteur, et un focus y est identifié par son départ : un processus tué entre les deux ne
+  perd ni ne double rien.
+
 ### Widgets
 
 Un widget hérite de `SaimeWidget` (paquet `widget`) : il reçoit le dernier `RefreshResult` et les réglages, et n'a que
@@ -588,6 +622,7 @@ d'ADB possède : aucune application ne peut s'en servir. Tout est aussi dans log
 | `USAGE` | Relit le temps d'écran : accès, application au premier plan, minutes d'aujourd'hui et d'hier par application suivie, durée des lectures |
 | `RECAP` | Ouvre le bilan de la semaine en cours, à l'heure de l'application ; elle doit être à l'écran |
 | `APP_LIMIT --ei minutes 2` | Change la limite d'Instagram, ou d'une autre application suivie avec `--es package …` ; remettre 15 ensuite |
+| `FOCUS --es do start` | Agit sur le minuteur Pomodoro : `start`, `pause`, `resume`, `skip`, `stop`, ou `sync` pour enregistrer les fins de segment passées. `--ei seconds 20` fait ensuite durer 20 s le segment en cours |
 | `EXPORT --es path avant.json` | Écrit toutes les données dans ce fichier. Un simple nom va dans `/sdcard/Android/data/fr.saime.app/files/`, lisible par `adb shell cat` et `adb pull` |
 | `IMPORT --es path avant.json` | Remplace toutes les données par celles du fichier, sans aperçu ni confirmation, puis rafraîchit |
 | `CELEBRATE --es kind day_validated` | Montre cette célébration, sans toucher à la file (un `kind` inconnu affiche la liste). Options : `--ei streak`, `--ei level`, `--ei count`, `--es badge READER`, `--es goal WATER`. `chest_available` ajoute un vrai coffre, avec `--es reward xp` ou `freeze` |
@@ -634,6 +669,8 @@ La clé `steps` de `DUMP` liste les mesures de pas d'hier et d'aujourd'hui, avec
   lancement du processus : âge, processeur total et écran éteint (`screenOffCpuMillis`), nombre et heure des sondes (`PROBE`),
   des alarmes de garde (`GUARD`) et des rafraîchissements (`REFRESH`). Le journal du service a le tag `SaimeWatch` ;
   `adb shell setprop log.tag.SaimeWatch DEBUG` y ajoute chaque sonde.
+- `DUMP`, clé `focus` : segment, temps restant, focus du jour au journal. `endsNotSaved` compte les fins passées que personne
+  n'a encore enregistrées : 0 dès que `sync` est passé. `SET_TIME` après la fin d'un segment le fait défiler sans attendre.
 - Une alerte de temps d'écran ne part qu'une fois par jour et par limite : changer de limite pour la revoir.
 - Le système ignore ce décalage : une alarme se pose à l'heure réelle plus `échéance - clock.now()`, jamais à
   l'échéance elle-même.
