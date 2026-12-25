@@ -393,6 +393,9 @@ son contenu à écrire. Il se déclare avec `@Binds @IntoSet`, plus son récepte
   0,3 s, ou 0,9 s si le processus était mort.
 - Couleurs : `WidgetColors`, qui suit le thème du téléphone sans redessin. `WidgetCard`, `WidgetButton` et `WidgetGauge`
   sont les composants communs. Pas de Nunito ici : un widget n'a que les polices du système.
+- Un widget à plusieurs hauteurs prend `SizeMode.Responsive`, une taille par mise en page (`TodayLayout`) : le lanceur
+  choisit celle qui rentre dans la place réelle. Une forme dessinée est blanche, puis teintée (`WidgetRing`).
+- L'aperçu du sélecteur est dessiné à part (`widget_<nom>_preview.xml`) : à refaire si le widget change.
 - `SaimeWidgets.requestPin("water")` propose d'ajouter un widget, `anyPlaced()` dit s'il y en a un.
 
 ## 6. Travail en parallèle : qui touche quoi

@@ -160,7 +160,7 @@ private fun Tall(day: RefreshResult, layout: TodayLayout) {
             Column(GlanceModifier.defaultWeight()) {
                 Streak(day, textSize = 24, flame = Dimens.iconLarge)
                 Spacer(GlanceModifier.height(Spacing.xs))
-                Count(day, textSize = 18, R.string.widget_today_count_long)
+                Count(day, textSize = 18, R.string.widget_today_count)
             }
         }
         Rings(day.today, layout.ring)
@@ -182,10 +182,13 @@ private fun MascotImage(mascot: MascotState, size: Dp) {
 /** La série à gauche, le compte des objectifs à droite. */
 @Composable
 private fun Header(day: RefreshResult, textSize: Int, flame: Dp) {
-    Row(GlanceModifier.fillMaxWidth().padding(horizontal = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier = GlanceModifier.fillMaxWidth().padding(horizontal = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Streak(day, textSize, flame)
         Spacer(GlanceModifier.defaultWeight())
-        Count(day, textSize, R.string.widget_today_count)
+        Count(day, textSize, R.string.today_gauge_count)
     }
 }
 
@@ -217,7 +220,8 @@ private fun Streak(day: RefreshResult, textSize: Int, flame: Dp) {
 private fun Count(day: RefreshResult, textSize: Int, format: Int) {
     val today = day.today
     val resources = LocalContext.current.resources
-    val description = resources.getString(R.string.widget_today_count_description, today.metCount, today.activeCount)
+    val description =
+        resources.getString(R.string.day_gauge_description, today.metCount, today.activeCount, today.threshold)
     Row(
         modifier = GlanceModifier.semantics { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically,
@@ -264,14 +268,15 @@ private inline fun Buttons(today: DaySummary, button: @Composable (GoalProgress)
 
 private val ButtonOrder = listOf(GoalId.WATER, GoalId.READING, GoalId.SPORT)
 
-/** Le bouton d'un objectif ; sans action à proposer (séance faite, jour de repos), une case cochée qui ne s'appuie pas. */
+/** Le bouton d'un objectif. Séance faite ou jour de repos : une case cochée, qui ne s'appuie pas. */
 @Composable
 private fun GoalButton(progress: GoalProgress, modifier: GlanceModifier, compact: Boolean) {
     val context = LocalContext.current
     val action = progress.quickAction
     if (action == null) {
         val rest = progress.detail[ProgressDetail.DUE_STEP] == SportStepType.REST.name
-        Done(context.getString(if (rest) R.string.widget_today_rest else R.string.widget_today_session_done), modifier, compact)
+        val text = if (rest) R.string.widget_today_rest else R.string.widget_today_session_done
+        Done(context.getString(text), modifier, compact)
         return
     }
     val onClick = actionRunCallback<RunQuickAction>(actionParametersOf(RunQuickAction.Action to action.name))
@@ -309,7 +314,12 @@ private fun Done(text: String, modifier: GlanceModifier, compact: Boolean) {
 
 @Composable
 private fun Icon(icon: Int, size: Dp, color: ColorProvider) {
-    Image(ImageProvider(icon), contentDescription = null, GlanceModifier.size(size), colorFilter = ColorFilter.tint(color))
+    Image(
+        provider = ImageProvider(icon),
+        contentDescription = null,
+        modifier = GlanceModifier.size(size),
+        colorFilter = ColorFilter.tint(color),
+    )
 }
 
 private val RefreshResult.validated: Boolean

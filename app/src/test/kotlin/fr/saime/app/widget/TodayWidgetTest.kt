@@ -119,7 +119,8 @@ class TodayWidgetTest {
 
     @Test
     fun `un jour de repos, la seance est cochee`() = runTest {
-        settings.update { it.copy(sportCycle = it.sportCycle.copy(steps = listOf(SportStepType.REST, SportStepType.CARDIO))) }
+        val cycle = listOf(SportStepType.REST, SportStepType.CARDIO)
+        settings.update { it.copy(sportCycle = it.sportCycle.copy(steps = cycle)) }
         assertContains(view().texts(), "Repos")
         assertFalse("Marquer la séance comme faite" in view().descriptions())
     }
