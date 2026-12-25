@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gel : un flocon à six branches. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12,2.5V21.5M3.8,7.25L20.2,16.75M3.8,16.75L20.2,7.25M9.4,3.9L12,6.5L14.6,3.9M9.4,20.1L12,17.5L14.6,20.1M3.5,10.5L7.2,9.2L6.3,5.4M20.5,13.5L16.8,14.8L17.7,18.6M3.5,13.5L7.2,14.8L6.3,18.6M20.5,10.5L16.8,9.2L17.7,5.4"
+        android:strokeColor="#000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coffre fermé : couvercle bombé, caisse et serrure évidée. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M7.5,4H16.5A5.5,5.5 0,0 1,22 9.5V10.5H15V10A1,1 0,0 0,14 9H10A1,1 0,0 0,9 10V10.5H2V9.5A5.5,5.5 0,0 1,7.5 4z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M2,12.5H9V14A1,1 0,0 0,10 15H14A1,1 0,0 0,15 14V12.5H22V18A2,2 0,0 1,20 20H4A2,2 0,0 1,2 18z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M11,11H13V13H11z" />
+</vector>

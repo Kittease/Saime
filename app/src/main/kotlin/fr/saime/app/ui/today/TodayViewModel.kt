@@ -1,0 +1,129 @@
+package fr.saime.app.ui.today
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.saime.app.sync.DaySync
+import fr.saime.app.sync.TodayStateHolder
+import fr.saime.domain.engine.day.QuickAction
+import fr.saime.domain.engine.day.TodayBoard
+import fr.saime.domain.engine.day.oldestEditableDate
+import fr.saime.domain.model.Chest
+import fr.saime.domain.model.Settings
+import fr.saime.domain.model.Suggestion
+import fr.saime.domain.repo.SettingsRepository
+import fr.saime.domain.repo.SuggestionRepository
+import fr.saime.domain.usecase.ReadingActions
+import fr.saime.domain.usecase.RefreshResult
+import fr.saime.domain.usecase.RewardActions
+import fr.saime.domain.usecase.SportActions
+import fr.saime.domain.usecase.WaterActions
+import java.time.LocalDate
+import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class TodayUiState(
+    val day: RefreshResult,
+    val board: TodayBoard,
+    /** Pour les libellés seulement : nom des applications suivies, livre en cours. */
+    val settings: Settings,
+    val suggestions: List<Suggestion>,
+    /** Coffres ouverts depuis cet écran, dont le contenu est encore affiché. */
+    val openedChests: List<Chest>,
+)
+
+/** Assemble ce que l'écran affiche et transmet les gestes aux cas d'usage ; ne calcule rien. */
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class TodayViewModel @Inject constructor(
+    todayState: TodayStateHolder,
+    settings: SettingsRepository,
+    suggestions: SuggestionRepository,
+    private val water: WaterActions,
+    private val reading: ReadingActions,
+    private val sport: SportActions,
+    private val rewards: RewardActions,
+    private val daySync: DaySync,
+) : ViewModel() {
+
+    private val day = todayState.state.filterNotNull()
+
+    private val pendingSuggestions = day
+        .map { it.today.oldestEditableDate }
+        .distinctUntilChanged()
+        .flatMapLatest(suggestions::observePending)
+
+    private val justOpened = MutableStateFlow(emptySet<LocalDate>())
+
+    /** `null` tant que ce processus n'a pas rafraîchi la journée. */
+    val uiState: StateFlow<TodayUiState?> =
+        combine(day, settings.settings, pendingSuggestions, justOpened) { day, settings, pending, justOpened ->
+            TodayUiState(
+                day = day,
+                board = TodayBoard.of(day.today, day.player.chests),
+                settings = settings,
+                suggestions = pending,
+                openedChests = day.player.chests.filter { it.reward != null && it.earnedOn in justOpened },
+            )
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
+
+    private val _refreshing = MutableStateFlow(false)
+    val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
+
+    fun refresh() {
+        if (!_refreshing.compareAndSet(expect = false, update = true)) return
+        viewModelScope.launch {
+            try {
+                // Trop bref, l'indicateur ne verrait pas passer le changement et resterait affiché.
+                val shown = launch { delay(MIN_REFRESH_MILLIS) }
+                daySync.run("geste")
+                shown.join()
+            } finally {
+                _refreshing.value = false
+            }
+        }
+    }
+
+    fun onQuickAction(action: QuickAction) {
+        viewModelScope.launch {
+            when (action) {
+                QuickAction.ADD_GLASS -> water.addGlass()
+                QuickAction.ADD_CHAPTER -> reading.addChapter()
+                QuickAction.COMPLETE_SESSION -> sport.completeDueSession()
+            }
+        }
+    }
+
+    fun openChest(earnedOn: LocalDate) {
+        justOpened.update { it + earnedOn }
+        viewModelScope.launch { rewards.openChest(earnedOn) }
+    }
+
+    fun closeChest(earnedOn: LocalDate) = justOpened.update { it - earnedOn }
+
+    fun acceptSuggestion(id: String) {
+        viewModelScope.launch { sport.acceptSuggestion(id) }
+    }
+
+    fun dismissSuggestion(id: String) {
+        viewModelScope.launch { sport.dismissSuggestion(id) }
+    }
+
+    private companion object {
+        const val STOP_AFTER_MILLIS = 5_000L
+        const val MIN_REFRESH_MILLIS = 500L
+    }
+}

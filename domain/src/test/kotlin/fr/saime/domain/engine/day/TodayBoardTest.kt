@@ -1,0 +1,100 @@
+package fr.saime.domain.engine.day
+
+import fr.saime.domain.model.Chest
+import fr.saime.domain.model.DayOutcome
+import fr.saime.domain.model.DaySummary
+import fr.saime.domain.model.GoalId
+import fr.saime.domain.model.GoalProgress
+import fr.saime.domain.model.GoalStatus
+import fr.saime.domain.model.GoalStatus.MET
+import fr.saime.domain.model.GoalStatus.MISSED
+import fr.saime.domain.model.GoalStatus.ON_TRACK
+import fr.saime.domain.model.GoalStatus.PENDING
+import fr.saime.domain.model.GoalStatus.UNKNOWN
+import java.time.LocalDate
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import org.junit.jupiter.api.Test
+
+class TodayBoardTest {
+
+    private val date = LocalDate.of(2026, 12, 25)
+
+    private fun goal(id: GoalId, status: GoalStatus) =
+        GoalProgress(id, status, value = 0.0, target = 1.0, ratio = 0f, halfDone = false)
+
+    /** Les objectifs dans l'ordre de `GoalId`, un par état donné. */
+    private fun day(vararg statuses: GoalStatus, threshold: Int = 5): DaySummary {
+        val goals = statuses.mapIndexed { index, status -> goal(GoalId.entries[index], status) }
+        return DaySummary(
+            date = date,
+            goals = goals,
+            metCount = goals.count { it.isAchieved },
+            activeCount = goals.size,
+            threshold = threshold,
+            closed = false,
+            paused = false,
+            outcome = DayOutcome.IN_PROGRESS,
+            xp = 0,
+        )
+    }
+
+    private fun stage(vararg statuses: GoalStatus, threshold: Int = 5) =
+        TodayBoard.of(day(*statuses, threshold = threshold), emptyList()).stage
+
+    @Test
+    fun `la journee passe de en cours a validee puis parfaite`() {
+        assertEquals(DayStage.IN_PROGRESS, stage(MET, ON_TRACK, MET, MET, PENDING, PENDING, PENDING))
+        assertEquals(DayStage.VALIDATED, stage(MET, ON_TRACK, MET, MET, MET, PENDING, PENDING))
+        assertEquals(DayStage.VALIDATED, stage(MET, ON_TRACK, MET, MET, MET, MET, MISSED))
+        assertEquals(DayStage.PERFECT, stage(MET, ON_TRACK, MET, MET, MET, MET, MET))
+    }
+
+    @Test
+    fun `seuil egal au nombre d'objectifs - validee veut dire parfaite`() {
+        assertEquals(DayStage.IN_PROGRESS, stage(MET, PENDING, threshold = 2))
+        assertEquals(DayStage.PERFECT, stage(MET, MET, threshold = 2))
+    }
+
+    @Test
+    fun `sans objectif actif la journee reste en cours`() {
+        assertEquals(DayStage.IN_PROGRESS, stage(threshold = 0))
+    }
+
+    @Test
+    fun `les objectifs atteints sont a part et les rates apres ceux a faire`() {
+        val board = TodayBoard.of(day(PENDING, MISSED, MET, PENDING, UNKNOWN, MISSED, MET), emptyList())
+        assertEquals(
+            listOf(GoalId.STEPS, GoalId.SPORT, GoalId.SLEEP_DURATION, GoalId.SCREEN_TIME, GoalId.BEDTIME),
+            board.remaining.map { it.goal },
+        )
+        assertEquals(listOf(GoalId.READING, GoalId.WATER), board.achieved.map { it.goal })
+    }
+
+    @Test
+    fun `le temps d'ecran sous sa limite compte comme atteint`() {
+        val board = TodayBoard.of(day(PENDING, ON_TRACK), emptyList())
+        assertEquals(listOf(GoalId.SCREEN_TIME), board.achieved.map { it.goal })
+    }
+
+    @Test
+    fun `un coffre s'ouvre le lendemain, une seule fois`() {
+        val yesterday = Chest(date.minusDays(1))
+        val older = Chest(date.minusDays(4))
+        val opened = Chest(date.minusDays(2), openedOn = date)
+        val tomorrow = Chest(date)
+        val board = TodayBoard.of(day(PENDING), listOf(yesterday, opened, tomorrow, older))
+        assertEquals(listOf(older, yesterday), board.chestsToOpen)
+    }
+
+    @Test
+    fun `action rapide de chaque objectif`() {
+        assertEquals(QuickAction.ADD_GLASS, goal(GoalId.WATER, PENDING).quickAction)
+        assertEquals(QuickAction.ADD_GLASS, goal(GoalId.WATER, MET).quickAction)
+        assertEquals(QuickAction.ADD_CHAPTER, goal(GoalId.READING, MET).quickAction)
+        assertEquals(QuickAction.COMPLETE_SESSION, goal(GoalId.SPORT, PENDING).quickAction)
+        assertNull(goal(GoalId.SPORT, MET).quickAction)
+        listOf(GoalId.STEPS, GoalId.SCREEN_TIME, GoalId.SLEEP_DURATION, GoalId.BEDTIME)
+            .forEach { assertNull(goal(it, PENDING).quickAction) }
+    }
+}

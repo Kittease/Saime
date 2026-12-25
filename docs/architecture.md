@@ -405,6 +405,7 @@ la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi da
 | `SET_TIME --es at 2026-12-25T21:00` | Décale l'horloge de l'application, qui continue d'avancer (`--es at now` pour revenir). À faire suivre de `REFRESH` |
 | `REFRESH` | Lance `RefreshDay`, qui prévient ses abonnés, planificateur de notifications compris |
 | `FAKE --es goal STEPS --ef value 8200` | Force un objectif automatique (source `DEBUG`), puis rafraîchit |
+| `SUGGEST --es type CARDIO --ei minutes 32 --es activity course` | Propose une séance, comme si la montre l'avait vue ; `--es date …` pour hier |
 | `NOTIFY --es kind STREAK_SAVER` | Envoie tout de suite une notification de ce type (ajoutée par le ticket des notifications) |
 | `HEALTH_STEPS --es at 2026-12-25T09:00 --ei minutes 30 --ei count 1200` | Écrit des pas de test dans Health Connect, à faire suivre de `REFRESH` ; `--ez clear true` les efface tous |
 | `DUMP` | Écrit l'état du jour (objectifs, série, XP, mascotte, coffres, célébrations, statistiques par objectif) en JSON |

@@ -40,6 +40,9 @@ object Dimens {
 
     /** Dépassement du repère du seuil, au-dessus et au-dessous de la jauge. */
     val gaugeMarkerOverhang = 5.dp
+
+    /** Mascotte accompagnée de sa bulle. */
+    val mascot = 128.dp
 }
 
 /** Tailles de l'anneau de progression, avec une épaisseur proportionnée. */
