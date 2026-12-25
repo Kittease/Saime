@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nom affiché de chaque objectif (conception §2). -->
+<resources>
+    <string name="goal_steps">Pas</string>
+    <string name="goal_screen_time">Temps d\'écran</string>
+    <string name="goal_reading">Lecture</string>
+    <string name="goal_sport">Sport</string>
+    <string name="goal_sleep_duration">Sommeil</string>
+    <string name="goal_bedtime">Coucher</string>
+    <string name="goal_water">Hydratation</string>
+</resources>
