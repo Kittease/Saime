@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import dagger.hilt.android.AndroidEntryPoint
 import fr.saime.app.ui.components.SaimeChip
 import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.app.ui.theme.Spacing
@@ -33,6 +34,7 @@ import fr.saime.app.ui.theme.Spacing
  * adb shell am start -S -n fr.saime.app/.debug.GalleryActivity --es page Boutons
  * ```
  */
+@AndroidEntryPoint
 class GalleryActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,15 +73,20 @@ private fun Gallery(initialPage: Int) {
                 SaimeChip(page.title, selected = index == selected, onClick = { selected = index })
             }
         }
+        val page = galleryPages[selected]
         key(selected) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(Spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(Spacing.lg),
-            ) {
-                galleryPages[selected].content()
+            if (page.fullScreen) {
+                page.content()
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(Spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+                ) {
+                    page.content()
+                }
             }
         }
     }

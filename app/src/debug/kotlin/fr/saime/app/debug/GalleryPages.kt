@@ -48,7 +48,12 @@ import fr.saime.app.ui.theme.Spacing
 import fr.saime.app.ui.theme.visuals
 import fr.saime.domain.model.GoalId
 
-class GalleryPage(val title: String, val content: @Composable () -> Unit)
+class GalleryPage(
+    val title: String,
+    /** La page est un écran complet, qui défile lui-même. */
+    val fullScreen: Boolean = false,
+    val content: @Composable () -> Unit,
+)
 
 /** Pages de la galerie. Pour en ajouter une : une ligne ici, son contenu dans son propre fichier. */
 val galleryPages = listOf(
@@ -61,6 +66,7 @@ val galleryPages = listOf(
     GalleryPage("Puces") { ChipsPage() },
     GalleryPage("Mascotte") { MascotPage() },
     GalleryPage("Humeurs") { MascotGridPage() },
+    GalleryPage("Détail", fullScreen = true) { GoalDetailPage() },
 )
 
 @Composable
