@@ -12,6 +12,10 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Service de veille (screentime). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
     <!-- Liste des applications à suivre : seules celles qui s'ouvrent depuis le lanceur sont visibles. -->
     <queries>
         <intent>
@@ -110,6 +114,16 @@
         <receiver
             android:name=".notif.NotificationActionReceiver"
             android:exported="false" />
+
+        <!-- Veille en direct. `specialUse` : aucun autre type ne convient, et celui-ci n'a pas de durée maximale. -->
+        <service
+            android:name=".screentime.WatchService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Compte à rebours en direct du temps passé dans les applications que l'utilisateur a choisi de limiter" />
+        </service>
 
         <!-- WorkManager est configuré par SaimeApplication, pour que Hilt crée ses travaux. -->
         <provider
