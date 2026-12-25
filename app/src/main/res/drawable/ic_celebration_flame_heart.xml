@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cœur de flamme élargi, pour y lire un nombre ; se pose sur ic_flame_outer. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M12.2,8.4C12.8,10.8 17.4,12.2 17.4,15.6A5.4,5.4 0,0 1,6.6 15.6C6.6,13.2 11,11.6 12.2,8.4z" />
+</vector>
