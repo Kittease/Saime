@@ -22,6 +22,7 @@ import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import androidx.glance.unit.ColorProvider
 import fr.saime.app.R
+import fr.saime.app.ui.goal.common.missedLabel
 import fr.saime.app.ui.theme.visuals
 import fr.saime.app.widget.WidgetColors
 import fr.saime.domain.engine.day.ringFill
@@ -83,7 +84,7 @@ private fun Resources.ringDescription(progress: GoalProgress): String {
     val state = when (progress.status) {
         GoalStatus.MET -> getString(R.string.today_status_met)
         GoalStatus.ON_TRACK -> getString(R.string.today_status_on_track)
-        GoalStatus.MISSED -> getString(R.string.today_status_missed)
+        GoalStatus.MISSED -> getString(progress.missedLabel)
         GoalStatus.UNKNOWN -> getString(R.string.today_status_not_measured)
         GoalStatus.PENDING ->
             getString(R.string.widget_today_ring_percent, (progress.ringFill * PERCENT).toInt())

@@ -24,6 +24,7 @@ import fr.saime.app.ui.components.ChipTone
 import fr.saime.app.ui.components.GoalIcon
 import fr.saime.app.ui.components.SaimeChip
 import fr.saime.app.ui.components.SectionHeader
+import fr.saime.app.ui.goal.common.missedLabel
 import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.app.ui.theme.Spacing
 import fr.saime.app.ui.theme.visuals
@@ -107,7 +108,7 @@ private fun GoalRow(progress: GoalProgress, appLabels: Map<String, String>) {
         when (progress.status) {
             GoalStatus.MET -> SaimeChip(stringResource(R.string.goal_status_met), tone = ChipTone.SPROUT)
             GoalStatus.ON_TRACK -> SaimeChip(stringResource(R.string.goal_status_on_track), tone = ChipTone.SPROUT)
-            GoalStatus.MISSED -> SaimeChip(stringResource(R.string.goal_status_missed))
+            GoalStatus.MISSED -> SaimeChip(stringResource(progress.missedLabel))
             GoalStatus.PENDING -> SaimeChip(stringResource(R.string.goal_status_pending))
             GoalStatus.UNKNOWN -> SaimeChip(stringResource(R.string.journey_goal_unknown))
         }

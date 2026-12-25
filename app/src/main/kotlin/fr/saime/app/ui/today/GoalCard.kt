@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +30,7 @@ import fr.saime.app.ui.components.ProgressRing
 import fr.saime.app.ui.components.SaimeButton
 import fr.saime.app.ui.components.SaimeCard
 import fr.saime.app.ui.components.SaimeChip
+import fr.saime.app.ui.goal.common.MissedChip
 import fr.saime.app.ui.theme.Dimens
 import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.app.ui.theme.Spacing
@@ -169,11 +169,7 @@ private fun StatusChip(progress: GoalProgress) {
             icon = rememberVectorPainter(Icons.Rounded.Check),
         )
         GoalStatus.ON_TRACK -> SaimeChip(stringResource(R.string.today_status_on_track), tone = ChipTone.SPROUT)
-        GoalStatus.MISSED -> SaimeChip(
-            stringResource(R.string.today_status_missed),
-            tone = ChipTone.CORAL,
-            icon = rememberVectorPainter(Icons.Rounded.Close),
-        )
+        GoalStatus.MISSED -> MissedChip(progress)
         GoalStatus.UNKNOWN -> SaimeChip(
             stringResource(
                 // Le temps d'écran vient du téléphone, pas de la montre.

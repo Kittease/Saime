@@ -35,6 +35,7 @@
     <string name="goal_status_on_track">En bonne voie</string>
     <string name="goal_status_pending">En cours</string>
     <string name="goal_status_missed">Raté</string>
+    <string name="goal_status_short_night">Nuit trop courte</string>
     <string name="goal_status_unknown">En attente de données</string>
     <string name="goal_status_disabled">Objectif désactivé</string>
 

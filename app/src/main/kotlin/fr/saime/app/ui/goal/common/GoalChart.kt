@@ -124,7 +124,7 @@ private fun SelectedDay(chart: GoalHistory, day: GoalDay) {
         // Sous la limite, mais la journée n'est pas finie.
         val onTrack = day.progress?.status == GoalStatus.ON_TRACK
         SaimeChip(
-            stringResource(if (onTrack) R.string.goal_status_on_track else day.result.label),
+            stringResource(if (onTrack) R.string.goal_status_on_track else day.label),
             tone = day.result.tone,
         )
     }
@@ -202,7 +202,7 @@ private fun RowScope.Bar(
         R.string.goal_chart_bar_description,
         resources.dayTitle(day.date),
         resources.dayDetail(chart.goal, day),
-        stringResource(day.result.label),
+        stringResource(day.label),
     )
     Box(
         Modifier
@@ -315,6 +315,11 @@ private val GoalDayResult.tone: ChipTone
         GoalDayResult.OPEN -> ChipTone.SUN
         GoalDayResult.PAUSED, GoalDayResult.NO_DATA -> ChipTone.NEUTRAL
     }
+
+/** Le résultat du jour ; une nuit trop courte est nommée comme sous l'anneau. */
+@get:StringRes
+private val GoalDay.label: Int
+    get() = progress?.takeIf { result == GoalDayResult.MISSED }?.missedLabel ?: result.label
 
 @get:StringRes
 private val GoalDayResult.label: Int

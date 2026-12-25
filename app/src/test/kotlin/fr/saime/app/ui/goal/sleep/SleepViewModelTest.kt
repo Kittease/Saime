@@ -62,7 +62,7 @@ class SleepViewModelTest {
     private suspend fun status(goal: GoalId) = days.getDay(today)?.goals?.single { it.goal == goal }?.status
 
     @Test
-    fun `une nuit saisie de 23 h 40 a 7 h dure 7 h 20 et rate le coucher`() = runTest {
+    fun `une nuit saisie de 23 h 40 a 7 h dure 7 h 20, trop courte et trop tardive`() = runTest {
         viewModel.night(today).test {
             assertNull(awaitItem().night.origin)
             viewModel.save(today, NightInput(LocalTime.of(23, 40), LocalTime.of(7, 0)))
@@ -72,7 +72,7 @@ class SleepViewModelTest {
             assertEquals(NightOrigin.MANUAL, night.origin)
             cancelAndIgnoreRemainingEvents()
         }
-        assertEquals(GoalStatus.PENDING, status(GoalId.SLEEP_DURATION))
+        assertEquals(GoalStatus.MISSED, status(GoalId.SLEEP_DURATION))
         assertEquals(GoalStatus.MISSED, status(GoalId.BEDTIME))
     }
 

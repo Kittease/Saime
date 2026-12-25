@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,6 +48,7 @@ import fr.saime.app.ui.theme.soft
 import fr.saime.app.ui.theme.visuals
 import fr.saime.domain.engine.history.GoalDay
 import fr.saime.domain.model.GoalId
+import fr.saime.domain.model.GoalProgress
 import fr.saime.domain.model.GoalStatus
 import java.time.LocalDate
 
@@ -209,13 +209,13 @@ private fun ColumnScope.DayRing(goal: GoalId, day: GoalDay) {
                 }
             }
         }
-        StatusChip(day.progress?.status)
+        StatusChip(day.progress)
     }
 }
 
-/** @param status `null` si l'objectif est désactivé. */
+/** @param progress `null` si l'objectif est désactivé. */
 @Composable
-private fun StatusChip(status: GoalStatus?) = when (status) {
+private fun StatusChip(progress: GoalProgress?) = when (progress?.status) {
     GoalStatus.MET ->
         SaimeChip(
             stringResource(R.string.goal_status_met),
@@ -224,12 +224,7 @@ private fun StatusChip(status: GoalStatus?) = when (status) {
         )
     GoalStatus.ON_TRACK -> SaimeChip(stringResource(R.string.goal_status_on_track), tone = ChipTone.SPROUT)
     GoalStatus.PENDING -> SaimeChip(stringResource(R.string.goal_status_pending))
-    GoalStatus.MISSED ->
-        SaimeChip(
-            stringResource(R.string.goal_status_missed),
-            tone = ChipTone.CORAL,
-            icon = rememberVectorPainter(Icons.Rounded.Close),
-        )
+    GoalStatus.MISSED -> MissedChip(progress)
     GoalStatus.UNKNOWN -> SaimeChip(stringResource(R.string.goal_status_unknown))
     null -> SaimeChip(stringResource(R.string.goal_status_disabled))
 }

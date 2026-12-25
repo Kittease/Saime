@@ -47,10 +47,10 @@ class TodayContentTest {
         emptySet(), emptySet(),
     )
 
-    private fun read(goal: GoalId? = null): TodayUiState = runBlocking {
+    private fun read(goal: GoalId? = null, value: Double = 1.0): TodayUiState = runBlocking {
         if (goal != null) {
             entries.put(
-                Entry(goal = goal, date = clock.today(), at = clock.now(), value = 1.0, source = EntrySource.MANUAL),
+                Entry(goal = goal, date = clock.today(), at = clock.now(), value = value, source = EntrySource.MANUAL),
             )
         }
         val day = refreshDay()
@@ -93,6 +93,15 @@ class TodayContentTest {
         compose.onNodeWithText("Réglages").performClick()
         assertEquals(1, restored)
         assertEquals(emptyList(), opened)
+    }
+
+    @Test
+    fun `une nuit sous la cible est dite trop courte, pas ratee`() {
+        state = read(GoalId.SLEEP_DURATION, 360.0)
+        show()
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Nuit trop courte"))
+        compose.onNodeWithText("Nuit trop courte").assertIsDisplayed()
+        compose.onNodeWithText("Raté").assertDoesNotExist()
     }
 
     @Test

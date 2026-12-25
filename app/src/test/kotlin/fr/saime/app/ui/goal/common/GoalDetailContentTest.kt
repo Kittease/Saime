@@ -121,6 +121,25 @@ class GoalDetailContentTest {
     }
 
     @Test
+    fun `une nuit sous la cible est dite trop courte sous l'anneau et sur la courbe`() {
+        val night = GoalProgress(GoalId.SLEEP_DURATION, GoalStatus.MISSED, 360.0, 450.0, ratio = 0.8f, halfDone = true)
+        val day = GoalDay(today, GoalDayResult.MISSED, night)
+        show(state(day).copy(history = GoalHistory(GoalId.SLEEP_DURATION, listOf(day))))
+        assertEquals(2, compose.onAllNodesWithText("Nuit trop courte").fetchSemanticsNodes().size)
+        compose.onNodeWithText("En cours").assertDoesNotExist()
+    }
+
+    @Test
+    fun `une nuit jamais reçue ou en pause garde son libellé`() {
+        val none = GoalProgress(GoalId.SLEEP_DURATION, GoalStatus.MISSED, 0.0, 450.0, ratio = 0f, halfDone = false)
+        val paused = GoalDay(today, GoalDayResult.PAUSED, none.copy(value = 360.0))
+        val state = state(GoalDay(today.minusDays(1), GoalDayResult.MISSED, none), paused)
+        show(state.copy(history = state.history.copy(goal = GoalId.SLEEP_DURATION)))
+        compose.onNodeWithContentDescription("Raté", substring = true).assertExists()
+        compose.onNodeWithContentDescription("En pause", substring = true).assertExists()
+    }
+
+    @Test
     fun `un objectif désactivé n'a pas de saisie`() {
         show(state(water(1, 0, GoalDayResult.MISSED), untracked(0)))
         compose.onNodeWithText("Objectif désactivé").assertExists()

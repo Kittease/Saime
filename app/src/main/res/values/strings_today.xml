@@ -19,7 +19,6 @@
     <!-- États -->
     <string name="today_status_met">Atteint</string>
     <string name="today_status_on_track">Sous la limite</string>
-    <string name="today_status_missed">Raté</string>
     <string name="today_status_waiting_watch">En attente de la montre</string>
     <string name="today_status_not_measured">Pas encore mesuré</string>
     <string name="today_status_no_access">Accès à rétablir</string>
