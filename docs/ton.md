@@ -97,6 +97,7 @@ Un seul mot par chose, dans les écrans, les widgets et les notifications.
 | atteint, raté | Le résultat d'un objectif | réussi, perdu, c'est fait (sauf dans une réplique : « La lecture, c'est fait. ») |
 | sous la limite | Temps d'écran respecté, journée pas encore finie | en bonne voie |
 | pas encore mesuré | La mesure n'est pas arrivée | en attente de données |
+| en attente de la nuit | Le coucher d'hier n'est pas encore connu, donc parfois la journée non plus | en suspens, provisoire |
 | journée validée | Assez d'objectifs atteints | journée gagnée, réussie |
 | seuil | Le nombre d'objectifs qui valide la journée | |
 | journée parfaite | Tous les objectifs actifs atteints | |

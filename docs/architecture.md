@@ -229,6 +229,8 @@ doivent être fusionnés avant l'appel. La durée compte pour ce jour, le couche
 
 `NightDay.of(entries, zone)` (`engine.sleep`) donne la nuit d'une journée à afficher : coucher, réveil, durée, origine.
 `NightInput(bedtime, wake).check(date, now, zone)` donne la durée d'une nuit saisie, ou la raison de la refuser.
+Ces dates sont des jours de réveil : `goal.wakeDateFor(day)` donne celui de la nuit qu'un objectif compte pour une journée, le
+lendemain pour le coucher.
 
 ## 3. Moteurs
 
@@ -250,12 +252,12 @@ cachée. Ils reçoivent l'heure en paramètre.
 | `MascotEngine` | journée + heure + état de la série + niveau, réglages, coffres → humeur, stade, situation, valeurs à citer (`LineValues`) |
 | `MascotSpeech` | état de la mascotte + répliques déjà dites (`SpokenLines`) → `next` : réplique suivante ; `update` : réplique à l'écran après une mise à jour. Catalogue : `MascotLines` |
 | `NotificationPlanner` | `PlannerInput` (état du jour, série, heure, journal des notifications, réglages) → `plan` : notification à envoyer maintenant (ou aucune), prochaine échéance ; `compose` : texte et boutons d'un type donné ; `isRelevant` : faux si une notification affichée est à retirer ; `typicalDay` : créneaux d'une journée type |
-| `WeeklyRecapEngine` | date + journées de sa semaine et de la précédente → comparaison par objectif, objectif le plus faible et ses trois plans, meilleur progrès, tendance et phrase de synthèse. `phase` : semaine à venir, en cours ou finie. `DayCount` : `elapsed` est la base affichée (« 1 sur 7 »), `counted` celle des comparaisons |
+| `WeeklyRecapEngine` | date + journées de sa semaine et de la précédente → comparaison par objectif, objectif le plus faible et ses trois plans, meilleur progrès, tendance et phrase de synthèse. `phase` : semaine à venir, en cours ou finie. `DayCount` : `elapsed` est la base affichée (« 1 sur 7 »), `counted` celle des comparaisons. `awaitsBedtime` : le coucher du dimanche manque encore |
 | `WeeklyPlanEngine` | bilan + plans choisis + date → `choice` : plans à proposer, plan retenu, choix encore ouvert ou non ; plans choisis + journée → `reminder` : plan à rappeler le lundi |
-| `CelebrationEngine` | célébrations en attente → étapes à montrer, dans l'ordre : objectifs atteints regroupés, badge annoncé avec son événement, dernier événement d'un type après une absence |
+| `CelebrationEngine` | célébrations en attente → étapes à montrer, dans l'ordre : objectifs atteints regroupés, ceux d'aujourd'hui à part de ceux d'hier, badge annoncé avec son événement, dernier événement d'un type après une absence |
 | `GoalHistoryEngine` | objectif + journées + premier jour suivi + date → 30 derniers jours (réussi, raté, en cours ou en attente, en pause, sans donnée), cible et échelle de la courbe, heures rondes de l'axe du coucher |
 | `FocusEngine` | minuteur + réglages + instant → `settle` : fins de segment passées, minuteur à jour, focus à noter ; `apply` : effet d'un geste ; `status` : ce qu'un écran montre |
-| `JourneyEngine` | historique des journées + série → mois du calendrier (statut de chaque jour), journées avant le prochain gel, avancement de l'engagement, bilans des semaines terminées |
+| `JourneyEngine` | historique des journées + série → mois du calendrier (statut de chaque jour, dont `AWAITING_NIGHT` : hier attend son coucher), journées avant le prochain gel, avancement de l'engagement, bilans des semaines terminées |
 
 ## 4. Dépôts et persistance
 
@@ -338,6 +340,8 @@ de veille.
 `refreshDay()` renvoie un `RefreshResult` : journée, série, XP et niveau, badges, mascotte, état du joueur,
 célébrations ajoutées, résultat de chaque source. À savoir :
 
+- `yesterday` est la veille, `null` le premier jour. `lastBedtime` en tire le coucher à montrer comme celui d'hier ; celui de
+  `today` est toujours à venir.
 - Une seule instance dans l'application (`@Singleton`) : c'est elle qui met les appels simultanés à la suite. Une
   source ou un abonné n'appelle donc jamais `RefreshDay` : il s'attendrait lui-même.
 - Hier se rejoue avec les réglages de sa clôture, gardés dans `PlayerState.lastClosure`. Sans cette trace (journées

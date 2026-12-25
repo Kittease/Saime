@@ -351,6 +351,10 @@ progression, valeur, cible, série de l'objectif, bouton d'action rapide. Selon 
 ouvrir, séance vue par la montre, plan de la semaine. Un tap sur une carte ouvre le détail de l'objectif. Sous la bulle, le
 bouton du minuteur Pomodoro : son nom au repos, le segment et son temps restant sinon.
 
+La carte *Coucher* parle de ce soir : « Coucher visé : 23 h 00 », puce « Ce soir ». Une ligne en dessous donne le résultat
+d'hier, celui de la nuit qui vient de finir : « Hier : 2 h 45, raté », ou « Hier : en attente de la nuit » tant qu'elle n'est
+pas reçue. Le coucher ne passe donc jamais dans « Atteints » le jour même.
+
 **Pomodoro.** Le minuteur (§10), ouvert d'un appui depuis Aujourd'hui, sans la barre d'onglets.
 - *Avant de démarrer* : durée du focus, focus terminés aujourd'hui, durées du cycle avec un accès aux réglages, bouton
   « Démarrer le focus ».
@@ -367,8 +371,14 @@ record, taux de réussite sur 30 jours. Particularités : suggestions de la mont
 saisie manuelle des heures (sommeil, coucher), liste des applications et de leur temps (temps d'écran),
 livre en cours (lecture), heure de dernière synchro (pas).
 
+Une ligne dit à quel jour la nuit est comptée. *Sommeil* se lit par jour de réveil. *Coucher* se lit par soirée : on choisit
+« Ce soir » ou « Hier soir », la courbe écrit « Jeudi 24 décembre au soir ». La soirée d'aujourd'hui est à venir et ne se
+saisit pas ; celle d'hier attend sa nuit, puis se corrige. On saisit toujours une nuit entière, et l'écran nomme les deux
+journées : « La durée compte pour vendredi, jour du réveil. Le coucher compte pour jeudi, même après minuit. »
+
 **Parcours.** Niveau, stade de la plante et XP ; calendrier du mois coloré par résultat de journée ;
-série en cours, record, gels, engagement ; séries par objectif ; badges ; bilans hebdomadaires.
+série en cours, record, gels, engagement ; séries par objectif ; badges ; bilans hebdomadaires. Tant que le coucher d'hier
+peut changer le résultat de la journée, elle est « En attente de la nuit », cerclée de jaune, jamais ratée.
 
 **Réglages.** Objectifs (activation, cibles, seuil de validation), cycle de sport, applications suivies,
 notifications (intensité, heures de silence), rythme (lever, coucher visé), Pomodoro, mode pause, état des
@@ -382,11 +392,13 @@ dans Mi Fitness → proposition d'ajouter le widget → « C'est prêt », +20 X
 
 **Célébrations.** Retour immédiat à chaque action (animation, vibration). Un objectif atteint s'annonce dans un
 bandeau. Plein écran pour : journée validée (la flamme prend +1), journée parfaite, coffre, passage de niveau, badge,
-palier de série, série réparée, gel gagné, gel consommé, et lendemain d'une série perdue (sans reproche).
+palier de série, série réparée, gel gagné, gel consommé, et lendemain d'une série perdue (sans reproche). Ce que la nuit
+fait gagner le matin est daté d'hier : objectif, journée et coffre. Il ne se mélange pas à ce qui est atteint aujourd'hui.
 
 **Bilan hebdomadaire.** Dimanche soir : semaine comparée à la précédente pour chaque objectif, objectif
 le plus faible, et un plan « si… alors… » à choisir pour la semaine suivante, rappelé le lundi sur Aujourd'hui. Le coucher du
-dimanche n'arrive que lundi matin : dimanche soir, il ne compte ni pour ni contre, et le bilan se complète le lendemain.
+dimanche n'arrive que lundi matin : dimanche soir, il ne compte ni pour ni contre, et le bilan se complète le lendemain. D'ici
+là, le bilan dit que ses chiffres peuvent changer.
 
 ## 8. Widgets
 
@@ -402,7 +414,8 @@ l'application.
 - **Les boutons**, de haut en bas : la séance du jour, les chapitres lus, l'eau, dont la tuile se remplit. Un objectif atteint
   prend toute sa couleur. On peut toujours ajouter un chapitre ou un verre ; la séance faite ou le jour de repos ne
   s'appuient pas.
-- **Une mesure** ratée ou pas encore reçue est grise. « Accès » avec un point d'exclamation : l'autorisation manque.
+- **Une mesure** ratée ou pas encore reçue est grise. Celle du coucher montre ce soir : l'heure visée en gris, barre vide. Avec
+  cet objectif, l'étiquette dit donc au mieux « Validée » le jour même. « Accès » avec un point d'exclamation : l'autorisation manque.
 
 Sa hauteur se règle de une à trois cases. En 4×1, les mesures et les jours passés disparaissent ; le point d'exclamation d'un
 accès manquant passe devant l'étiquette.
