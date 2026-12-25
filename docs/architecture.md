@@ -144,6 +144,7 @@ data class Settings(
     val currentBook: String,
     val streakCommitmentDays: Int?,
     val onboardingDone: Boolean,
+    val onboardingStep: OnboardingStep,       // où reprendre l'accueil
     val startDate: LocalDate?,
 )
 ```
@@ -379,6 +380,9 @@ de chaque élément et la raison d'un mauvais état. Ce que l'application ne peu
 silencieuse depuis plus de 2 h est `LATE`, sans compter parmi les points à corriger. `PhoneScreens` ouvre les écrans de réglage
 de HyperOS, avec la fiche système de l'application en secours ; `MiFitnessGuideSheet` est le guide Mi Fitness.
 
+`Checkup.unfedGoals(items, settings)` donne les objectifs actifs qu'un accès manquant laisse vides. Sur Aujourd'hui, une carte
+qui attend une mesure sans accès à sa source affiche « Accès à rétablir » (`usageAccessLost`, `healthAccessLost`).
+
 ### État du jour
 
 `TodayStateHolder.state` (`:app`, paquet `sync`) porte le dernier `RefreshResult`, quel que soit celui qui a demandé
@@ -464,7 +468,9 @@ Plusieurs tickets avancent en même temps. Pour éviter les conflits :
   l'application. La barre reste affichée partout, sauf pendant l'accueil et au-dessus du clavier.
   `PageScaffold` donne la barre de titre avec retour.
 - **Accueil** : seul `Settings.onboardingDone` décide. Le passer à vrai mène à Aujourd'hui, le repasser à
-  faux ramène à l'accueil ; l'écran d'accueil ne navigue pas lui-même.
+  faux ramène à l'accueil ; l'écran d'accueil ne navigue pas lui-même. `OnboardingActions` porte ses gestes :
+  `goTo(step)` (étape enregistrée, où l'accueil reprend), `commit(jours)`, `finish()` (20 XP une seule fois, premier jour
+  suivi). Une étape de plus est une valeur d'`OnboardingStep` et sa page dans `ui.onboarding`.
 - **Liens internes** : `AppLinks.intent(context, AppLinks.goal(GoalId.WATER))` pour ouvrir un écran depuis
   une notification ou un widget (`saime://today`, `saime://goal/WATER`, `saime://recap/2026-12-21`). Le
   retour ramène à Aujourd'hui. Un lien invalide, ou reçu pendant l'accueil, n'ouvre rien de plus.
