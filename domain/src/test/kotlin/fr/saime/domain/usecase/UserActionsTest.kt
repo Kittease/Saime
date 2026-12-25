@@ -448,6 +448,17 @@ class UserActionsTest {
         assertIs<ActionResult.Unchanged>(rewards.markCelebrationSeen(key))
     }
 
+    @Test
+    fun `des célébrations montrées ensemble sont vues ensemble`() = runTest {
+        val shown = listOf(Celebration.LevelUp(clock.today(), 3), Celebration.LevelUp(clock.today(), 4))
+        val waiting = Celebration.FreezeEarned(clock.today())
+        player.enqueueCelebrations(shown + waiting)
+
+        val seen = rewards.markCelebrationsSeen(shown.map { it.key }.toSet() + "inconnue").applied
+
+        assertEquals(listOf<Celebration>(waiting), seen.player.pendingCelebrations)
+    }
+
     // --- Ce que tous les gestes ont en commun
 
     @Test

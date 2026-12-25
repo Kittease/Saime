@@ -43,10 +43,13 @@ class RewardActions(
     }
 
     /** Retire la célébration de la file : elle ne reviendra pas. */
-    suspend fun markCelebrationSeen(key: String): ActionResult = gesture.perform {
-        val pending = player.get().pendingCelebrations.any { it.key == key }
-        if (pending) player.markCelebrationSeen(key)
-        pending
+    suspend fun markCelebrationSeen(key: String): ActionResult = markCelebrationsSeen(setOf(key))
+
+    /** Comme [markCelebrationSeen], pour celles qui se montrent ensemble : un seul rafraîchissement. */
+    suspend fun markCelebrationsSeen(keys: Set<String>): ActionResult = gesture.perform {
+        val pending = player.get().pendingCelebrations.map { it.key }.filter { it in keys }
+        pending.forEach { player.markCelebrationSeen(it) }
+        pending.isNotEmpty()
     }
 }
 
