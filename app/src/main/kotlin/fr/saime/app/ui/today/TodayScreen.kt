@@ -131,6 +131,9 @@ internal fun TodayContent(state: TodayUiState, refreshing: Boolean, gestures: To
                 } else {
                     item(key = "empty") { NoGoal(onChoose = { gestures.open(Route.GoalsSettings) }) }
                 }
+                state.plan?.let { plan ->
+                    item(key = "plan") { PlanCard(plan, Modifier.animatedIn(this)) }
+                }
                 items(state.openedChests + board.chestsToOpen, key = { "chest-${it.earnedOn}" }) { chest ->
                     ChestCard(
                         chest = chest,

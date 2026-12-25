@@ -7,7 +7,9 @@ import fr.saime.app.sync.DaySync
 import fr.saime.app.sync.TodayStateHolder
 import fr.saime.domain.engine.day.DayStage
 import fr.saime.domain.engine.day.QuickAction
+import fr.saime.domain.engine.recap.WeeklyPlans
 import fr.saime.domain.model.Chest
+import fr.saime.domain.model.ChosenPlan
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.SportStepType
 import fr.saime.domain.model.Suggestion
@@ -162,6 +164,21 @@ class TodayViewModelTest {
             assertEquals(emptyList(), opened.board.chestsToOpen)
             viewModel.closeChest(earnedOn)
             awaitState { it.openedChests.isEmpty() && it.board.chestsToOpen.isEmpty() }
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `le plan choisi dans le bilan se rappelle le lundi, pas le mardi`() = runTest {
+        val plan = WeeklyPlans.forGoal(GoalId.WATER).first()
+        player.update { it.copy(weeklyPlans = listOf(ChosenPlan(LocalDate.of(2026, 12, 21), plan.id))) }
+        clock.set("2026-12-28T08:00")
+        refreshDay()
+        viewModel().uiState.test {
+            assertEquals(plan, awaitState { true }.plan)
+            clock.set("2026-12-29T08:00")
+            refreshDay()
+            assertNull(awaitState { it.day.today.date == clock.today() }.plan)
             cancelAndIgnoreRemainingEvents()
         }
     }

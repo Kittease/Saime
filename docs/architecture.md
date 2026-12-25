@@ -157,6 +157,7 @@ data class PlayerState(
     val pendingCelebrations: List<Celebration>,
     val lastOpenedAt: Instant?,               // dernière interaction : application, widget, notification
     val lastClosure: DayClosure?,             // dernière clôture : date, réglages d'alors, cycle de sport avant / après
+    val weeklyPlans: List<ChosenPlan>,        // plan choisi dans chaque bilan : recapWeek (lundi du bilan), planId
 )
 ```
 
@@ -222,7 +223,8 @@ cachée. Ils reçoivent l'heure en paramètre.
 | `BadgeEngine` | journées clôturées + journée en cours + toutes les lectures + état du joueur → badges obtenus, nouveaux badges, progression vers les autres |
 | `MascotEngine` | journée + heure + état de la série + niveau, réglages, coffres → humeur, stade, situation, réplique |
 | `NotificationPlanner` | `PlannerInput` (état du jour, série, heure, journal des notifications, réglages) → `plan` : notification à envoyer maintenant (ou aucune), prochaine échéance ; `compose` : texte et boutons d'un type donné ; `isRelevant` : faux si une notification affichée est à retirer ; `typicalDay` : créneaux d'une journée type |
-| `WeeklyRecapEngine` | date + journées de sa semaine et de la précédente → comparaison par objectif, objectif le plus faible et ses trois plans, meilleur progrès, tendance et phrase de synthèse |
+| `WeeklyRecapEngine` | date + journées de sa semaine et de la précédente → comparaison par objectif, objectif le plus faible et ses trois plans, meilleur progrès, tendance et phrase de synthèse. `phase` : semaine à venir, en cours ou finie |
+| `WeeklyPlanEngine` | bilan + plans choisis + date → `choice` : plans à proposer, plan retenu, choix encore ouvert ou non ; plans choisis + journée → `reminder` : plan à rappeler le lundi |
 | `CelebrationEngine` | célébrations en attente → étapes à montrer, dans l'ordre : objectifs atteints regroupés, badge annoncé avec son événement, dernier événement d'un type après une absence |
 | `GoalHistoryEngine` | objectif + journées + premier jour suivi + date → 30 derniers jours (réussi, raté, en cours, en pause, sans donnée), cible et échelle de la courbe, heures rondes de l'axe du coucher |
 | `JourneyEngine` | historique des journées + série → mois du calendrier (statut de chaque jour), journées avant le prochain gel, avancement de l'engagement, bilans des semaines terminées |
@@ -251,8 +253,8 @@ Les `testFixtures` de `:domain` fournissent `FixedClock` et une version en mémo
 Tables Room (toutes créées par le ticket « Persistance », personne d'autre n'en ajoute) :
 `entries`, `day_goal_results`, `day_summaries`, `player_events` (gels, bonus d'XP, coffres, badges, avec
 un type et une date), `suggestions`, `notification_log`, `celebrations`. Les réglages, et dans
-`PlayerState` la position du cycle, le nombre de cycles terminés, la dernière ouverture et la dernière
-clôture, sont dans DataStore, en JSON.
+`PlayerState` la position du cycle, le nombre de cycles terminés, la dernière ouverture, la dernière
+clôture et les plans choisis dans les bilans, sont dans DataStore, en JSON.
 
 Une valeur JSON illisible (énumération inconnue…) est ignorée seule, sans perdre le reste ; un fichier de
 réglages corrompu est remplacé par les valeurs par défaut. Les instants sont stockés en nanosecondes et les
@@ -363,8 +365,8 @@ plus annoncé ; remis à plus tard, il reste à ouvrir depuis sa carte.
 ### Actions de l'utilisateur
 
 Écrans, widgets et boutons de notification passent par les mêmes classes, injectables : `WaterActions`,
-`ReadingActions`, `SportActions`, `NightActions` et `RewardActions` (coffres, célébrations). Chaque action note
-l'interaction (`lastOpenedAt`), enregistre, appelle `RefreshDay`, et va au bout même si son appelant est annulé.
+`ReadingActions`, `SportActions`, `NightActions`, `RewardActions` (coffres, célébrations) et `RecapActions` (plan de la
+semaine). Chaque action note l'interaction (`lastOpenedAt`), enregistre, appelle `RefreshDay`, et va au bout même si son appelant est annulé.
 
 | `ActionResult` | Sens |
 |---|---|
@@ -481,6 +483,7 @@ la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi da
 | `DUMP` | Écrit l'état du jour (objectifs, série, XP, mascotte, coffres, célébrations, statistiques par objectif) en JSON |
 | `PIN_WIDGET --es which water` | Demande au lanceur d'ajouter un widget, application ouverte ; à confirmer sur le téléphone ([plateforme.md](plateforme.md) §7) |
 | `USAGE` | Relit le temps d'écran : accès, application au premier plan, minutes d'aujourd'hui et d'hier par application suivie, durée des lectures |
+| `RECAP` | Ouvre le bilan de la semaine en cours, à l'heure de l'application |
 | `CELEBRATE --es kind day_validated` | Montre cette célébration, sans toucher à la file (un `kind` inconnu affiche la liste). Options : `--ei streak`, `--ei level`, `--ei count`, `--es badge READER`, `--es goal WATER`. `chest_available` ajoute un vrai coffre, avec `--es reward xp` ou `freeze` |
 
 Pour lire le JSON : `… -a fr.saime.app.debug.DUMP | sed -n 's/.*data="\(.*\)"$/\1/p' | jq .streak`. Dans logcat, un JSON

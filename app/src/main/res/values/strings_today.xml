@@ -58,6 +58,9 @@
     <string name="today_chest_freeze">Un gel pour protéger ta série</string>
     <string name="today_chest_close">Merci\u00A0!</string>
 
+    <!-- Plan choisi dans le bilan hebdomadaire, rappelé le lundi -->
+    <string name="today_plan_title">Ton plan de la semaine</string>
+
     <!-- Séance vue par la montre -->
     <string name="today_suggestion_title">Séance détectée</string>
     <string name="today_suggestion_title_yesterday">Séance détectée hier</string>

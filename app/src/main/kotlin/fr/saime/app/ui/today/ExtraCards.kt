@@ -28,6 +28,7 @@ import fr.saime.app.ui.theme.Dimens
 import fr.saime.app.ui.theme.PillShape
 import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.app.ui.theme.Spacing
+import fr.saime.domain.engine.recap.WeeklyPlan
 import fr.saime.domain.model.Chest
 import fr.saime.domain.model.ChestReward
 import fr.saime.domain.model.GoalId
@@ -112,13 +113,24 @@ internal fun SuggestionCard(
     }
 }
 
+/** Le lundi, le plan choisi dans le bilan de la semaine passée. */
+@Composable
+internal fun PlanCard(plan: WeeklyPlan, modifier: Modifier = Modifier) {
+    ExtraCard(
+        title = stringResource(R.string.today_plan_title),
+        text = plan.text,
+        icon = { GoalIcon(plan.goal) },
+        modifier = modifier,
+    )
+}
+
 @Composable
 private fun ExtraCard(
     title: String,
     text: String,
     icon: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    actions: @Composable () -> Unit,
+    actions: (@Composable () -> Unit)? = null,
 ) {
     val colors = SaimeTheme.colors
     SaimeCard(modifier.fillMaxWidth()) {
@@ -127,11 +139,13 @@ private fun ExtraCard(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(title, color = colors.text, style = MaterialTheme.typography.titleMedium)
                 Text(text, color = colors.text, style = MaterialTheme.typography.bodyMedium)
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) { actions() }
+                if (actions != null) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) { actions() }
+                }
             }
         }
     }

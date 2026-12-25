@@ -11,6 +11,8 @@ import fr.saime.app.sync.TodayStateHolder
 import fr.saime.domain.engine.day.QuickAction
 import fr.saime.domain.engine.day.TodayBoard
 import fr.saime.domain.engine.day.oldestEditableDate
+import fr.saime.domain.engine.recap.WeeklyPlan
+import fr.saime.domain.engine.recap.WeeklyPlanEngine
 import fr.saime.domain.model.Chest
 import fr.saime.domain.model.Settings
 import fr.saime.domain.model.Suggestion
@@ -49,6 +51,8 @@ data class TodayUiState(
     val openedChests: List<Chest>,
     /** L'accès aux statistiques d'usage manque : le temps d'écran n'est plus mesuré. */
     val usageAccessLost: Boolean = false,
+    /** Plan choisi dans le dernier bilan, à rappeler aujourd'hui ; `null` les autres jours que le lundi. */
+    val plan: WeeklyPlan? = null,
 )
 
 /** Assemble ce que l'écran affiche et transmet les gestes aux cas d'usage ; ne calcule rien. */
@@ -85,6 +89,7 @@ class TodayViewModel @Inject constructor(
                 suggestions = pending,
                 openedChests = day.player.chests.filter { it.reward != null && it.earnedOn in justOpened },
                 usageAccessLost = day.sources[UsageSource.ID] == SourceResult.Unavailable,
+                plan = WeeklyPlanEngine.reminder(day.player.weeklyPlans, day.today),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
 

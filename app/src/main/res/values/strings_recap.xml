@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bilan hebdomadaire. Les phrases de synthèse et les plans sont dans :domain (engine.recap). -->
+<resources>
+    <string name="recap_upcoming">Cette semaine n\'a pas encore commencé. On en reparle dimanche\u00A0?</string>
+    <string name="recap_empty">Je n\'ai rien compté cette semaine-là.</string>
+    <string name="recap_in_progress">La semaine n\'est pas finie\u00A0: ces chiffres peuvent encore bouger.</string>
+
+    <!-- Chiffres de la semaine -->
+    <string name="recap_validated">Journées validées</string>
+    <string name="recap_perfect">Journées parfaites</string>
+    <string name="recap_xp">XP gagné</string>
+    <string name="recap_xp_value">%1$,d</string>
+    <string name="recap_count">%1$d\u00A0sur\u00A0%2$d</string>
+
+    <!-- À retenir -->
+    <string name="recap_best_progress">Meilleur progrès</string>
+    <string name="recap_weakest">À arroser un peu plus</string>
+
+    <!-- Objectifs -->
+    <string name="recap_goals">Objectif par objectif</string>
+    <plurals name="recap_days">
+        <item quantity="one">%1$d jour réussi sur %2$d</item>
+        <item quantity="many">%1$d jours réussis sur %2$d</item>
+        <item quantity="other">%1$d jours réussis sur %2$d</item>
+    </plurals>
+    <string name="recap_no_result">Pas encore de résultat</string>
+
+    <!-- Évolution -->
+    <plurals name="recap_change_up">
+        <item quantity="one">%1$d jour de plus que la semaine précédente</item>
+        <item quantity="many">%1$d jours de plus que la semaine précédente</item>
+        <item quantity="other">%1$d jours de plus que la semaine précédente</item>
+    </plurals>
+    <plurals name="recap_change_down">
+        <item quantity="one">%1$d jour de moins que la semaine précédente</item>
+        <item quantity="many">%1$d jours de moins que la semaine précédente</item>
+        <item quantity="other">%1$d jours de moins que la semaine précédente</item>
+    </plurals>
+    <string name="recap_change_same">Autant que la semaine précédente</string>
+    <string name="recap_change_equal">=</string>
+    <string name="recap_change_caption">Les flèches comparent avec la semaine précédente, sur les mêmes jours.</string>
+
+    <!-- Plan -->
+    <string name="recap_plan_title">Ton plan pour la semaine du %1$s</string>
+    <string name="recap_plan_intro">Un seul geste pour aider l\'objectif %1$s. Lequel te ressemble\u00A0?</string>
+    <string name="recap_plan_past">Le plan que tu avais choisi pour l\'objectif %1$s.</string>
+    <string name="recap_plan_saved">C\'est noté.</string>
+    <string name="recap_plan_saved_reminder">C\'est noté. Je te le rappelle lundi.</string>
+</resources>
