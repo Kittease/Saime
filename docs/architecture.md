@@ -152,6 +152,7 @@ data class PlayerState(
     val chests: List<Chest>,                  // earnedOn, openedOn?, reward? : ChestReward.Xp / Freeze
     val pendingCelebrations: List<Celebration>,
     val lastOpenedAt: Instant?,               // dernière ouverture de l'application
+    val lastClosure: DayClosure?,             // dernière clôture : date, réglages d'alors, cycle de sport avant / après
 )
 ```
 
@@ -232,8 +233,8 @@ Les `testFixtures` de `:domain` fournissent `FixedClock` et une version en mémo
 Tables Room (toutes créées par le ticket « Persistance », personne d'autre n'en ajoute) :
 `entries`, `day_goal_results`, `day_summaries`, `player_events` (gels, bonus d'XP, coffres, badges, avec
 un type et une date), `suggestions`, `notification_log`, `celebrations`. Les réglages, et dans
-`PlayerState` la position du cycle, le nombre de cycles terminés et la dernière ouverture, sont dans
-DataStore, en JSON.
+`PlayerState` la position du cycle, le nombre de cycles terminés, la dernière ouverture et la dernière
+clôture, sont dans DataStore, en JSON.
 
 Une valeur JSON illisible (énumération inconnue…) est ignorée seule, sans perdre le reste ; un fichier de
 réglages corrompu est remplacé par les valeurs par défaut. Les instants sont stockés en nanosecondes et les
@@ -249,11 +250,24 @@ sinon Room refuse d'ouvrir la base. Les schémas exportés sont dans `app/schema
 après chaque action, par chaque widget, par le travail périodique, par chaque alarme et par le service
 de veille.
 
-1. Demander à chaque `AutoSource` de mettre à jour hier et aujourd'hui (entrées remplacées par clé).
-2. Clôturer les journées passées non clôturées (avancer le cycle de sport, figer les résultats).
+1. Demander à chaque `AutoSource` de mettre à jour hier et aujourd'hui, ainsi que les journées restées ouvertes
+   après une absence (entrées remplacées par clé). Une source a 10 secondes pour répondre.
+2. Clôturer les journées passées non clôturées (avancer le cycle de sport, figer les résultats), et rejouer la
+   clôture d'hier.
 3. Évaluer aujourd'hui (`DayEvaluator`), rejouer la série (`StreakEngine`), l'XP, les badges.
 4. Enregistrer les journées recalculées ; mettre en file les célébrations nouvelles.
 5. Prévenir les abonnés : widgets, notification permanente, planificateur de notifications.
+
+`refreshDay()` renvoie un `RefreshResult` : journée, série, XP et niveau, badges, état du joueur, célébrations
+ajoutées, résultat de chaque source. À savoir :
+
+- Une seule instance dans l'application (`@Singleton`) : c'est elle qui met les appels simultanés à la suite. Une
+  source ou un abonné n'appelle donc jamais `RefreshDay` : il s'attendrait lui-même.
+- Hier se rejoue avec les réglages de sa clôture, gardés dans `PlayerState.lastClosure`. Sans cette trace (journées
+  écrites directement en base), les mesures d'hier ne sont pas relues.
+- L'historique commence à `Settings.startDate`, ou à la première journée enregistrée si elle est nulle.
+- Une célébration en attente qu'une donnée tardive dément (gel rendu, série finalement sauvée) est retirée de la
+  file, pour les journées clôturées seulement.
 
 ```kotlin
 interface AutoSource {
