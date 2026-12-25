@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
  * le démarrage automatique n'est pas accordé à Saime.
  *
  * L'alarme passe par une diffusion : HyperOS refuse parfois un service démarré directement dans un processus mort.
- * Elle ne peut rien contre le gel : sans batterie « sans restriction », HyperOS suspend parfois Saime à l'ouverture
+ * Elle ne peut rien contre le gel : avec le réglage de batterie par défaut, HyperOS suspend souvent Saime à l'ouverture
  * d'une autre application, et retient ses alarmes, même exactes et avec réveil, jusqu'au retour à l'accueil.
  */
 @Singleton

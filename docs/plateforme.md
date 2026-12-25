@@ -173,10 +173,11 @@ Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
 - **Service tué** : sans démarrage automatique, HyperOS refuse la relance `START_STICKY` (« Reject RestartService »), et
   parfois un service lancé directement par une alarme (« not found »). Une alarme qui passe par une diffusion le relance [T].
 - Sans démarrage automatique, Saime ne revient pas seule après une mise à jour par ADB : l'ouvrir [T].
-- **Gel** (« GreezeManager ») : sans batterie « sans restriction », HyperOS peut suspendre Saime quand une autre application
-  s'ouvre, service de premier plan compris. Constaté quand le processus a été relancé sans que Saime soit ouverte. Toutes ses
-  alarmes, même `setExactAndAllowWhileIdle` avec réveil, attendent le dégel (« cached alarm! »), par exemple le retour à
-  l'accueil [T]. Le réglage devrait l'éviter [?]. Diagnostic : `adb shell dumpsys greezer`.
+- **Gel** (« GreezeManager ») : avec le réglage de batterie par défaut, HyperOS suspend souvent Saime quand une autre
+  application s'ouvre, service de premier plan compris : trois visites d'Instagram sur trois au dernier essai, même Saime
+  à peine ouverte, alors que d'autres visites n'avaient rien. Toutes ses alarmes, même `setExactAndAllowWhileIdle` avec
+  réveil, attendent le dégel (« cached alarm! »), par exemple le retour à l'accueil [T]. « Pas de restriction » devrait
+  l'éviter [?]. Diagnostic : `adb shell dumpsys greezer`, ligne « Frozen processes ».
 - WorkManager : période minimale de 15 min, inexacte. Pour la synchro, pas pour les rappels.
 - **Démarrage automatique** (opération MIUI 10008) :
   - écran général : `adb shell am start -a miui.intent.action.OP_AUTO_START` [T] ;

@@ -519,7 +519,8 @@ Paquet `screentime` :
 - Les relances comptent les minutes passées dans l'application au-delà de la limite. Quitter l'application retire l'alerte.
 - Le service s'arrête seul quand `liveWatch` passe à faux. Après l'avoir remis à vrai, rafraîchir la journée pour le
   relancer ; `LiveWatchCard`, la carte de réglage, fait les deux.
-- **Limite connue** : HyperOS peut geler Saime, qui n'alerte alors plus ([plateforme.md](plateforme.md) §6).
+- **Limite connue** : avec le réglage de batterie par défaut, HyperOS gèle souvent Saime à l'ouverture d'Instagram : ni
+  compte à rebours ni alerte ([plateforme.md](plateforme.md) §6).
 
 ## 8. Outils de debug (builds debug uniquement)
 
