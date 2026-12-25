@@ -35,6 +35,9 @@ internal object OutdatedWords {
         "application" to """\bapp(li)?s?\b""",
         "Santé Connect" to """health connect""",
         "données d'utilisation" to """statistiques d'usage""",
+        "minuteur" to """\bchronomètres?\b|\btimers?\b""",
+        "focus" to """\btomates?\b|\bsessions? de (travail|focus)""",
+        "suspendre" to """\b(met(s|tre|tez)?|mis(e|es)?) en pause\b""",
     ).mapValues { (_, pattern) -> Regex("(?U)$pattern", RegexOption.IGNORE_CASE) }
 
     /** Courant à l'oral, donc permis à la mascotte ; ailleurs, l'état d'un objectif s'appelle « atteint ». */

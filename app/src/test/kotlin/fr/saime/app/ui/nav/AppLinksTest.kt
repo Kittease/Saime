@@ -23,12 +23,14 @@ class AppLinksTest {
         assertEquals("saime://today", AppLinks.today().toString())
         assertEquals("saime://goal/WATER", AppLinks.goal(GoalId.WATER).toString())
         assertEquals("saime://recap/2026-12-21", AppLinks.recap(monday).toString())
+        assertEquals("saime://focus", AppLinks.focus().toString())
     }
 
     @Test
     fun `chaque lien ecrit se relit`() {
         assertEquals(Route.Today, AppLinks.parse(AppLinks.today()))
         assertEquals(Route.Recap(monday), AppLinks.parse(AppLinks.recap(monday)))
+        assertEquals(Route.Focus, AppLinks.parse(AppLinks.focus()))
         GoalId.entries.forEach { assertEquals(Route.Goal(it), AppLinks.parse(AppLinks.goal(it))) }
     }
 
@@ -41,6 +43,7 @@ class AppLinksTest {
             "saime://goal/WATER/extra",
             "saime://recap/lundi",
             "saime://today/extra",
+            "saime://focus/extra",
             "saime://autre",
             "saime:goal",
         ).forEach { assertNull(AppLinks.parse(it.toUri()), it) }

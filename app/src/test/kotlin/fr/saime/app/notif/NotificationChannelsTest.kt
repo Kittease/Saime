@@ -17,7 +17,7 @@ class NotificationChannelsTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
     @Test
-    fun `les canaux du planificateur et de la veille existent, avec leur importance`() {
+    fun `les canaux du planificateur et de la veille et du minuteur existent, avec leur importance`() {
         NotificationChannels(context).create()
 
         val importances = context.getSystemService(NotificationManager::class.java)
@@ -29,6 +29,7 @@ class NotificationChannelsTest {
                 "recap" to NotificationManager.IMPORTANCE_DEFAULT,
                 "screen_live" to NotificationManager.IMPORTANCE_HIGH,
                 "watch" to NotificationManager.IMPORTANCE_LOW,
+                "focus" to NotificationManager.IMPORTANCE_HIGH,
             ),
             importances,
         )

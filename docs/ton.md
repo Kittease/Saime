@@ -122,6 +122,11 @@ Un seul mot par chose, dans les écrans, les widgets et les notifications.
 | application | Toute application, Saime comprise | appli, app |
 | Santé Connect | Le nom français de Health Connect ; « Health Connect » seulement quand on cite l'écran de Mi Fitness | |
 | données d'utilisation | L'accès qui donne le temps d'écran | statistiques d'usage |
+| Pomodoro, minuteur | Le nom de la page ; le minuteur est ce qui tourne | chronomètre, timer |
+| focus | Un temps de travail du minuteur, « Focus 2 sur 4 » | session, tomate |
+| pause courte, pause longue | Entre deux focus ; jamais « pause » seul, qui est le mode pause | |
+| suspendre, reprendre, suspendu | Arrêter le temps, puis repartir où l'on en était | mettre en pause |
+| passer, arrêter | Aller tout de suite au segment suivant ; quitter le minuteur | sauter, annuler |
 
 ## Vérifier
 

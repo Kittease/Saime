@@ -55,6 +55,7 @@ Paquets de `:app` (`fr.saime.app`) :
 | `time` | Fourniture de l'horloge (`Clock`, `ClockOverride`) |
 | `sync` | Rafraîchissement périodique (WorkManager), points d'entrée |
 | `notif` | Canaux, alarmes, envoi, actions |
+| `focus` | Minuteur Pomodoro hors de l'écran : alarme de fin, notifications, enregistrement des fins |
 | `screentime` | Service de veille en direct |
 | `widget` | Widgets Glance |
 | `ui.theme`, `ui.components`, `ui.mascot` | Système de design |
@@ -480,14 +481,19 @@ d'`OnboardingActions`.
 Aucun compteur ne tourne : `FocusTimer` (`Idle`, `Waiting`, `Running`, `Paused`) porte l'heure de fin, et tout le reste s'en
 déduit à l'instant donné. Règles : conception §10.
 
-- **Afficher** : `FocusEngine.status(timer, settings.focus, clock.now(), clock.zone())`, à rappeler chaque seconde avec
-  `FocusRepository.timer`. Le résultat est juste même si la fin d'un segment n'est pas encore enregistrée.
-  `observeDay(date)` et `completedCount` donnent « 3 focus aujourd'hui ».
-- **Agir** : `FocusActions.perform(FocusAction.START)`, et `edit { … }` pour les réglages. `FocusNumber` porte leurs bornes
-  (`above`, `below`, `set`).
-- **Finir un segment** : appeler `FocusActions.sync()` à `FocusStatus.endsAt` (alarme) et au retour dans l'application. Rien ne
-  le fait tout seul : `RefreshDay` ignore le minuteur. `FocusChange.ended` donne chaque fin à un seul appelant, `perform` et
-  `edit` compris : c'est à lui de sonner. `endedAt` dit si elle est trop ancienne pour ça.
+- **Dans `:app`, tout passe par `FocusCenter`** (`focus`), jamais par `FocusActions` : sinon l'alarme et les notifications
+  ne suivent pas.
+  - `status` : ce qu'un écran montre, réémis chaque seconde tant qu'on l'observe. Il enregistre lui-même les fins de segment.
+  - `perform(FocusAction.START)` et `edit { … }` pour les réglages. `FocusNumber` porte leurs bornes (`above`, `below`, `set`).
+  - `sync()` : enregistre les fins passées, repose l'alarme, met les notifications à jour et annonce la dernière fin.
+    L'alarme, le démarrage du téléphone, la mise à jour et le changement d'heure l'appellent (`FocusWakeUpReceiver`), et tout
+    rafraîchissement de la journée aussi, en filet (`DayListener`).
+- `FocusChange.ended` donne chaque fin à un seul appelant ; `endToAnnounce` en tire celle qui mérite de sonner.
+- `observeDay(date)` et `completedCount` donnent « 3 focus aujourd'hui ».
+- Aucun service : la notification en cours a le chronomètre du système, et l'alarme exacte réveille l'application à la fin.
+- Écrans : `ui.focus` (page, vue de focus, bouton `FocusEntry` d'Aujourd'hui) et `ui.settings.focus`. `FocusEntry` observe le
+  minuteur à part : Aujourd'hui ne se redessine pas chaque seconde. Les effets sur la fenêtre (barres masquées, écran allumé)
+  sont dans `FocusWindow.kt`, posés et retirés avec l'état et avec le premier plan.
 - Le journal s'écrit avant le minuteur, et un focus y est identifié par son départ : un processus tué entre les deux ne
   perd ni ne double rien.
 
@@ -529,7 +535,7 @@ Règles suivies pour que plusieurs tickets avancent en même temps sans conflit 
 - **Navigation** : toutes les routes sont dans `ui.nav.Route`, et chaque écran dans le paquet de sa fonctionnalité
   (`ui/journey/JourneyScreen.kt`…). Il reçoit un `AppNavigator` : `open(Route.Goal(WATER))`, `back()`.
 - **Onglets** : chaque onglet garde sa pile et son état ; le retour à la racine d'un onglet quitte
-  l'application. La barre reste affichée partout, sauf pendant l'accueil et au-dessus du clavier.
+  l'application. La barre reste affichée partout, sauf pendant l'accueil, sur la page du minuteur et au-dessus du clavier.
   `PageScaffold` donne la barre de titre avec retour.
 - **Transitions entre pages** : la règle est la fonction pure `pageTransition` (`ui.nav.PageTransition`), les mouvements
   sont dans `PageMotion`. Un écran n'a rien à déclarer.
@@ -546,7 +552,7 @@ Règles suivies pour que plusieurs tickets avancent en même temps sans conflit 
   `goTo(step)` (étape enregistrée, où l'accueil reprend), `commit(jours)`, `finish()` (20 XP une seule fois, premier jour
   suivi). Une étape de plus est une valeur d'`OnboardingStep` et sa page dans `ui.onboarding`.
 - **Liens internes** : `AppLinks.intent(context, AppLinks.goal(GoalId.WATER))` pour ouvrir un écran depuis
-  une notification ou un widget (`saime://today`, `saime://goal/WATER`, `saime://recap/2026-12-21`). Le
+  une notification ou un widget (`saime://today`, `saime://goal/WATER`, `saime://recap/2026-12-21`, `saime://focus`). Le
   retour ramène à Aujourd'hui. Un lien invalide, ou reçu pendant l'accueil, n'ouvre rien de plus.
 - **Détail des objectifs** : chaque objectif fournit son `GoalDetailScreen` par multibinding
   (`@IntoMap @GoalKey(GoalId.WATER)`), sans toucher à l'écran Aujourd'hui ; exemple dans la KDoc. Un objectif sans écran
@@ -565,7 +571,9 @@ Règles suivies pour que plusieurs tickets avancent en même temps sans conflit 
 ## 7. Notifications et arrière-plan
 
 - Canaux : `reminders` (rappels), `streak` (série en danger, importance haute), `recap`, `screen_live`
-  (alertes de temps d'écran, haute), `watch` (notification permanente, basse et silencieuse).
+  (alertes de temps d'écran, haute), `watch` (notification permanente, basse et silencieuse), `focus` (minuteur, haute).
+  Android fige le son et la vibration d'un canal : `focus_sound` et `focus_vibration` se créent le jour où l'un des deux est
+  coupé dans les réglages du minuteur. Les deux coupés, la notification part muette dans `focus`.
 - Les créneaux horaires sont posés en alarmes exactes ; chaque alarme lance `RefreshDay` puis
   `NotificationPlanner`, qui décide s'il y a quelque chose à envoyer, puis pose l'alarme suivante.
 - Un travail périodique WorkManager (15 min) sert de filet : synchro et passage du planificateur.
@@ -590,7 +598,7 @@ Paquet `notif` :
   `QuietHours.check` dit si un début de silence est accepté : de 18 h à 3 h, et jamais l'heure de lever. L'adieu est le
   seul type qui ne se coupe pas (`CONFIGURABLE_KINDS`).
 - `NotificationCenter.typicalDay(état)` donne l'aperçu de la journée type, avec les réglages du moment.
-- `SaimeChannel` liste les cinq canaux, créés au lancement, ceux du service de veille compris.
+- `SaimeChannel` liste les canaux, créés au lancement sauf les deux `onDemand` du minuteur.
 - Le service de veille fournit l'heure du premier déverrouillage avec un `@Binds` vers `FirstUnlockSource`, puis
   rafraîchit la journée. Sans lui, le brief part 45 min après l'heure de lever.
 
@@ -687,7 +695,8 @@ La clé `steps` de `DUMP` liste les mesures de pas d'hier et d'aujourd'hui, avec
   des alarmes de garde (`GUARD`) et des rafraîchissements (`REFRESH`). Le journal du service a le tag `SaimeWatch` ;
   `adb shell setprop log.tag.SaimeWatch DEBUG` y ajoute chaque sonde.
 - `DUMP`, clé `focus` : segment, temps restant, focus du jour au journal. `endsNotSaved` compte les fins passées que personne
-  n'a encore enregistrées : 0 dès que `sync` est passé. `SET_TIME` après la fin d'un segment le fait défiler sans attendre.
+  n'a encore enregistrées : 0 dès que `sync` est passé. Une alarme à moins de 5 s est repoussée par Android : sous cette durée,
+  la fin hors de l'application arrive en retard. `SET_TIME` après la fin d'un segment le fait défiler sans attendre.
 - Une alerte de temps d'écran ne part qu'une fois par jour et par limite : changer de limite pour la revoir.
 - Le système ignore ce décalage : une alarme se pose à l'heure réelle plus `échéance - clock.now()`, jamais à
   l'échéance elle-même.
@@ -714,6 +723,7 @@ La clé `steps` de `DUMP` liste les mesures de pas d'hier et d'aujourd'hui, avec
 - `SaimeTheme { … }` enveloppe chaque écran. Les couleurs et les animations se lisent dans
   `SaimeTheme.colors` et `SaimeTheme.motion`, la typographie et les formes dans `MaterialTheme`, les
   espacements et tailles dans `Spacing`, `Dimens` et `RingSize`. Pas de couleur ni de taille en dur.
+- `SaimeFocusTheme { … }` : la palette de la vue de focus, sombre dans les deux thèmes. Rien d'autre ne s'en sert.
 - Un texte posé sur une couleur vive (vert, corail, soleil) prend `colors.onAccent`, jamais du blanc :
   il serait illisible. Les couleurs d'objectif (`goal.visuals.color`) ne servent pas au texte.
 - Un élément qui a une tranche s'appuie ; un élément sans tranche ne s'appuie pas, sauf les puces et le

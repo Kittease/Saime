@@ -44,8 +44,8 @@ private const val LEAF_ANGLE = 40f
 private const val FULL_TURN = 360f
 private const val TOP_ANGLE = -90f
 
-/** « 24:59 » en Nunito fait 2,6 fois sa hauteur : il occupe ainsi presque toute la largeur de l'anneau. */
-private const val TIME_PART = 0.29f
+/** « 24:59 » en Nunito fait 2,6 fois sa hauteur : il tient ainsi dans l'anneau, sans y toucher. */
+private const val TIME_PART = 0.255f
 
 /**
  * L'anneau du minuteur, qui prend toute la place offerte. Avec une [leaf], c'est une tige qui pousse et fait le tour

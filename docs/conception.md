@@ -348,7 +348,19 @@ Navigation par trois onglets : **Aujourd'hui**, **Parcours**, **Réglages**.
 **Aujourd'hui.** En-tête : flamme et série, gels, niveau et barre d'XP. Mascotte et bulle. Jauge de
 journée (« 3/5 pour valider »), remplacée par une carte en mode pause. Une carte par objectif actif : anneau de
 progression, valeur, cible, série de l'objectif, bouton d'action rapide. Selon le jour, une carte en plus : coffre à
-ouvrir, séance vue par la montre, plan de la semaine. Un tap sur une carte ouvre le détail de l'objectif.
+ouvrir, séance vue par la montre, plan de la semaine. Un tap sur une carte ouvre le détail de l'objectif. Sous la bulle, le
+bouton du minuteur Pomodoro : son nom au repos, le segment et son temps restant sinon.
+
+**Pomodoro.** Le minuteur (§10), ouvert d'un appui depuis Aujourd'hui, sans la barre d'onglets.
+- *Avant de démarrer* : durée du focus, focus terminés aujourd'hui, durées du cycle avec un accès aux réglages, bouton
+  « Démarrer le focus ».
+- *Focus* : plein écran, sombre dans les deux thèmes, écran maintenu allumé. Une tige fait le tour de l'anneau autour du temps
+  restant. Rang du focus, heure de fin, *suspendre*, *passer*, *arrêter* ; ces deux derniers se confirment dans la page.
+- *Pause courte ou longue* : page ordinaire, où la mascotte dort dans l'anneau. Les barres reviennent et l'écran peut
+  s'éteindre.
+- *Suivant à démarrer* : la même page dit ce qui vient de finir et propose la suite.
+
+Revenir en arrière n'arrête rien. Les célébrations attendent que l'on quitte la page.
 
 **Détail d'un objectif.** Saisie complète du jour (et d'hier), courbe des 7 et 30 derniers jours, série,
 record, taux de réussite sur 30 jours. Particularités : suggestions de la montre et étape due (sport),
@@ -359,7 +371,7 @@ livre en cours (lecture), heure de dernière synchro (pas).
 série en cours, record, gels, engagement ; séries par objectif ; badges ; bilans hebdomadaires.
 
 **Réglages.** Objectifs (activation, cibles, seuil de validation), cycle de sport, applications suivies,
-notifications (intensité, heures de silence), rythme (lever, coucher visé), mode pause, état des
+notifications (intensité, heures de silence), rythme (lever, coucher visé), Pomodoro, mode pause, état des
 autorisations et des sources, export / import, à propos.
 
 **Accueil au premier lancement.** Bienvenue et prénom → objectifs et cibles → rythme (lever, coucher) →
@@ -409,7 +421,7 @@ Les deux se mettent à jour après chaque action, chaque synchro et au changemen
 | Vert pousse (principal) | `#4CAF6A` | `#62C47F` |
 | Vert profond (tranche des boutons) | `#2E8B4E` | `#3B9A5B` |
 | Corail (cœur, accents, alerte) | `#FF6B5E` | `#FF8377` |
-| Soleil (série, XP) | `#FFC53D` | `#FFD166` |
+| Soleil (série, XP, pauses du minuteur) | `#FFC53D` | `#FFD166` |
 | Contour doux | `#E8E2D5` | `#2F4337` |
 
 Couleur par objectif : Pas `#4CAF6A`, Temps d'écran `#FF6B5E`, Lecture `#F2A541`, Sport `#FF8A3D`,
@@ -417,6 +429,10 @@ Sommeil `#7B6CF6`, Coucher `#5567D8`, Hydratation `#4DB6F5`.
 
 S'y ajoutent un texte secondaire (`#5A665B` clair, `#A9B5A8` sombre) et une encre foncée (`#14201A`) pour les textes
 posés sur une couleur vive : le blanc y serait illisible.
+
+La vue de focus a sa palette, la même dans les deux thèmes : fond `#060A08`, textes et verts moins lumineux que ceux du thème
+sombre. L'écran y reste allumé longtemps : elle éclaire peu, et toute l'image se décale de quelques points chaque minute pour
+ne pas marquer un écran OLED.
 
 Typographie Nunito (embarquée) ; les widgets, eux, n'ont que la police du système. Cartes à coins de 20 dp, boutons
 de 16 dp avec une tranche de 4 dp qui s'écrase à l'appui, anneaux épais à bouts ronds. Animations à ressort,
@@ -449,6 +465,15 @@ notés dans un journal, pour afficher « 3 focus aujourd'hui » et pouvoir en fa
 - *Arrêter* : abandonne le focus en cours et le cycle. Le prochain départ est un premier focus.
 
 **À la fin d'un segment**, le suivant s'enchaîne ou attend un geste, selon les réglages. Il n'y a pas de délai d'attente.
+
+**Écran allumé** seulement pendant un focus qui tourne, page du minuteur à l'écran. Suspendu, en pause courte ou longue, ou
+ailleurs dans le téléphone, il s'éteint comme d'habitude.
+
+**Notifications.** Elles répondent à un geste de l'utilisateur : ni le budget, ni les heures de silence, ni l'intensité des
+rappels ne s'y appliquent, et elles n'entrent pas dans leur journal.
+- *En cours* : segment, compte à rebours, heure de fin, bouton « Suspendre » ou « Reprendre ». Silencieuse.
+- *Fin d'un segment* : ce qui est fini et ce qui suit, avec un bouton pour le démarrer s'il attend. Son et vibration se règlent
+  séparément. Une fin vieille de plus de 30 minutes ne s'annonce plus.
 
 **Journal.** Chaque focus y entre quand il finit ou qu'il est abandonné : jour, heure de début, durée prévue, durée faite
 (suspensions déduites), terminé ou abandonné. Seuls les focus terminés se comptent. Les pauses n'y sont pas.
