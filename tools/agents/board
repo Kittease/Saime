@@ -70,9 +70,10 @@ elif cmd == "watch":
         except Exception as e:  # le board peut être verrouillé un instant
             print(f"lecture impossible : {e}", file=sys.stderr)
             continue
-        if now != base:
-            new_review = [i for i in now[0] if i not in base[0]]
-            new_blocked = [i for i in now[1] if i not in base[1]]
+        new_review = [i for i in now[0] if i not in base[0]]
+        new_blocked = [i for i in now[1] if i not in base[1]]
+        base = (base[0], base[1])  # la base ne bouge pas : seuls les ajouts comptent
+        if new_review or new_blocked:
             print(f"changement — nouveaux en Review : {new_review} ; nouveaux bloqués : {new_blocked}")
             status(tasks())
             sys.exit(0)
