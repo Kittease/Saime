@@ -3,9 +3,12 @@ package fr.saime.app.ui.celebration
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,11 +33,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import fr.saime.app.R
+import fr.saime.app.ui.theme.Dimens
+import fr.saime.app.ui.theme.PillShape
 import fr.saime.app.ui.theme.SaimeTheme
+import fr.saime.app.ui.theme.Spacing
 import kotlinx.coroutines.delay
 
 private val ChestSize = 220.dp
-private val ContentSize = 76.dp
+private val ContentSize = 84.dp
 
 /** Le dessin tient dans un carré de ce côté. */
 private const val UNIT = 100f
@@ -80,7 +86,11 @@ internal fun TreasureChest(open: Boolean, onOpen: () -> Unit, content: @Composab
                         scaleX = shown
                         scaleY = shown
                         translationY = (1f - opening) * size.height
-                    },
+                    }
+                    // Un fond uni : l'or du contenu se perdrait sur celui du couvercle.
+                    .background(SaimeTheme.colors.surface, PillShape)
+                    .border(Dimens.edge, gold, PillShape)
+                    .padding(Spacing.lg),
             ) { content() }
         }
     }

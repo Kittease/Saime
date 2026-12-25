@@ -189,7 +189,11 @@ private fun StreakFlame(from: Int, to: Int) {
             },
             label = "days",
         ) { shown ->
-            Text(shown.toString(), color = SaimeTheme.colors.onAccent, style = MaterialTheme.typography.displayLarge)
+            Text(
+                shown.toString(),
+                color = if (shown > 0) SaimeTheme.colors.onAccent else SaimeTheme.colors.text,
+                style = MaterialTheme.typography.displayLarge,
+            )
         }
     }
 }
