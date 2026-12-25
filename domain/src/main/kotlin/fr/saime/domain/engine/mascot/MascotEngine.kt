@@ -13,19 +13,13 @@ import fr.saime.domain.model.PlantStage
 import fr.saime.domain.model.Settings
 import java.time.LocalTime
 
-/** Ce que la mascotte montre et dit à un moment donné. */
+/** Ce que la mascotte montre à un moment donné, et de quoi elle peut parler : [MascotSpeech] choisit la réplique. */
 data class MascotState(
     val mood: MascotMood,
     val stage: PlantStage,
     val situation: MascotSituation,
-    val line: MascotLine,
-)
-
-/** Une réplique prête à afficher. */
-data class MascotLine(
-    /** Identifiant stable de la réplique dans le catalogue, quelles que soient les valeurs qu'elle cite. */
-    val id: String,
-    val text: String,
+    val metCount: Int,
+    val values: LineValues,
 )
 
 /** De quoi parle la mascotte. Plus fin que l'humeur : plusieurs situations partagent la même. */
@@ -64,7 +58,7 @@ enum class MascotSituation {
     OUT_OF_REACH,
 }
 
-/** Humeur, stade et réplique de la mascotte (conception §5). */
+/** Humeur, stade et situation de la mascotte (conception §5). */
 object MascotEngine {
     val EVENING: LocalTime = LocalTime.of(18, 0)
     val MORNING_END: LocalTime = LocalTime.of(11, 0)
@@ -72,9 +66,6 @@ object MascotEngine {
     /**
      * @param streak rejeu de la série avec cette même journée [today].
      * @param time heure locale, dans la journée [today].
-     * @param previousLineId réplique à ne pas redire : la dernière montrée avant aujourd'hui dans cette situation,
-     * ou celle affichée quand on en veut une autre. Sans elle, la réplique ne change pas de la journée tant que la
-     * situation reste la même, et diffère de celle de la veille.
      */
     fun state(
         today: DaySummary,
@@ -83,7 +74,6 @@ object MascotEngine {
         level: Int,
         settings: Settings,
         chests: List<Chest> = emptyList(),
-        previousLineId: String? = null,
     ): MascotState {
         val moment = Moment(
             today = today,
@@ -92,19 +82,12 @@ object MascotEngine {
             time = time,
             chestToOpen = chests.any { it.openedOn == null && it.availableOn <= today.date },
         )
-        val situation = moment.situation()
-        val values = LineValues(
-            firstName = settings.firstName,
-            streak = streak.current,
-            metCount = today.metCount,
-            remaining = today.remaining,
-            idea = nextIdea(today.goals),
-        )
         return MascotState(
             mood = moment.mood(),
             stage = XpEngine.stageOf(level),
-            situation = situation,
-            line = MascotLines.pick(situation, today.date, values, previousLineId),
+            situation = moment.situation(),
+            metCount = today.metCount,
+            values = LineValues.of(today, streak, time, settings.firstName),
         )
     }
 
@@ -146,21 +129,6 @@ object MascotEngine {
             else -> MascotSituation.SLOW_START
         }
     }
-
-    /** L'objectif à proposer : le plus avancé, et à égalité le plus vite fait. */
-    private fun nextIdea(goals: List<GoalProgress>): GoalId? {
-        val open = goals.filter { it.status == GoalStatus.PENDING || it.status == GoalStatus.UNKNOWN }
-        return QUICKEST_FIRST.mapNotNull { id -> open.find { it.goal == id } }.maxByOrNull { it.ratio }?.goal
-    }
-
-    private val QUICKEST_FIRST = listOf(
-        GoalId.WATER,
-        GoalId.READING,
-        GoalId.SPORT,
-        GoalId.STEPS,
-        GoalId.SLEEP_DURATION,
-        GoalId.BEDTIME,
-    )
 }
 
 private val DaySummary.remaining: Int get() = (threshold - metCount).coerceAtLeast(0)
@@ -178,7 +146,7 @@ private val StreakResult.lostYesterday: Boolean
  * Vraiment gagné aujourd'hui. Le temps d'écran encore sous sa limite et le sport d'un jour de repos comptent dès
  * minuit sans que rien n'ait été fait : ils ne suffisent pas à consoler d'une série perdue.
  */
-private val GoalProgress.earned: Boolean
+internal val GoalProgress.earned: Boolean
     get() = status == GoalStatus.MET && !(goal == GoalId.SPORT && target <= 0 && value <= 0)
 
 /** Du début du silence à l'heure de lever, que le silence commence avant ou après minuit. */

@@ -1,211 +1,295 @@
 package fr.saime.domain.engine.mascot
 
-import fr.saime.domain.model.GoalId
-import java.time.LocalDate
-
-/** Ce que les répliques peuvent citer. */
-internal class LineValues(
-    firstName: String,
-    streak: Int,
-    metCount: Int,
-    remaining: Int,
-    idea: GoalId?,
-) {
-    /** Valeur de chaque marqueur ; `null` s'il n'y a rien à citer, ce qui écarte les répliques qui l'emploient. */
-    private val byMarker: Map<String, String?> = mapOf(
-        // Le prénom se met en apostrophe, virgule comprise : sans prénom, la phrase reste correcte.
-        "name" to firstName.trim().let { if (it.isEmpty()) "" else ", $it" },
-        "streak" to counted(streak, "jour"),
-        "met" to counted(metCount, "objectif"),
-        "remaining" to counted(remaining, "objectif"),
-        "idea" to idea?.let(::phrase),
-    )
-
-    /** Texte final, ou `null` si une valeur manque. */
-    fun render(template: String): String? {
-        if (MARKER.findAll(template).any { byMarker.getValue(it.groupValues[1]) == null }) return null
-        return template
-            .replace(SPACE_BEFORE_SIGN, NBSP)
-            .replace(MARKER) { byMarker.getValue(it.groupValues[1]).orEmpty() }
-    }
-
-    private fun counted(count: Int, noun: String): String? = when {
-        count <= 0 -> null
-        count == 1 -> "1$NBSP$noun"
-        else -> "$count$NBSP${noun}s"
-    }
-
-    private fun phrase(goal: GoalId): String? = when (goal) {
-        GoalId.WATER -> "un verre d'eau"
-        GoalId.READING -> "un chapitre"
-        GoalId.SPORT -> "la séance du jour"
-        GoalId.STEPS -> "quelques pas"
-        GoalId.SLEEP_DURATION, GoalId.BEDTIME -> "une synchro de la montre"
-        GoalId.SCREEN_TIME -> null
-    }
-
-    private companion object {
-        const val NBSP = "\u00A0"
-        val MARKER = Regex("\\{(\\w+)\\}")
-
-        /** Un signe double ne doit pas se retrouver seul au début d'une ligne de la bulle. */
-        val SPACE_BEFORE_SIGN = Regex(" (?=[!?:;])")
-    }
-}
-
 /**
- * Le catalogue des répliques. Marqueurs : `{name}` (« , Prénom » ou rien), `{streak}` (« 6 jours »), `{met}` et
- * `{remaining}` (« 2 objectifs »), `{idea}` (« un verre d'eau »).
+ * Le catalogue des répliques, écrit selon `docs/ton.md`. Les marqueurs `{…}` sont décrits dans [LineValues] ; une
+ * réplique dont une valeur manque n'est pas proposée.
  *
- * Chaque situation garde au moins deux répliques sans autre marqueur que `{name}` : il y a toujours de quoi dire.
- *
- * Pas d'accord en genre, ni pour l'utilisateur ni pour la mascotte. Éviter 7 répliques par situation : chacune
- * serait attachée à un jour de la semaine.
+ * - Au moins 14 répliques par situation, 20 pour les plus fréquentes, dont 5 sans autre marqueur que `{name}` : il y a
+ *   toujours de quoi dire, et de quoi varier.
+ * - 90 caractères au plus une fois remplies.
+ * - Pas d'accord en genre, ni pour l'utilisateur ni pour la mascotte.
+ * - Une réplique ne promet que ce qui est sûr : un objectif peut être désactivé, une série couverte par un gel.
  */
 internal object MascotLines {
 
-    /**
-     * Les répliques se suivent jour après jour dans l'ordre du catalogue : le choix ne dépend que de la date et de
-     * la situation, et une réplique ne revient qu'une fois toutes les autres passées.
-     */
-    fun pick(situation: MascotSituation, date: LocalDate, values: LineValues, previousId: String?): MascotLine {
-        val lines = catalog.getValue(situation).mapIndexedNotNull { index, template ->
-            values.render(template)?.let { MascotLine("${situation.name.lowercase()}_${index + 1}", it) }
+    /** Les répliques de [situation] que [values] permet de dire, dans l'ordre du catalogue. */
+    fun of(situation: MascotSituation, values: LineValues): List<MascotLine> =
+        ids(situation).zip(catalog.getValue(situation)).mapNotNull { (id, template) ->
+            values.render(template)?.let { MascotLine(id, it) }
         }
-        val index = Math.floorMod(date.toEpochDay(), lines.size)
-        return lines[index].takeIf { it.id != previousId } ?: lines[(index + 1) % lines.size]
-    }
+
+    fun ids(situation: MascotSituation): List<String> =
+        List(catalog.getValue(situation).size) { "${situation.name.lowercase()}_${it + 1}" }
 
     val catalog: Map<MascotSituation, List<String>> = mapOf(
+        // Du coucher au lever : une réplique sans condition doit rester vraie à 23 h comme à 6 h.
         MascotSituation.NIGHT to listOf(
-            "Chut. Je pousse en dormant.",
-            "Zzz… Encore cinq minutes. Ou huit heures.",
-            "Je dors{name}. Tu devrais essayer, c'est très bien.",
-            "La nuit, les plantes grandissent et les humains récupèrent. Au lit ?",
-            "J'ai replié ma feuille. L'écran a le droit de se reposer aussi.",
-            "Je rêve d'un grand jardin. Tu y es{name}, et tu arroses.",
-            "Mode nuit. Je ne réponds plus, sauf en cas de soleil.",
-            "Doucement{name}, je dors. On se retrouve au soleil.",
+            "Zzz.",
+            "Chut{name}. Tout le monde dort.",
+            "Pas de rappel avant ton heure de lever.",
+            "Rien d'urgent ici{name}. Tu peux reposer le téléphone.",
+            "À cette heure-ci, le mieux à faire, c'est dormir.",
+            "Tout est enregistré. Tu peux fermer l'application.",
+            "Tu regardes l'heure, ou tu n'arrives pas à dormir ?",
+            "Cinq minutes d'écran, puis on éteint.",
+            "Les pas et les chapitres attendront qu'il fasse jour.",
+            "Je dors. Toi aussi, normalement.",
+            "Il est tard{name}. À demain.{evening}",
+            "Bonne nuit{name}.{evening}",
+            "On refait le point demain matin.{evening}",
+            "Le téléphone en charge dans une autre pièce, ça aide à dormir.{evening}",
+            "Il manque {remaining} pour valider. La journée finit à minuit.{evening}",
+            "La journée est validée. Tu peux dormir.{validated}{evening}",
+            "Il est encore tôt{name}. Rien ne presse.{early}",
+            "Déjà debout ? La journée commence à peine.{early}",
+            "Tu as de l'avance sur ton heure de lever.{early}",
+            "Encore un peu de calme avant la journée.{early}",
         ),
         MascotSituation.PAUSED to listOf(
-            "Mode pause. Je fais la sieste au soleil, viens donc.",
-            "Rien à valider aujourd'hui{name}. Je garde la série au chaud.",
-            "On souffle. Même les jardins ont une saison de repos.",
-            "La série ne bouge pas, moi non plus. Prends ton temps.",
-            "Repose-toi{name}. Je t'attends, bien au chaud dans mon pot.",
-            "Aujourd'hui, je pousse sans me presser. Fais pareil.",
-            "Pas de compte à rendre pendant la pause. Je regarde passer les nuages.",
-            "Tu reprends quand tu veux{name}. Une racine, ça sait attendre.",
+            "En pause. Rien à valider aujourd'hui.",
+            "Ta série ne bouge pas pendant la pause.",
+            "Repose-toi{name}.",
+            "Aucun rappel ne partira pendant la pause.",
+            "Tu reprends quand tu veux{name}.",
+            "Ta série reste à {streak}.",
+            "C'est {day} et tu n'as rien à faire.",
+            "Vacances ou gros rhume, la série est gardée.",
+            "Tu peux fermer l'application, il ne se passe rien ici.",
+            "Pour reprendre, le bouton est juste en dessous.",
+            "Rien à noter aujourd'hui.",
+            "Les jours de pause ne comptent ni en bien ni en mal.",
+            "Un {day} sans objectif.",
+            "Bonne pause{name}.",
+            "Je reste près de la fenêtre. Toi, fais ce que tu veux.",
+            "La pause continue. Tes données sont toujours là.",
         ),
         MascotSituation.MORNING to listOf(
-            "Bonjour{name} ! On fait pousser quoi aujourd'hui ?",
-            "J'ai pris le soleil, à toi de jouer. On commence par {idea} ?",
-            "Nouvelle journée, terre toute fraîche. J'ai déjà les racines qui frétillent.",
-            "Salut{name}. Je m'étire une feuille et je te suis.",
-            "Encore {remaining} et la journée est dans le pot.",
-            "Je ne suis pas du matin, mais pour {idea}, je veux bien faire un effort.",
-            "Un petit effort de ta part, et c'est moi qui grandis. Avoue, c'est rentable.",
-            "Aujourd'hui, je vise le soleil. Toi, vise encore {remaining}.",
+            "Bonjour{name}. On commence par {idea} ?",
+            "Bien dormi{name} ?",
+            "Salut{name}. Rien d'urgent pour l'instant.",
+            "Un café, puis {idea}.",
+            "La journée commence. Tu as le temps.",
+            "On est {day}. Il faut encore {remaining} pour valider.",
+            "Tu commences par quoi aujourd'hui ?",
+            "Le petit-déjeuner d'abord. Les objectifs ensuite.",
+            "Pas besoin de tout faire avant midi.",
+            "Le matin, c'est calme. Un bon moment pour {idea}.",
+            "Déjà {met}, et la matinée n'est pas finie.",
+            "Plus de {steps} ce matin. Tu as raté ton bus ?",
+            "{done}, c'est déjà fait. Il n'est même pas 11 h.",
+            "C'est le week-end. Tu peux prendre ton temps.{weekend}",
+            "Le {day}, la journée se valide aussi en pyjama.{weekend}",
+            "Bonjour{name}. Ta série est de {streak}.",
+            "Encore {remaining} pour valider, et tu as jusqu'à minuit.",
+            "Si tu as cinq minutes, pense à {idea}.",
+            "Avec {idea} avant midi, tu prends de l'avance.",
+            "Je me réveille aussi. Laisse-moi deux minutes.",
+            "Aujourd'hui, ta série peut passer à {next}.",
+            "Le plus avancé ce matin, c'est {closest}.",
+            "Ma feuille est tournée vers la fenêtre. Bonjour{name}.",
+            "Bonjour{name}. Il fait quel temps chez toi ?",
         ),
         MascotSituation.SLOW_START to listOf(
-            "C'est calme par ici. On s'y met avec {idea} ?",
-            "Je ne juge pas{name}. Je suis une plante, j'attends.",
-            "Encore {remaining} pour valider. J'ai vu pire : j'ai connu l'hiver.",
-            "Il n'est pas trop tard pour faire pousser quelque chose.",
-            "Un petit objectif, et je te montre ma feuille la plus joyeuse.",
-            "Je compte les nuages en t'attendant. J'en suis à beaucoup.",
-            "On démarre en douceur{name} ? Par exemple avec {idea}.",
-            "Psst. Une journée, ça se remplit un objectif à la fois.",
+            "{met} sur {threshold} pour l'instant.",
+            "Il manque {remaining} pour valider la journée.",
+            "{hour} passées. Il manque encore {remaining}.",
+            "Tu peux commencer par {idea}.",
+            "Le plus simple maintenant, c'est {idea}.",
+            "Journée chargée{name} ? Ça arrive.",
+            "Le plus proche du but, c'est {closest}.",
+            "Il reste plus de {left} avant minuit.",
+            "Encore {remaining}, et plus de {left} devant toi.",
+            "Même sans valider, chaque objectif donne de l'XP.",
+            "Si tu sors, prends le chemin le plus long.",
+            "Plus de {steps} au compteur.",
+            "C'est fait pour {done}. Il manque encore {remaining}.",
+            "Le {day}, ça démarre parfois lentement.",
+            "Choisis le plus facile et commence par là.",
+            "Tu fais une pause ? C'est le moment pour {idea}.",
+            "Un verre bu, un chapitre lu ? Pense à les noter.",
+            "Tu as dix minutes ? Alors {idea}.",
+            "La soirée n'est pas finie. Tu as le temps pour {idea}.{evening}",
+            "Je n'ai pas bougé depuis ce matin, mais moi je suis une plante.",
+            "Rien n'est joué{name}. Commence quand tu veux.",
+            "Je n'ai pas grand-chose à noter pour l'instant.",
         ),
         MascotSituation.MIDWAY to listOf(
-            "On a bien poussé. Encore {remaining} et la journée est validée.",
-            "Je commence à sentir le soleil. On continue avec {idea} ?",
-            "Déjà {met} au vert. Et le vert, c'est ma couleur.",
-            "Le plus dur est fait. Enfin, c'est ce que je me raconte.",
-            "Joli rythme{name}. Mes voisines de rebord de fenêtre sont jalouses.",
-            "Encore {remaining}. Je ne dis rien, mais je regarde.",
-            "Question d'une plante curieuse : {idea}, c'est pour quand ?",
-            "Ça bourgeonne, ça bourgeonne. Ne me laisse pas en bouton.",
+            "{met} sur {threshold}. Ça avance.",
+            "La moitié est faite. Il manque {remaining}.",
+            "Encore {remaining} et la journée est validée.",
+            "C'est fait pour {done}. Ensuite, {idea} ?",
+            "Encore {remaining}. Le plus avancé, c'est {closest}.",
+            "{hour} passées, et déjà {met}.",
+            "Tu avances bien{name}.",
+            "Plus de {steps} aujourd'hui. Tes chaussures ont travaillé.",
+            "Bon rythme pour un {day}.",
+            "Souffle dix minutes, puis {idea}.",
+            "Il reste plus de {left} pour {remaining}.",
+            "Tu as jusqu'à minuit pour le reste.",
+            "{done}, c'est fait. Je l'ai bien noté.",
+            "Tu cases {idea} à quel moment ?",
+            "Ta série est de {streak}. Encore {remaining} pour la prolonger.",
+            "Pas mal du tout{name}.",
+            "Si tu rentres à pied, ça fera des pas en plus.",
+            "Tu peux garder {idea} pour plus tard.",
+            "{met}, c'est noté.",
+            "Même le week-end, tu avances.{weekend}",
+            "Il te reste la soirée pour {remaining}.{evening}",
+            "Ma feuille n'a pas bougé. Toi, tu en es à {met}.",
+            "Ça roule{name}.",
+            "Tu as déjà fait la moitié. Prends ton temps pour la suite.",
         ),
         MascotSituation.ALMOST_VALIDATED to listOf(
-            "Plus qu'un objectif. Je sens déjà la photosynthèse.",
-            "Un dernier effort{name} : encore un objectif et c'est validé.",
-            "Si près du but, je propose {idea}.",
-            "Un seul petit objectif nous sépare du soleil.",
-            "On y est à un objectif près. Ce serait dommage de faire demi-tour.",
-            "Je tends une feuille vers la ligne d'arrivée. Tu pousses ?",
-            "Il en manque un. Un seul. Je dis ça, je ne dis rien.",
-            "Allez{name}, le dernier. J'ai déjà préparé ma pose de victoire.",
+            "Plus qu'un. Tu peux finir avec {idea}.",
+            "Encore un objectif et la journée est validée.",
+            "Il en manque un. Le plus avancé, c'est {closest}.",
+            "{met} sur {threshold}. Tu y es presque.",
+            "Il manque un objectif, et il reste plus de {left}.",
+            "C'est fait pour {done}. Encore un et c'est bon.",
+            "Encore un objectif et ta série passe à {next}.",
+            "Un dernier objectif. Tu choisis lequel.",
+            "Plus qu'un objectif pour ce {day}.",
+            "Tu finis avec quoi ? Je propose {idea}.",
+            "Tu as jusqu'à minuit pour le dernier.",
+            "Ça se joue à un objectif.",
+            "Allez{name}, encore un.",
+            "Il n'en manque qu'un, et la matinée n'est pas finie.{early}",
+            "Un dernier objectif ce soir, et la journée est validée.{evening}",
+            "Plus qu'un objectif{name}. Je regarde depuis ma fenêtre.",
         ),
         MascotSituation.VALIDATED to listOf(
-            "Journée validée ! Même les tournesols se retournent sur moi.",
-            "C'est dans le pot{name} ! Notre série : {streak}.",
-            "Validé. Je rayonne, et c'est un peu grâce à toi. Beaucoup, même.",
-            "Bravo{name} ! Le reste, c'est du bonus. J'aime bien les bonus.",
-            "{streak} de série. À ce rythme, il va me falloir un plus grand pot.",
-            "Journée gagnée. Tu peux souffler, moi je prends le soleil.",
-            "C'est validé. Je fais semblant de rester calme.",
-            "Merci pour l'arrosage{name}. La journée est à nous.",
+            "Validé. Le reste de la journée est à toi.",
+            "Journée validée{name}. Bien joué.",
+            "C'est validé. Série de {streak}.",
+            "{day}, validé.",
+            "{met} aujourd'hui. C'est validé.",
+            "{hour} passées, et c'est déjà validé.",
+            "Plus rien d'obligatoire aujourd'hui.",
+            "C'est validé. Tu peux t'arrêter là.",
+            "Si tu veux continuer, il y a encore {idea}.",
+            "Une journée parfaite, c'est encore {perfect}. Pas obligatoire.",
+            "Plus de {steps} et une journée validée. Tu peux t'asseoir.",
+            "C'est fait pour {done}, et la journée est validée.",
+            "C'est bon pour aujourd'hui.",
+            "Journée validée. Bonne soirée{name}.{evening}",
+            "C'est déjà validé, et il n'est même pas 11 h.{early}",
+            "Bravo{name} !",
+            "Validé un {day}. Tu peux traîner.{weekend}",
+            "Tu peux ranger le téléphone, c'est validé.",
+            "Il reste {idea}, si tu t'ennuies.",
+            "Je n'ai plus rien à te demander aujourd'hui.",
+            "Objectif atteint{name}. Le reste, c'est en plus.",
+            "C'est validé. Je retourne à ma fenêtre.",
+            "La journée est validée. Fais ce que tu veux.",
+            "Le compte y est{name}. Bien joué.",
         ),
         MascotSituation.PERFECT to listOf(
-            "Journée parfaite ! Je n'ai pas assez de feuilles pour applaudir.",
-            "Tout est au vert{name}. Et le vert, je m'y connais.",
-            "Sans faute ! Je vais en parler aux cactus, ils ne me croiront pas.",
-            "Tout est coché. J'en ai la feuille en cœur qui bat.",
-            "Parfait, de la racine à la feuille. Un coffre devrait pousser cette nuit.",
-            "Rien à redire{name}. J'ai cherché, pourtant.",
-            "Journée parfaite, et {streak} de série. Je frôle l'insolation.",
-            "On encadre cette journée{name} ? Je connais un mur bien exposé.",
+            "Tous les objectifs sont faits{name}.",
+            "Journée parfaite. Il ne reste rien à faire.",
+            "Tout est fait. Tu auras un coffre demain matin.",
+            "Journée parfaite, et une série de {streak}.",
+            "J'ai vérifié deux fois, tout y est.",
+            "Tout est coché{name}.",
+            "Un {day} parfait.",
+            "Plus de {steps}, et tout le reste avec.",
+            "Carton plein{name} !",
+            "C'est complet. Tu peux te reposer.",
+            "Tout est fait. Bonne soirée{name}.{evening}",
+            "Plus rien sur la liste{name}. C'est rare.",
+            "Journée parfaite. Bien joué{name}.",
+            "Tout est vert aujourd'hui. Moi aussi, mais c'est tous les jours.",
+            "Sacrée journée. Bien joué{name}.",
+            "Le coffre s'ouvre demain. D'ici là, rien à faire.",
+            "J'ai cherché ce qui manquait. Il ne manque rien.",
         ),
         MascotSituation.STREAK_IN_DANGER to listOf(
-            "Notre série de {streak} tient à {remaining}. Moi, je tiens à elle.",
-            "Je pique un peu du nez. Encore {remaining} avant minuit ?",
-            "{streak} de série, et je me fane un peu. On s'y remet avec {idea} ?",
-            "La nuit arrive{name}. Il manque {remaining} pour sauver la série.",
-            "Je ne veux pas t'inquiéter, mais regarde ma feuille : elle penche.",
-            "On n'a pas tenu {streak} pour s'arrêter là, si ?",
-            "Il est encore temps{name}. Plus que {remaining}, et je me redresse d'un coup.",
-            "Message d'une plante inquiète : la série ne va pas se sauver toute seule.",
+            "Série de {streak}. Il manque {remaining} avant minuit.",
+            "Il reste plus de {left} pour garder ta série de {streak}.",
+            "Encore {remaining} ce soir et la série continue.",
+            "{hour} passées. Il manque {remaining} pour la série.",
+            "Le plus avancé, c'est {closest}. Commence par là.",
+            "Tu as {freezes} en réserve, si ce soir c'est trop juste.",
+            "Il est encore temps{name}. La journée finit à minuit.",
+            "C'est jouable{name}. Encore {remaining}.",
+            "Ta série de {streak} se joue ce soir.",
+            "Il te faut {remaining}. Commence par {idea}.",
+            "Tu as tout noté{name} ? La journée n'est pas encore validée.",
+            "{done}, c'est fait. Il te faut {remaining} de plus.",
+            "Encore {remaining} et ta série passe à {next}.",
+            "Rien n'est perdu{name}. Tu as jusqu'à minuit.",
+            "La journée n'est pas encore validée, mais c'est possible.",
+            "Un verre bu, un chapitre lu ? Note-les avant minuit.",
         ),
         MascotSituation.AFTER_BREAK to listOf(
-            "La série est tombée. Moi, je suis toujours là. On replante ?",
-            "Hier, ça n'a pas pris. Ça arrive dans les plus beaux jardins.",
-            "J'ai perdu une feuille, pas mes racines. Un objectif et je me redresse.",
-            "On repart de la graine{name}. Ça tombe bien, c'est mon rayon.",
-            "Un premier objectif aujourd'hui, et je relève la tête. Promis.",
-            "Aucun reproche{name}. Juste une plante qui a un peu soif.",
-            "Les séries, ça repousse. Je parle en connaissance de cause.",
-            "Aujourd'hui, l'XP compte double. Avoue que ça console.",
+            "La série est repartie de zéro. Ça arrive.",
+            "L'XP compte double aujourd'hui{name}.",
+            "Il faut {remaining} pour lancer une nouvelle série.",
+            "Aujourd'hui, chaque objectif rapporte le double d'XP.",
+            "Commence par {idea}. Le reste viendra après.",
+            "Tes badges et ton niveau n'ont pas bougé.",
+            "Ton record est gardé. La série, on la refait.",
+            "Une journée ratée, ce n'est pas grave.",
+            "Hier, c'est passé{name}. On s'occupe d'aujourd'hui.",
+            "Un premier objectif, et c'est reparti.",
+            "Pas besoin de rattraper hier. Aujourd'hui suffit.",
+            "Une série peut très bien commencer un {day}.",
+            "Avec {repair} aujourd'hui, tu retrouves ta série de {lost}.",
+            "Salut{name}. Nouvelle journée, et l'XP double.",
+            "Il te reste plus de {left} pour relancer une série.",
         ),
         MascotSituation.CHEST_TO_OPEN to listOf(
-            "Un coffre t'attend{name}. Je n'ai pas regardé dedans. Presque pas.",
-            "J'ai trouvé un coffre entre mes racines. Tu l'ouvres ?",
-            "Il y a un coffre à ouvrir. Je n'ai pas de mains, je compte sur toi.",
-            "Une journée parfaite, un coffre. C'est la règle, et j'aime cette règle.",
-            "Toc toc{name}. C'est ton coffre. Enfin, c'est moi, mais j'ai le coffre.",
-            "Ce coffre me fait de l'ombre. Tu veux bien l'ouvrir ?",
-            "J'ai gardé ton coffre toute la nuit. Je n'ai dormi que d'une feuille.",
-            "XP ou gel ? Ouvre le coffre, qu'on en ait le cœur net.",
+            "Tu as un coffre à ouvrir{name}.",
+            "Il y a un coffre à ouvrir, un peu plus bas.",
+            "Ton coffre contient de l'XP ou un gel.",
+            "Tu l'ouvres maintenant, ce coffre, ou plus tard ?",
+            "Ouvre le coffre, puis {idea}.",
+            "Un coffre à ouvrir, puis {remaining} pour valider.",
+            "Je ne sais pas ce qu'il y a dans le coffre.",
+            "Le coffre ne disparaît pas. Ouvre-le quand tu veux.",
+            "Il reste un coffre fermé.",
+            "Commence par le coffre, c'est le plus facile.",
+            "Un gel dans le coffre, ce serait pratique.",
+            "Une journée parfaite donne un coffre. Voilà le tien.",
+            "N'oublie pas ton coffre{name}.",
+            "Un coffre un {day} matin, c'est un bon début.{early}",
+            "Le coffre est là depuis ta journée parfaite.",
+            "Je parie sur de l'XP. Ouvre le coffre, on verra.",
         ),
         MascotSituation.COMEBACK to listOf(
-            "Retour gagnant{name} : aujourd'hui, l'XP compte double.",
-            "XP doublé toute la journée. C'est le moment d'en profiter, non ?",
-            "Hier est au compost. Aujourd'hui, tout compte double.",
-            "Te revoilà{name} ! J'ai doublé l'XP pour fêter ça.",
-            "On remonte la pente, et chaque objectif vaut double. Joli raccourci.",
-            "XP double aujourd'hui. Et si on en profitait avec {idea} ?",
-            "Après la pluie, l'XP double. C'est de la botanique.",
-            "Ça repousse ! Et avec double dose d'XP, ça repousse vite.",
+            "Aujourd'hui, l'XP compte double{name}.",
+            "XP double jusqu'à minuit.",
+            "Chaque objectif rapporte le double aujourd'hui.",
+            "Bon jour pour {idea}. L'XP compte double.",
+            "L'XP compte double. Encore {remaining} pour valider.",
+            "C'est fait pour {done}, et ça compte double.",
+            "Il reste plus de {left} d'XP double.",
+            "Retour gagnant{name}. L'XP est doublé aujourd'hui.",
+            "Hier n'a pas été validé. L'XP est doublé pour compenser.",
+            "Si tu veux gagner un niveau, c'est le bon jour.",
+            "L'XP double, c'est seulement aujourd'hui.",
+            "Le prochain objectif rapporte double.",
+            "C'est {day}, et l'XP compte double.",
+            "Te revoilà{name}. L'XP compte double aujourd'hui.",
+            "Le plus avancé, c'est {closest}, et ça compte double.",
+            "Ta série de {lost} se rattrape aujourd'hui, avec {repair} atteints.",
         ),
         MascotSituation.OUT_OF_REACH to listOf(
-            "La journée ne sera pas validée, mais chaque objectif rapporte de l'XP.",
-            "On ne validera pas aujourd'hui. On peut quand même finir en beauté.",
-            "Ce n'est pas notre jour{name}. Demain, on replante.",
-            "Même une petite pousse compte. Ce qui est fait aujourd'hui est fait.",
-            "Certains jours, on pousse moins. Les racines, elles, continuent.",
-            "Pas de validation aujourd'hui, mais je ne boude pas. Enfin, pas longtemps.",
-            "Le seuil est trop loin aujourd'hui. Un objectif pour le plaisir ?",
-            "Pas de panique{name}. Un jour sans n'a jamais déraciné personne.",
+            "La journée ne sera pas validée, mais les objectifs donnent encore de l'XP.",
+            "Pas de validation aujourd'hui{name}. Demain, ça repart.",
+            "C'est raté pour aujourd'hui. Ce n'est pas grave.",
+            "Il reste {idea}, pour l'XP.",
+            "Le seuil est trop loin aujourd'hui. Fais ce qui te plaît.",
+            "Tu as {freezes} en réserve pour couvrir ta série.",
+            "{met} aujourd'hui, ça compte quand même pour ton niveau.",
+            "Il y a des jours comme ça.",
+            "Ce {day} ne sera pas validé. Il y en aura d'autres.",
+            "Le plus avancé, c'est {closest}. Ça rapporte toujours de l'XP.",
+            "Rien à rattraper ce soir. Repose-toi.{evening}",
+            "C'est fait pour {done}. Ça, c'est gagné.",
+            "Plus de {steps} aujourd'hui, c'est déjà bien.",
+            "Journée moyenne{name}. Ça arrive à tout le monde.",
+            "Pas la peine de courir après le seuil aujourd'hui.",
+            "Chaque objectif garde sa propre série. Elles comptent encore.",
         ),
     )
 }

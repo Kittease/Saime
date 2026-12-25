@@ -20,9 +20,9 @@ import fr.saime.domain.model.Settings
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlin.test.Test
-import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 
 class MascotEngineTest {
     private val date = LocalDate.of(2026, 12, 25)
@@ -83,8 +83,7 @@ class MascotEngineTest {
         settings: Settings = Settings(),
         chests: List<Chest> = emptyList(),
         level: Int = 1,
-        previous: String? = null,
-    ) = MascotEngine.state(today, streak(today, *history), time, level, settings, chests, previous)
+    ) = MascotEngine.state(today, streak(today, *history), time, level, settings, chests)
 
     private fun MascotState.assert(mood: MascotMood, situation: MascotSituation) =
         assertEquals(mood to situation, this.mood to this.situation)
@@ -259,51 +258,94 @@ class MascotEngineTest {
         assertEquals(MascotSituation.SLOW_START, state(day(goals, threshold = 4), at(14)).situation)
     }
 
-    // --- Réplique ---
+    // --- Valeurs citées ---
+
+    private fun MascotState.fill(template: String): String? = values.render(template)?.replace('\u00A0', ' ')
 
     @Test
-    fun `la réplique cite le prénom, la série et ce qu'il reste à faire`() {
-        val texts = (0L..20L).map { shift ->
-            val today = today(3).copy(date = date.plusDays(shift))
-            val past = List(6) { today(5).copy(date = today.date.minusDays(6L - it), closed = true) }
-            MascotEngine.state(
-                today, StreakEngine.replay(past, today), at(19), level = 1, Settings(firstName = "Camille"),
-            ).line.text
-        }
-        assertContains(texts, "Notre série de 6\u00A0jours tient à 2\u00A0objectifs. Moi, je tiens à elle.")
-        assertContains(texts, "La nuit arrive, Camille. Il manque 2\u00A0objectifs pour sauver la série.")
+    fun `les valeurs citées décrivent la journée`() {
+        val state = state(today(3), at(19, 20), 5, 5, 5, 5, 5, 5, settings = Settings(firstName = "Camille"))
+        assertEquals(
+            "Bonjour, Camille. 6 jours, puis 7 jours. 3 objectifs sur 5, il manque 2 objectifs.",
+            state.fill("Bonjour{name}. {streak}, puis {next}. {met} sur {threshold}, il manque {remaining}."),
+        )
+        assertEquals("Vendredi, 19 h, plus de 4 h, 4 objectifs", state.fill("{day}, {hour}, plus de {left}, {perfect}"))
     }
 
     @Test
     fun `elle propose l'objectif le plus avancé, à égalité le plus vite fait, jamais une nuit passée`() {
-        fun idea(vararg goals: GoalProgress): String {
-            val today = day(goals.toList(), threshold = goals.count { it.status != MISSED })
-            val states = (0L..7L).map { state(today.copy(date = date.plusDays(it)), at(14)) }
-            return states.single { it.line.id == "slow_start_1" }.line.text
-        }
+        fun idea(vararg goals: GoalProgress): String? =
+            state(day(goals.toList(), threshold = goals.count { it.status != MISSED }), at(14)).fill("{idea}")
+
         val screen = goal(GoalId.SCREEN_TIME, UNKNOWN)
         val water = goal(GoalId.WATER, PENDING)
         val steps = goal(GoalId.STEPS, PENDING, ratio = 0.8f)
-        assertContains(idea(screen, goal(GoalId.READING, PENDING), water), "un verre d'eau")
-        assertContains(idea(screen, steps, water), "quelques pas")
-        assertContains(idea(screen, goal(GoalId.SLEEP_DURATION, MISSED, ratio = 0.9f), water), "un verre d'eau")
-        assertContains(idea(screen, goal(GoalId.SLEEP_DURATION, UNKNOWN), goal(GoalId.SPORT, PENDING)), "la séance du jour")
-        assertContains(idea(screen, goal(GoalId.SLEEP_DURATION, UNKNOWN)), "une synchro de la montre")
+        assertEquals("Un verre d'eau", idea(screen, goal(GoalId.READING, PENDING), water))
+        assertEquals("Quelques pas", idea(screen, steps, water))
+        assertEquals("Un verre d'eau", idea(screen, goal(GoalId.SLEEP_DURATION, MISSED, ratio = 0.9f), water))
+        assertEquals("La séance du jour", idea(screen, goal(GoalId.SLEEP_DURATION, UNKNOWN), goal(GoalId.SPORT, PENDING)))
+        assertEquals("Une synchro de la montre", idea(screen, goal(GoalId.SLEEP_DURATION, UNKNOWN)))
+        assertNull(idea(screen))
     }
 
     @Test
-    fun `mêmes entrées, même réplique, qui tient toute la journée`() {
-        val first = state(today(3), at(12), 5)
-        assertEquals(first, state(today(3), at(12), 5))
-        assertEquals(first, state(today(3), at(17), 5))
+    fun `le plus avancé ne se cite qu'une fois commencé`() {
+        val reading = goal(GoalId.READING, PENDING)
+        assertNull(state(day(listOf(reading)), at(14)).fill("{closest}"))
+        val steps = goal(GoalId.STEPS, PENDING, ratio = 0.3f)
+        assertEquals("Les pas", state(day(listOf(reading, steps)), at(14)).fill("{closest}"))
     }
 
     @Test
-    fun `la réplique précédente n'est pas redite`() {
-        val first = state(today(3), at(12), 5)
-        val second = state(today(3), at(12), 5, previous = first.line.id)
-        assertEquals(first.situation, second.situation)
-        assertNotEquals(first.line, second.line)
+    fun `un objectif réussi ne se cite que s'il a été gagné aujourd'hui`() {
+        val free = listOf(goal(GoalId.SCREEN_TIME, ON_TRACK), goal(GoalId.SPORT, MET, target = 0.0), goal(GoalId.BEDTIME, MET))
+        assertNull(state(day(free), at(14)).fill("{done}"))
+        assertEquals("L'eau", state(day(free + goal(GoalId.WATER, MET)), at(14)).fill("{done}"))
+    }
+
+    @Test
+    fun `les pas s'arrondissent en dessous, et se taisent sous 1 000`() {
+        fun steps(value: Double) = state(day(listOf(goal(GoalId.STEPS, PENDING, value = value))), at(14)).fill("{steps}")
+        assertNull(steps(999.0))
+        assertEquals("1 000 pas", steps(1_000.0))
+        assertEquals("12 000 pas", steps(12_990.0))
+    }
+
+    @Test
+    fun `une journée parfaite devenue impossible ne se propose pas`() {
+        assertEquals("2 objectifs", state(today(5), at(14)).fill("{perfect}"))
+        assertNull(state(today(5, missed = 1), at(14)).fill("{perfect}"))
+        assertNull(state(today(7), at(14)).fill("{perfect}"))
+    }
+
+    @Test
+    fun `le gel et la réparation ne se citent que s'ils existent`() {
+        assertEquals("1 gel", state(today(1), at(19), 5).fill("{freezes}"))
+        assertNull(state(today(1), at(19)).fill("{freezes}"))
+        assertNull(state(today(1), at(19), 5).fill("{repair}"))
+        val broken = state(today(1), at(14), 5, 5, 0, 0)
+        assertEquals("6 objectifs pour 2 jours", broken.fill("{repair} pour {lost}"))
+        assertNull(broken.fill("{freezes}"))
+    }
+
+    @Test
+    fun `certaines répliques sont réservées à un moment`() {
+        fun moments(time: LocalTime, date: LocalDate = this.date) = state(today(0).copy(date = date), time).let { state ->
+            listOf("{early}", "{evening}", "{weekend}").filter { state.fill(it) != null }
+        }
+        assertEquals(emptyList(), moments(at(3, 59)))
+        assertEquals(listOf("{early}"), moments(at(4)))
+        assertEquals(listOf("{early}"), moments(at(10, 59)))
+        assertEquals(emptyList(), moments(at(11)))
+        assertEquals(listOf("{evening}"), moments(at(18)))
+        assertEquals(listOf("{weekend}"), moments(at(14), LocalDate.of(2026, 12, 26)))
+    }
+
+    @Test
+    fun `la nuit, elle ne réclame rien pendant une pause`() {
+        assertEquals("2 objectifs", state(today(3), at(23)).fill("{remaining}"))
+        assertNull(state(today(3, paused = true), at(23)).fill("{remaining}"))
+        assertNull(state(today(5, paused = true), at(23)).fill("{validated}"))
     }
 
     private companion object {

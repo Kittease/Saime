@@ -44,7 +44,7 @@ data class RefreshResult(
     val totalXp: Int,
     val level: LevelProgress,
     val badges: BadgeResult,
-    /** Humeur et réplique au moment du rafraîchissement : elles changent aussi avec l'heure. */
+    /** Humeur et situation au moment du rafraîchissement : elles changent aussi avec l'heure. */
     val mascot: MascotState,
     /** L'état enregistré, célébrations en attente comprises. */
     val player: PlayerState,
