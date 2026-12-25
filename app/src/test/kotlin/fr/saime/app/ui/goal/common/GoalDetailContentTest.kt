@@ -1,0 +1,134 @@
+package fr.saime.app.ui.goal.common
+
+import android.content.Context
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.saime.app.ui.theme.SaimeTheme
+import fr.saime.domain.engine.history.GoalDay
+import fr.saime.domain.engine.history.GoalDayResult
+import fr.saime.domain.engine.history.GoalHistory
+import fr.saime.domain.engine.streak.GoalStreak
+import fr.saime.domain.model.GoalId
+import fr.saime.domain.model.GoalProgress
+import fr.saime.domain.model.GoalStatus
+import java.time.LocalDate
+import kotlin.test.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "fr")
+class GoalDetailContentTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val today = LocalDate.of(2026, 12, 25)
+    private val resources = ApplicationProvider.getApplicationContext<Context>().resources
+
+    private fun water(daysAgo: Long, ml: Int, result: GoalDayResult) = GoalDay(
+        today.minusDays(daysAgo),
+        result,
+        GoalProgress(
+            GoalId.WATER,
+            if (result == GoalDayResult.REACHED) GoalStatus.MET else GoalStatus.MISSED,
+            value = ml.toDouble(),
+            target = 2_000.0,
+            ratio = ml / 2_000f,
+            halfDone = false,
+        ),
+    )
+
+    private fun untracked(daysAgo: Long) = GoalDay(today.minusDays(daysAgo), GoalDayResult.NO_DATA, progress = null)
+
+    private fun state(vararg days: GoalDay, streak: GoalStreak = GoalStreak(0, 12, 0.633f)) = GoalDetailState(
+        GoalHistory(GoalId.WATER, days.toList()),
+        streak,
+        ChartRange.WEEK,
+        day = days.last(),
+        chartDay = days.last(),
+    )
+
+    private fun show(initial: GoalDetailState) = compose.setContent {
+        var state by remember { mutableStateOf(initial) }
+        SaimeTheme {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                GoalDetailContent(
+                    state,
+                    onEditYesterday = {},
+                    onShowRange = {},
+                    onShowDay = { date -> state = state.copy(chartDay = state.history.day(date)!!) },
+                    input = { Text("saisie du ${it.date}") },
+                    extra = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `une série à zéro est accompagnée du record et du taux`() {
+        show(state(untracked(1), water(0, 1_000, GoalDayResult.OPEN)))
+        listOf("Série", "0", "Record", "12", "Réussite", "63 %").forEach {
+            compose.onNodeWithText(it, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun `un tap sur une barre montre la valeur du jour`() {
+        show(state(untracked(2), water(1, 1_250, GoalDayResult.MISSED), water(0, 2_000, GoalDayResult.REACHED)))
+        compose.onNodeWithContentDescription("Jeudi 24 décembre", substring = true).performScrollTo().performClick()
+        compose.onNodeWithText("Jeudi 24 décembre").assertExists()
+        compose.onNodeWithText("1,25 L · cible 2 L").assertExists()
+
+        compose.onNodeWithContentDescription("Mercredi 23 décembre", substring = true).performClick()
+        compose.onNodeWithText("Pas encore suivi ce jour-là").assertExists()
+    }
+
+    @Test
+    fun `hier n'est proposé que s'il est modifiable`() {
+        show(state(untracked(1), water(0, 0, GoalDayResult.OPEN)))
+        compose.onNodeWithText("Hier").assertDoesNotExist()
+        compose.onNodeWithText("saisie du 2026-12-25").assertExists()
+    }
+
+    @Test
+    fun `un objectif désactivé n'a pas de saisie`() {
+        show(state(water(1, 0, GoalDayResult.MISSED), untracked(0)))
+        compose.onNodeWithText("Objectif désactivé").assertExists()
+        compose.onNodeWithText("saisie du 2026-12-25").assertDoesNotExist()
+    }
+
+    @Test
+    fun `chaque objectif écrit ses valeurs dans son unité`() {
+        val written = mapOf(
+            GoalId.SCREEN_TIME to 65.0,
+            GoalId.READING to 1.0,
+            GoalId.SPORT to 2.0,
+            GoalId.SLEEP_DURATION to 470.0,
+            GoalId.BEDTIME to 750.0,
+            GoalId.WATER to 750.0,
+        ).map { (goal, value) -> resources.goalValue(goal, value) }
+        assertEquals(listOf("1 h 05", "1 chapitre", "2 séances", "7 h 50", "0 h 30", "75 cL"), written)
+        assertEquals("45 min", resources.duration(45))
+        assertEquals("2 L", resources.volume(2_000.0))
+        // L'espace des milliers est insécable.
+        assertEquals("10 000 pas", resources.goalValue(GoalId.STEPS, 10_000.0).replace(Regex("[\\u00A0\\u202F]"), " "))
+    }
+}
