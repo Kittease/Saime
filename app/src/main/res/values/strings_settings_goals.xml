@@ -24,7 +24,7 @@
         <item quantity="many">%1$d étapes</item>
         <item quantity="other">%1$d étapes</item>
     </plurals>
-    <string name="goals_settings_bedtime">Au lit avant</string>
+    <string name="goals_settings_bedtime">Endormi avant</string>
     <string name="goals_settings_tolerance">Marge acceptée</string>
     <string name="goals_settings_glass">Ton verre</string>
     <string name="goals_settings_last_goal">Garde au moins un objectif actif, sinon aucune journée ne pourra compter.</string>
@@ -47,7 +47,7 @@
     <!-- Rythme -->
     <string name="goals_settings_rhythm_title">Ton rythme</string>
     <string name="goals_settings_wake">Lever</string>
-    <string name="goals_settings_wake_explanation">Je ne t\'envoie rien avant cette heure.</string>
+    <string name="goals_settings_wake_explanation">Pas de rappel avant cette heure.</string>
     <string name="goals_settings_name">Ton prénom</string>
     <string name="goals_settings_name_placeholder">Facultatif</string>
     <string name="goals_settings_name_clear">Effacer le prénom</string>
@@ -59,7 +59,7 @@
     <string name="goals_settings_pause_title">Besoin de souffler\u00A0?</string>
     <string name="goals_settings_pause">Mode pause</string>
     <string name="goals_settings_pause_explanation">Pour une maladie ou un voyage. Tes journées en pause ne comptent pas\u00A0: ta série n\'avance pas, mais ne casse pas non plus. Je ne t\'envoie pas de rappel.</string>
-    <string name="goals_settings_pause_until">Jusqu\'au</string>
+    <string name="goals_settings_pause_last_day">Dernier jour</string>
     <string name="goals_settings_pause_no_end">Sans date de fin</string>
     <string name="goals_settings_pause_clear_end">Retirer la date de fin</string>
     <string name="goals_settings_pause_choose">Choisir</string>

@@ -41,7 +41,7 @@ internal fun PauseCard(state: GoalsSettingsState, onEdit: (GoalsEdit) -> Unit, m
         Explanation(stringResource(R.string.goals_settings_pause_explanation))
         if (pause != null) {
             EditRow(
-                label = stringResource(R.string.goals_settings_pause_until),
+                label = stringResource(R.string.goals_settings_pause_last_day),
                 value = pause.until?.let { LocalResources.current.pauseEnd(it) }
                     ?: stringResource(R.string.goals_settings_pause_no_end),
                 onEdit = { choosingEnd = true },

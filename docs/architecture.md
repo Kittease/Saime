@@ -35,6 +35,7 @@ Paquets de `:domain` (`fr.saime.domain`) :
 | `engine.notif` | Planificateur de notifications et textes |
 | `engine.recap` | Bilan hebdomadaire |
 | `engine.history` | Historique d'un objectif jour par jour, pour les courbes |
+| `engine.settings` | Changements des objectifs, du rythme et de la pause : crans, bornes, refus |
 | `engine.journey` | Écran Parcours : calendrier, prochain gel, engagement, bilans passés |
 | `usecase` | Actions de l'utilisateur et rafraîchissement de la journée |
 
@@ -390,6 +391,18 @@ et va au bout même si son appelant est annulé.
   ajouter une ; `type` corrige celui que la montre propose.
 - `UserGesture.noteInteraction()` note une interaction sans autre effet, par exemple une notification ouverte.
 - Un nouveau geste passe par `UserGesture.perform`, ou `performOn` s'il modifie la saisie d'une journée.
+
+### Réglages des objectifs
+
+- Un écran change les objectifs, le rythme ou la pause avec `GoalsEditor.edit(GoalsEdit)` (`ui.settings.goals`) : le
+  réglage s'enregistre à l'appui, la journée se recalcule une seule fois 0,4 s après le dernier. Une valeur refusée ne
+  change rien.
+- `NumberSetting` et `TimeSetting` (`engine.settings`) portent les bornes ; `above`, `below` et `accepts` disent quel
+  bouton éteindre. `StepperRow`, `EditRow`, `SwitchRow`, `GoalSettingCard` et `TimeSheet` les affichent.
+- `Settings.activeGoals` donne les objectifs qui comptent, et `Settings.pauseOn(date)` la pause en cours. Une pause
+  terminée reste enregistrée, avec une date de fin passée.
+- Si aucun rafraîchissement n'a eu lieu depuis minuit, la veille se clôture avant le changement, avec ses réglages.
+- `SavedTextField` (`ui.components`) est un champ d'une ligne qui s'enregistre seul en perdant le focus.
 
 ### Widgets
 
