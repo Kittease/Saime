@@ -229,6 +229,8 @@ Réglages à poser et comment les refaire à la main : [hyperos.md](hyperos.md).
   plus : 332 × 79, 172 ou 266 dp [T].
 - Installer un build qui ne déclare pas un widget supprime ceux qui sont posés ; le lanceur en garde une image inerte, à
   retirer à la main [T].
+- Poser un widget à la main : appui long sur l'écran d'accueil → **Widgets** → onglet **Plus de widgets** → **Saime**. Le
+  champ de recherche du sélecteur ne trouve pas Saime [T].
 - **Aucun moyen de poser un widget en ADB** [T]. Pour la recette : une action de debug qui demande
   l'épinglage, puis `uiautomator dump` et `input tap` sur la confirmation, puis
   `adb shell dumpsys appwidget | grep fr.saime.app`.
@@ -246,7 +248,7 @@ adb install -r -g app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n fr.saime.app/.MainActivity
 adb exec-out screencap -p > capture.png
 adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml
-adb shell input tap X Y
+adb shell input keyevent 0 && adb shell input tap X Y   # écran atténué : sans la touche 0, le premier appui est perdu [T]
 adb shell cmd notification list
 adb shell dumpsys notification
 adb shell dumpsys alarm | grep -A4 fr.saime.app

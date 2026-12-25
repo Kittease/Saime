@@ -7,7 +7,9 @@ Niveaux de preuve, comme dans [plateforme.md](plateforme.md) : **[T]** constaté
 
 ## À faire après chaque nouvelle installation
 
-Une mise à jour garde ces réglages [T]. Désinstaller Saime les efface sans doute [?].
+Une mise à jour garde ces réglages [T]. `adb shell pm clear fr.saime.app` efface la batterie, le
+démarrage automatique et les autorisations accordées, mais garde les statistiques d'usage [T]. Désinstaller Saime les efface
+sans doute [?].
 
 1. Dans Saime : **Réglages → Autorisations et sources**.
 2. « Batterie sans restriction » → **Ouvrir le réglage** → choisir **Pas de restriction**.

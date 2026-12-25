@@ -75,6 +75,8 @@ Conséquences pour Saime :
   observée était déclenchée par le podomètre du téléphone [T] ; les pas manquants viennent sans doute de la montre
   [?]. Ce qui est marché sans le téléphone risque donc de n'arriver qu'à l'ouverture de Mi Fitness [?]. Saime doit
   prévoir un total un peu bas, et une invitation à ouvrir Mi Fitness quand les données datent.
+- Même constat plus tard le 25 décembre : 633 pas dans Saime avant d'ouvrir Mi Fitness, 750 après l'ouverture à 16 h 06,
+  soit exactement son compte depuis l'activation (2 963 − 2 213) [T] (`.recette/SAIME-47/`, captures 28 et 29).
 - Montre en charge, rien n'est arrivé en 32 min (9 h 24 – 9 h 56) [T]. La tâche
   `FitnessAutoSyncService` (toutes les 15 min), soumise à un réglage piloté par Xiaomi [A], n'est pas programmée
   sur ce téléphone, et `SyncJobService` ne transmet que la météo et l'agenda [T].

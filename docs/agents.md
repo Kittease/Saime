@@ -67,6 +67,8 @@ Règles sur le téléphone :
   ses touches dans une autre application du téléphone.
 - Juste après un lancement à froid, attends 0,6 s après la prise du focus avant le premier tap : avant, il peut se perdre
   (SAIME-50 : 2 perdus sur 31 entre 0 et 0,3 s, aucun sur 35 à partir de 0,6 s).
+- Avant chaque geste, envoie `adb shell input keyevent 0`. Quand l'écran s'est atténué, HyperOS avale le premier appui pour
+  le rallumer : `input tap` réussit, mais aucune fenêtre ne le reçoit (SAIME-47).
 - N'enchaîne pas les installations : après sept en une dizaine de minutes, Play Protect a ouvert un dialogue qui bloque
   `adb install`. N'y réponds pas, arrête l'installation et signale-le dans le ticket.
 - Juste après `installDebug`, une diffusion `am broadcast` peut se perdre : attends quelques secondes et
