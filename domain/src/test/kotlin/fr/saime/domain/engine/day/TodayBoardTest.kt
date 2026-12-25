@@ -1,5 +1,6 @@
 package fr.saime.domain.engine.day
 
+import fr.saime.domain.engine.streak.GoalStreak
 import fr.saime.domain.model.Chest
 import fr.saime.domain.model.DayOutcome
 import fr.saime.domain.model.DaySummary
@@ -106,6 +107,18 @@ class TodayBoardTest {
         assertEquals(0.25f, fill(PENDING))
         assertEquals(0.25f, fill(ON_TRACK))
         assertEquals(0f, fill(UNKNOWN))
+    }
+
+    @Test
+    fun `un objectif deja rate ne montre plus sa serie, mais garde son record et son taux`() {
+        val streak = GoalStreak(current = 3, best = 8, successRate = 0.5f)
+        for (status in GoalStatus.entries) {
+            val expected = if (status == MISSED) streak.copy(current = 0) else streak
+            assertEquals(expected, day(status).shownStreak(GoalId.STEPS, streak), "$status")
+        }
+        // Un autre objectif raté, ou une journée en pause, ne lui coûte rien.
+        assertEquals(streak, day(MET, MISSED).shownStreak(GoalId.STEPS, streak))
+        assertEquals(streak, day(MISSED).copy(paused = true).shownStreak(GoalId.STEPS, streak))
     }
 
     @Test

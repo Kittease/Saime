@@ -1,5 +1,6 @@
 package fr.saime.domain.engine.day
 
+import fr.saime.domain.engine.streak.GoalStreak
 import fr.saime.domain.model.Chest
 import fr.saime.domain.model.DaySummary
 import fr.saime.domain.model.GoalId
@@ -41,6 +42,15 @@ data class TodayBoard(
             )
         }
     }
+}
+
+/**
+ * La série de [goal] à montrer pendant la journée. Un objectif déjà raté a perdu la sienne, même si elle ne retombe à 0
+ * qu'à la clôture : il ne reste que son record et son taux. Une journée en pause ne casse rien.
+ */
+fun DaySummary.shownStreak(goal: GoalId, streak: GoalStreak): GoalStreak {
+    val missed = goals.any { it.goal == goal && it.status == GoalStatus.MISSED }
+    return if (missed && !paused) streak.copy(current = 0) else streak
 }
 
 /** Compte dans la journée, au moins pour l'instant. */

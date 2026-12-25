@@ -127,7 +127,7 @@ multiple de 7. Consommé automatiquement sur une journée ratée si la série va
 
 Nombre de jours consécutifs où l'objectif est atteint. Pas de gel ni de réparation. Elles sont toujours
 affichées à côté du record et du taux de réussite sur 30 jours, pour qu'une rupture ne montre jamais
-un zéro tout seul.
+un zéro tout seul. Un objectif déjà raté dans la journée montre son record, plus sa série.
 
 ## 4. XP, niveaux, coffres, badges
 

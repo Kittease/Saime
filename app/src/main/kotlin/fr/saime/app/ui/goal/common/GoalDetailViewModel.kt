@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.saime.app.sync.TodayStateHolder
 import fr.saime.app.sync.unfedGoals
 import fr.saime.domain.engine.day.awaitsMeasure
+import fr.saime.domain.engine.day.shownStreak
 import fr.saime.domain.engine.history.GoalDay
 import fr.saime.domain.engine.history.GoalHistory
 import fr.saime.domain.engine.history.GoalHistoryEngine
@@ -108,7 +109,7 @@ class GoalDetailViewModel @AssistedInject constructor(
                 val firstDay = result.streak.days.first().date
                 Triple(
                     GoalHistoryEngine.history(goal, saved, firstDay, date),
-                    result.streak.goals.getValue(goal),
+                    result.today.shownStreak(goal, result.streak.goals.getValue(goal)),
                     goal in result.unfedGoals,
                 )
             }

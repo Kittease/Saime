@@ -17,6 +17,7 @@ import fr.saime.app.ui.nav.Route
 import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.domain.engine.day.QuickAction
 import fr.saime.domain.engine.day.TodayBoard
+import fr.saime.domain.engine.streak.GoalStreak
 import fr.saime.domain.model.Entry
 import fr.saime.domain.model.EntrySource
 import fr.saime.domain.model.GoalId
@@ -115,6 +116,17 @@ class TodayContentTest {
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Nuit trop courte"))
         compose.onNodeWithText("Nuit trop courte").assertIsDisplayed()
         compose.onNodeWithText("Raté").assertDoesNotExist()
+    }
+
+    @Test
+    fun `un objectif rate montre son record, plus sa serie`() {
+        val loaded = read(GoalId.SLEEP_DURATION, 360.0)
+        val streaks = loaded.day.streak.goals + (GoalId.SLEEP_DURATION to GoalStreak(current = 3, best = 3, successRate = 1f))
+        state = loaded.copy(day = loaded.day.copy(streak = loaded.day.streak.copy(goals = streaks)))
+        show()
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Nuit trop courte"))
+        compose.onNodeWithText("Record", substring = true).assertExists()
+        compose.onNodeWithContentDescription("Série de 3 jours").assertDoesNotExist()
     }
 
     @Test

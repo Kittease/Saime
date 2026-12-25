@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.saime.app.sync.TodayStateHolder
 import fr.saime.domain.engine.badge.BadgeResult
+import fr.saime.domain.engine.day.shownStreak
 import fr.saime.domain.engine.journey.CalendarMonth
 import fr.saime.domain.engine.journey.CommitmentProgress
 import fr.saime.domain.engine.journey.JourneyEngine
@@ -99,7 +100,7 @@ class JourneyViewModel @Inject constructor(
             daysToNextFreeze = JourneyEngine.daysToNextFreeze(streak),
             commitment = JourneyEngine.commitment(settings.streakCommitmentDays, streak),
             calendar = JourneyEngine.month(month ?: YearMonth.from(today.date), days, today.date),
-            goalStreaks = today.goals.map { it.goal to streak.goals.getValue(it.goal) },
+            goalStreaks = today.goals.map { it.goal to today.shownStreak(it.goal, streak.goals.getValue(it.goal)) },
             badges = refresh.badges,
             recaps = recaps,
             appLabels = settings.trackedApps.associate { it.packageName to it.label },

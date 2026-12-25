@@ -54,7 +54,7 @@ import fr.saime.domain.model.Settings
 @Composable
 internal fun GoalCard(
     progress: GoalProgress,
-    streak: GoalStreak?,
+    streak: GoalStreak,
     settings: Settings,
     onOpen: () -> Unit,
     onQuickAction: (QuickAction) -> Unit,
@@ -107,7 +107,7 @@ private fun GoalRing(progress: GoalProgress) {
 @Composable
 private fun GoalText(
     progress: GoalProgress,
-    streak: GoalStreak?,
+    streak: GoalStreak,
     settings: Settings,
     accessLost: Boolean,
     modifier: Modifier,
@@ -133,8 +133,7 @@ private fun GoalText(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        val hasStreak = streak != null && streak.best > 0
-        if (progress.status != GoalStatus.PENDING || accessLost || hasStreak) {
+        if (progress.status != GoalStatus.PENDING || accessLost || streak.best > 0) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -146,7 +145,7 @@ private fun GoalText(
                 } else {
                     StatusChip(progress)
                 }
-                if (streak != null) GoalStreakLabel(streak)
+                GoalStreakLabel(streak)
             }
         }
     }

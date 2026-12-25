@@ -53,6 +53,7 @@ import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.app.ui.theme.Spacing
 import fr.saime.domain.engine.day.DayStage
 import fr.saime.domain.engine.day.QuickAction
+import fr.saime.domain.engine.day.shownStreak
 import fr.saime.domain.engine.mascot.MascotSituation
 import fr.saime.domain.engine.mascot.MascotState
 import fr.saime.domain.model.DaySummary
@@ -180,7 +181,7 @@ internal fun TodayContent(state: TodayUiState, refreshing: Boolean, gestures: To
 private fun LazyItemScope.GoalItem(progress: GoalProgress, state: TodayUiState, gestures: TodayGestures) {
     GoalCard(
         progress = progress,
-        streak = state.day.streak.goals[progress.goal],
+        streak = state.day.run { today.shownStreak(progress.goal, streak.goals.getValue(progress.goal)) },
         settings = state.settings,
         onOpen = { gestures.open(Route.Goal(progress.goal)) },
         onQuickAction = gestures.quickAction,
