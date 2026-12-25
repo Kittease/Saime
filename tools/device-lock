@@ -1,9 +1,13 @@
 #!/bin/sh
 # Verrou d'accès au téléphone, partagé par tous les agents (un seul téléphone en ADB).
 #
-#   tools/device-lock acquire SAIME-12   attend son tour (20 min max), puis prend le verrou
+#   tools/device-lock acquire SAIME-12   attend son tour (40 min max), puis prend le verrou
 #   tools/device-lock release SAIME-12   rend le verrou (seulement si on le détient)
 #   tools/device-lock status             affiche le détenteur
+#   tools/device-lock check SAIME-12     échoue (code 1) si SAIME-12 ne détient pas le verrou
+#
+# Dans un script : `tools/device-lock acquire SAIME-12 || exit 1`, puis `check` avant chaque étape.
+# Un `acquire` qui expire renvoie 1 : continuer quand même, c'est piloter le téléphone d'un autre.
 #
 # Un verrou vieux de plus de 15 minutes est considéré abandonné et peut être repris :
 # garde donc tes passages sur le téléphone courts, et relance `acquire` pour le prolonger.
@@ -11,7 +15,7 @@ set -eu
 
 LOCK_DIR="${SAIME_DEVICE_LOCK:-/tmp/saime-device.lock}"
 STALE_AFTER=900
-WAIT_MAX=1200
+WAIT_MAX=2400
 
 cmd="${1:-status}"
 owner="${2:-}"
@@ -75,6 +79,14 @@ case "$cmd" in
       echo "verrou non détenu par ${owner:-personne} (détenteur : $(holder))" >&2
     fi
     ;;
+  check)
+    [ -n "$owner" ] || { echo "usage: device-lock check TICKET" >&2; exit 2; }
+    if [ -d "$LOCK_DIR" ] && [ "$(holder)" = "$owner" ]; then
+      exit 0
+    fi
+    echo "verrou non détenu par $owner (détenteur : $(holder))" >&2
+    exit 1
+    ;;
   status)
     if [ -d "$LOCK_DIR" ]; then
       echo "occupé par $(holder) depuis $(age)s"
@@ -83,7 +95,7 @@ case "$cmd" in
     fi
     ;;
   *)
-    echo "usage: device-lock acquire|release|status [TICKET]" >&2
+    echo "usage: device-lock acquire|release|check|status [TICKET]" >&2
     exit 2
     ;;
 esac

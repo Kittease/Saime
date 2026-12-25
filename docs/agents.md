@@ -62,6 +62,9 @@ Règles sur le téléphone :
   ses touches dans une autre application du téléphone.
 - Juste après `installDebug`, une diffusion `am broadcast` peut se perdre : attends quelques secondes et
   vérifie `result=-1` avant de continuer.
+- Dans un script de recette, un `acquire` qui expire renvoie le code 1 : écris
+  `tools/device-lock acquire SAIME-N || exit 1`, et `tools/device-lock check SAIME-N || exit 1` avant chaque
+  étape longue. Trois recettes ont été faussées par un script qui continuait sans le verrou.
 - Regarde tes captures d'écran (outil Read) : une capture non regardée ne prouve rien.
 - Range les preuves dans `/Users/camercey/Documents/perso/saime/.recette/SAIME-N/` (hors git).
 
