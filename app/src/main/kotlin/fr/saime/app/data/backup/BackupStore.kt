@@ -10,6 +10,7 @@ import fr.saime.domain.backup.AppData
 import fr.saime.domain.model.Celebration
 import fr.saime.domain.repo.DayRepository
 import fr.saime.domain.repo.EntryRepository
+import fr.saime.domain.repo.FocusRepository
 import fr.saime.domain.repo.NotificationLogRepository
 import fr.saime.domain.repo.PlayerRepository
 import fr.saime.domain.repo.SettingsRepository
@@ -18,7 +19,7 @@ import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 
-/** Lit et remplace d'un bloc tout ce que l'application enregistre. */
+/** Lit et remplace d'un bloc tout ce que l'application enregistre, sauf le minuteur en cours, que l'import n'arrête pas. */
 class BackupStore @Inject constructor(
     private val database: SaimeDatabase,
     private val settings: SettingsRepository,
@@ -27,6 +28,7 @@ class BackupStore @Inject constructor(
     private val player: PlayerRepository,
     private val suggestions: SuggestionRepository,
     private val notifications: NotificationLogRepository,
+    private val focus: FocusRepository,
 ) {
     private val dao = database.backupDao()
 
@@ -39,6 +41,7 @@ class BackupStore @Inject constructor(
             seenCelebrations = dao.getSeenCelebrations().mapNotNull(CelebrationEntity::toModel),
             suggestions = dao.getSuggestions().map(SuggestionEntity::toModel),
             notifications = notifications.getSince(Instant.EPOCH).map { it.copy(id = 0) },
+            focusSessions = focus.getSessions(ALL_DAYS),
         )
     }
 
@@ -57,6 +60,7 @@ class BackupStore @Inject constructor(
                 days.save(data.days)
                 data.suggestions.forEach { suggestions.addIfNew(it) }
                 data.notifications.forEach { notifications.add(it) }
+                focus.addSessions(data.focusSessions)
                 player.enqueueCelebrations(data.seenCelebrations)
                 data.seenCelebrations.forEach { player.markCelebrationSeen(it.key) }
                 player.enqueueCelebrations(data.player.pendingCelebrations)

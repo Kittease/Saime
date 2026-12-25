@@ -12,6 +12,9 @@ import fr.saime.domain.model.EarnedBadge
 import fr.saime.domain.model.Entry
 import fr.saime.domain.model.EntryMeta
 import fr.saime.domain.model.EntrySource
+import fr.saime.domain.model.FocusOutcome
+import fr.saime.domain.model.FocusSession
+import fr.saime.domain.model.FocusSettings
 import fr.saime.domain.model.FreezeEvent
 import fr.saime.domain.model.FreezeEventKind
 import fr.saime.domain.model.GoalId
@@ -57,6 +60,7 @@ object SampleBackup {
         streakCommitmentDays = 14,
         onboardingDone = true,
         startDate = start,
+        focus = FocusSettings(focusMinutes = 50, focusesPerCycle = 3, autoStartFocus = true, endSound = false),
     )
 
     val data = AppData(
@@ -113,6 +117,10 @@ object SampleBackup {
                 sentAt = now.minusSeconds(3_600),
                 actedAt = now,
             ),
+        ),
+        focusSessions = listOf(
+            FocusSession(yesterday, now.minusSeconds(90_000), 3_000, 3_000, FocusOutcome.COMPLETED),
+            FocusSession(TODAY, now.minusSeconds(3_600), 3_000, 720, FocusOutcome.ABANDONED),
         ),
     )
 

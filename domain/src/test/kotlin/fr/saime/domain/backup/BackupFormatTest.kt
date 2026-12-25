@@ -1,8 +1,16 @@
 package fr.saime.domain.backup
 
+import fr.saime.domain.model.FocusSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 class BackupFormatTest {
     private val text = BackupFormat.encode(SampleBackup.backup)
@@ -33,8 +41,8 @@ class BackupFormatTest {
     @Test
     fun `un fichier d'une version future est refusé, même si son contenu a changé de forme`() {
         val newer = BackupReading.Refused(BackupRefusal.NEWER_VERSION)
-        assertEquals(newer, decodeWith("\"version\": 1", "\"version\": 2"))
-        assertEquals(newer, BackupFormat.decode("""{"format":"saime","version":2,"content":[]}"""))
+        assertEquals(newer, decodeWith("\"version\": 2", "\"version\": 3"))
+        assertEquals(newer, BackupFormat.decode("""{"format":"saime","version":3,"content":[]}"""))
     }
 
     @Test
@@ -47,7 +55,10 @@ class BackupFormatTest {
 
     @Test
     fun `une partie manquante fait refuser le fichier, au lieu de l'importer vide`() {
-        for (part in listOf("settings", "player", "entries", "days", "seenCelebrations", "suggestions", "notifications")) {
+        val parts = listOf(
+            "settings", "player", "entries", "days", "seenCelebrations", "suggestions", "notifications", "focusSessions",
+        )
+        for (part in parts) {
             // Renommée, elle devient un champ inconnu, et la vraie manque.
             assertEquals(unreadable, decodeWith("\n        \"$part\": ", "\n        \"x$part\": "), part)
         }
@@ -67,6 +78,43 @@ class BackupFormatTest {
         for (wrong in listOf(days.reversed(), days + days.last())) {
             val backup = SampleBackup.backup.copy(data = SampleBackup.data.copy(days = wrong))
             assertEquals(unreadable, BackupFormat.decode(BackupFormat.encode(backup)))
+        }
+    }
+
+    @Test
+    fun `deux focus de même départ sont refusés`() {
+        val sessions = SampleBackup.data.focusSessions
+        val backup = SampleBackup.backup.copy(data = SampleBackup.data.copy(focusSessions = sessions + sessions.first()))
+        assertEquals(unreadable, BackupFormat.decode(BackupFormat.encode(backup)))
+    }
+
+    @Test
+    fun `un export des versions publiées se lit, avec les réglages du minuteur par défaut et un journal vide`() {
+        for (version in ReleasedExports.versions) {
+            val text = ReleasedExports.read(version)
+            val backup = assertIs<BackupReading.Readable>(BackupFormat.decode(text), version).backup
+
+            assertEquals(version, backup.appVersion)
+            assertEquals(31, backup.data.days.size)
+            assertEquals(FocusSettings(), backup.data.settings.focus)
+            assertEquals(emptyList(), backup.data.focusSessions)
+            assertEquals(BackupReading.Readable(backup), BackupFormat.decode(BackupFormat.encode(backup)))
+            assertNothingLost(Json.parseToJsonElement(text), Json.parseToJsonElement(BackupFormat.encode(backup)), version)
+        }
+    }
+
+    /** Tout ce qui est dans [old] est dans [new], qui peut avoir des champs de plus. */
+    private fun assertNothingLost(old: JsonElement, new: JsonElement, path: String) {
+        when (old) {
+            is JsonObject -> for ((name, value) in old) {
+                if (path in ReleasedExports.versions && name == "version") continue
+                assertNothingLost(value, assertNotNull(assertIs<JsonObject>(new)[name], "$path.$name"), "$path.$name")
+            }
+            is JsonArray -> {
+                assertEquals(old.size, assertIs<JsonArray>(new).size, path)
+                old.forEachIndexed { index, value -> assertNothingLost(value, new[index], "$path[$index]") }
+            }
+            is JsonPrimitive -> assertEquals(old, new, path)
         }
     }
 }

@@ -34,6 +34,9 @@ interface BackupDao {
     @Query("DELETE FROM notification_log")
     suspend fun deleteNotificationLog()
 
+    @Query("DELETE FROM focus_sessions")
+    suspend fun deleteFocusSessions()
+
     /** Toutes les tables. `clearAllTables` ne convient pas : il refuse d'être appelé dans une transaction. */
     @Transaction
     suspend fun deleteAll() {
@@ -44,5 +47,6 @@ interface BackupDao {
         deleteCelebrations()
         deleteSuggestions()
         deleteNotificationLog()
+        deleteFocusSessions()
     }
 }

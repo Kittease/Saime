@@ -5,6 +5,7 @@ package fr.saime.domain.backup
 import fr.saime.domain.model.Celebration
 import fr.saime.domain.model.DaySummary
 import fr.saime.domain.model.Entry
+import fr.saime.domain.model.FocusSession
 import fr.saime.domain.model.InstantSerializer
 import fr.saime.domain.model.NotificationLogEntry
 import fr.saime.domain.model.PlayerState
@@ -43,4 +44,6 @@ data class AppData(
     val suggestions: List<Suggestion>,
     /** Journal des notifications, dont se sert le choix des textes. Les identifiants ne sont pas gardés. */
     val notifications: List<NotificationLogEntry>,
+    /** Journal des focus, abandonnés compris. Le minuteur en cours, lui, n'est pas exporté. Depuis la version 2. */
+    val focusSessions: List<FocusSession>,
 )

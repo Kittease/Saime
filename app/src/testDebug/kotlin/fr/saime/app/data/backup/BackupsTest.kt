@@ -111,7 +111,7 @@ class BackupsTest {
 
         val refused = mapOf(
             text.dropLast(text.length / 3) to DataOutcome.UNREADABLE,
-            text.replace("\"version\": 1", "\"version\": 2") to DataOutcome.NEWER_VERSION,
+            text.replace("\"version\": 2", "\"version\": 3") to DataOutcome.NEWER_VERSION,
         )
         for ((content, outcome) in refused) {
             file.writeText(content)

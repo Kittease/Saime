@@ -9,11 +9,19 @@ import fr.saime.app.data.db.RoomEntryRepository
 import fr.saime.app.data.db.RoomNotificationLogRepository
 import fr.saime.app.data.db.RoomPlayerRepository
 import fr.saime.app.data.db.RoomSuggestionRepository
+import fr.saime.app.data.focus.StoredFocusRepository
 import fr.saime.app.data.settings.DataStoreSettingsRepository
 import fr.saime.app.data.settings.PlayerCounters
 import fr.saime.app.data.settings.jsonDataStore
 import fr.saime.domain.backup.AppData
+import fr.saime.domain.backup.BackupFormat
+import fr.saime.domain.backup.BackupReading
+import fr.saime.domain.backup.ReleasedExports
 import fr.saime.domain.backup.SampleBackup
+import fr.saime.domain.engine.focus.FocusChange
+import fr.saime.domain.model.FocusSegmentKind
+import fr.saime.domain.model.FocusStep
+import fr.saime.domain.model.FocusTimer
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.PlayerState
 import fr.saime.domain.model.Settings
@@ -21,6 +29,7 @@ import java.io.IOException
 import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -46,6 +55,10 @@ class BackupStoreTest {
         DataStoreSettingsRepository(jsonDataStore(file, Settings.serializer(), ::Settings))
     }
     private val entries by lazy { RoomEntryRepository(room.database.entryDao()) }
+    private val focus by lazy {
+        val store = jsonDataStore(folder.root.resolve("focus.json"), FocusTimer.serializer(), { FocusTimer.Idle })
+        StoredFocusRepository(store, room.database.focusSessionDao())
+    }
     private val player by lazy { RoomPlayerRepository(room.database, counters) }
 
     private fun store(counters: DataStore<PlayerCounters?> = this.counters) = BackupStore(
@@ -56,6 +69,7 @@ class BackupStoreTest {
         RoomPlayerRepository(room.database, counters),
         RoomSuggestionRepository(room.database.suggestionDao()),
         RoomNotificationLogRepository(room.database.notificationLogDao()),
+        focus,
     )
 
     /** Toutes les parties diffèrent de [SampleBackup]. */
@@ -68,6 +82,7 @@ class BackupStoreTest {
             seenCelebrations = player.pendingCelebrations,
             suggestions = suggestions.takeLast(1).map { it.copy(id = "c") },
             notifications = notifications.takeLast(1),
+            focusSessions = focusSessions.takeLast(1).map { it.copy(startedAt = it.startedAt.plusSeconds(5)) },
         )
     }
 
@@ -88,6 +103,29 @@ class BackupStoreTest {
         store().replace(SampleBackup.data)
 
         assertEquals(SampleBackup.data, store().read())
+    }
+
+    @Test
+    fun `un export des versions publiées s'importe, puis se réexporte à l'identique`() = runTest {
+        for (version in ReleasedExports.versions) {
+            store().replace(SampleBackup.data)
+            val old = assertIs<BackupReading.Readable>(BackupFormat.decode(ReleasedExports.read(version))).backup
+
+            store().replace(old.data)
+
+            assertEquals(old.data, store().read(), version)
+            assertEquals(emptyList(), store().read().focusSessions, version)
+        }
+    }
+
+    @Test
+    fun `importer n'arrête pas le minuteur en cours`() = runTest {
+        val waiting = FocusTimer.Waiting(FocusStep(FocusSegmentKind.FOCUS, focusNumber = 2))
+        focus.update { FocusChange(waiting) }
+
+        store().replace(SampleBackup.data)
+
+        assertEquals(waiting, focus.getTimer())
     }
 
     @Test
