@@ -300,11 +300,20 @@ Plusieurs tickets avancent en même temps. Pour éviter les conflits :
 - **Un ticket = ses paquets.** Le ticket dit lesquels. On n'édite pas les fichiers d'un autre paquet.
 - **Injection** : chaque fonctionnalité a son propre module Hilt dans son paquet. Pas de fichier
   d'injection central.
-- **Navigation** : toutes les routes et tous les écrans existent dès le ticket « Squelette », sous forme
-  de fichiers provisoires placés dans le paquet de leur futur propriétaire
-  (`ui/journey/JourneyScreen.kt`…). Le ticket propriétaire remplace le contenu de son fichier.
-- **Détail des objectifs** : chaque objectif fournit son écran par multibinding
-  (`@IntoMap @GoalKey(GoalId.WATER)`), sans toucher à l'écran Aujourd'hui.
+- **Navigation** : toutes les routes (`ui.nav.Route`) et tous les écrans existent dès le ticket
+  « Squelette », sous forme de fichiers provisoires placés dans le paquet de leur futur propriétaire
+  (`ui/journey/JourneyScreen.kt`…). Le ticket propriétaire remplace le contenu de son fichier et garde la
+  signature du composable. Chaque écran reçoit un `AppNavigator` : `open(Route.Goal(WATER))`, `back()`.
+- **Onglets** : chaque onglet garde sa pile et son état ; le retour à la racine d'un onglet quitte
+  l'application. La barre reste affichée partout, sauf pendant l'accueil et au-dessus du clavier.
+  `PageScaffold` donne la barre de titre avec retour.
+- **Accueil** : seul `Settings.onboardingDone` décide. Le passer à vrai mène à Aujourd'hui, le repasser à
+  faux ramène à l'accueil ; l'écran d'accueil ne navigue pas lui-même.
+- **Liens internes** : `AppLinks.intent(context, AppLinks.goal(GoalId.WATER))` pour ouvrir un écran depuis
+  une notification ou un widget (`saime://today`, `saime://goal/WATER`, `saime://recap/2026-12-21`). Le
+  retour ramène à Aujourd'hui. Un lien invalide, ou reçu pendant l'accueil, n'ouvre rien de plus.
+- **Détail des objectifs** : chaque objectif fournit son `GoalDetailScreen` par multibinding
+  (`@IntoMap @GoalKey(GoalId.WATER)`), sans toucher à l'écran Aujourd'hui ; exemple dans la KDoc.
 - **Textes** : un fichier de ressources par fonctionnalité (`res/values/strings_water.xml`,
   `strings_journey.xml`…). `strings.xml` ne contient que le nom de l'application.
 - **Dépendances Gradle** : toutes déclarées par le ticket d'amorçage dans `gradle/libs.versions.toml`.
