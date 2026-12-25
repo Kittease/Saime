@@ -203,7 +203,7 @@ cachée. Ils reçoivent l'heure en paramètre.
 | `StreakEngine` | journées clôturées (ordre chronologique) + journée en cours → résultat de chaque journée, série en cours, record, gels en stock, gels gagnés / consommés, réparation, séries par objectif |
 | `XpEngine` | journée + contexte (retour gagnant) → XP du jour ; XP total → niveau, stade, XP restant |
 | `ChestEngine` | journée clôturée → coffre gagné ; date + stock de gels plein ou non → contenu du coffre |
-| `BadgeEngine` | historique + état du joueur → badges obtenus, nouveaux badges |
+| `BadgeEngine` | journées clôturées + journée en cours + toutes les lectures + état du joueur → badges obtenus, nouveaux badges, progression vers les autres |
 | `MascotEngine` | journée + heure + état de la série → humeur, stade, réplique |
 | `NotificationPlanner` | état du jour + heure + journal des notifications + réglages → notification à envoyer maintenant (ou aucune), prochaine échéance |
 | `WeeklyRecapEngine` | deux semaines de journées → comparaison par objectif, objectif le plus faible |
