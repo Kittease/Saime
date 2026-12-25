@@ -1,0 +1,108 @@
+@file:UseSerializers(InstantSerializer::class, LocalDateSerializer::class)
+
+package fr.saime.domain.model
+
+import java.time.Instant
+import java.time.LocalDate
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
+
+/**
+ * L'état qui n'est pas un réglage. Comme pour [Settings], tout nouveau champ a une valeur par défaut.
+ *
+ * L'XP total est la somme des [DaySummary.xp] et des [xpBonuses] : il n'est pas stocké.
+ */
+@Serializable
+data class PlayerState(
+    /** Position dans [SportCycle.steps]. */
+    val sportPosition: Int = 0,
+    val sportCyclesCompleted: Int = 0,
+    val freezeEvents: List<FreezeEvent> = emptyList(),
+    val xpBonuses: List<XpBonus> = emptyList(),
+    val badges: List<EarnedBadge> = emptyList(),
+    val chests: List<Chest> = emptyList(),
+    /** Célébrations pas encore vues, dans l'ordre où elles ont été mises en file. */
+    val pendingCelebrations: List<Celebration> = emptyList(),
+    /** Dernière ouverture de l'application, pour le retrait des notifications (conception §6.4). */
+    val lastOpenedAt: Instant? = null,
+)
+
+enum class FreezeEventKind {
+    /** Offert au départ. */
+    INITIAL,
+
+    /** Gagné sur un multiple de 7. */
+    EARNED,
+
+    /** Trouvé dans un coffre. */
+    CHEST,
+
+    /** Consommé sur une journée ratée. */
+    CONSUMED,
+}
+
+/**
+ * Un mouvement du stock de gels. `EARNED` et `CONSUMED` découlent de l'historique : rejouer la série les
+ * remplace. `INITIAL` et `CHEST` sont des faits que le rejeu conserve.
+ */
+@Serializable
+data class FreezeEvent(val date: LocalDate, val kind: FreezeEventKind)
+
+enum class XpBonusReason { SEED_PLANTED, CHEST }
+
+@Serializable
+data class XpBonus(val date: LocalDate, val amount: Int, val reason: XpBonusReason)
+
+enum class BadgeId {
+    STREAK_3,
+    STREAK_7,
+    STREAK_14,
+    STREAK_30,
+    STREAK_50,
+    STREAK_100,
+    STREAK_365,
+    PERFECT_DAY,
+    GOLDEN_WEEK,
+    PHOENIX,
+    WELL_HYDRATED,
+    WALKER,
+    READER,
+    BOOKWORM,
+    EARLY_BIRD,
+    MARMOT,
+    DETOX,
+    ATHLETE,
+}
+
+@Serializable
+data class EarnedBadge(val badge: BadgeId, val date: LocalDate)
+
+/** Coffre gagné par une journée parfaite. */
+@Serializable
+data class Chest(
+    /** La journée parfaite ; identifie le coffre et sert de graine à son contenu. */
+    val earnedOn: LocalDate,
+    val openedOn: LocalDate? = null,
+    /** Connu à l'ouverture seulement : il dépend du stock de gels à ce moment-là. */
+    val reward: ChestReward? = null,
+) {
+    /** Le lendemain matin : la journée n'est confirmée parfaite qu'à minuit. */
+    val availableOn: LocalDate get() = earnedOn.plusDays(1)
+}
+
+@Serializable
+sealed interface ChestReward {
+    @Serializable
+    @SerialName("xp")
+    data class Xp(val amount: Int) : ChestReward
+
+    @Serializable
+    @SerialName("freeze")
+    data object Freeze : ChestReward
+}
+
+enum class MascotMood { ASLEEP, NEUTRAL, HAPPY, RADIANT, WILTING }
+
+/** Stades de la plante, du plus petit au plus grand. */
+enum class PlantStage { SEED, SPROUT, SHOOT, SEEDLING, SHRUB, YOUNG_TREE, BLOOMING_TREE }

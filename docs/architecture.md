@@ -21,9 +21,9 @@ Paquets de `:domain` (`fr.saime.domain`) :
 | Paquet | Contenu |
 |---|---|
 | `model` | `GoalId`, `Entry`, `Settings`, `GoalProgress`, `DaySummary`, `PlayerState`… |
-| `time` | `Clock`, calcul du jour courant |
+| `time` | `Clock`, calcul du jour courant, heure de coucher et jour d'une nuit |
 | `repo` | Interfaces des dépôts |
-| `source` | `AutoSource` : contrat des sources automatiques |
+| `source` | `AutoSource`, `DayListener` : contrats des sources automatiques et des abonnés |
 | `engine.day` | Évaluation des objectifs et de la journée |
 | `engine.sport` | Cycle de sport |
 | `engine.streak` | Séries, gels, réparation |
@@ -115,13 +115,57 @@ data class DaySummary(
 )
 ```
 
-`Settings` regroupe tous les réglages (sérialisable avec kotlinx.serialization, valeurs par défaut =
-celles de la conception) : objectifs actifs et cibles, seuil de validation, taille du verre, tolérance
-de coucher, cycle de sport, applications suivies et limites, heure de lever, intensité des
-notifications, mode pause, prénom, engagement de série, accueil terminé, date de début.
+Les clés fixes de `key`, `meta` et `detail` sont des constantes : `EntryKeys`, `EntryMeta`, `ProgressDetail`.
 
-L'état qui n'est pas un réglage vit dans `PlayerState` : position dans le cycle de sport, événements de
-gel, bonus d'XP ponctuels, badges obtenus, coffres, célébrations en attente.
+`Settings` regroupe tous les réglages ; `Settings()` donne les valeurs par défaut de la conception.
+
+```kotlin
+data class Settings(
+    val enabledGoals: Set<GoalId>,
+    val targets: GoalTargets,         // steps, readingChapters, sleepMinutes, bedtime, waterMl
+    val validationThreshold: Int,
+    val glassSizeMl: Int,
+    val bedtimeToleranceMinutes: Int,
+    val sportCycle: SportCycle,       // steps : List<SportStepType> (CARDIO, STRENGTH, REST)
+    val trackedApps: List<TrackedApp>,        // packageName, label, limitMinutes
+    val wakeTime: LocalTime,
+    val notifications: NotificationSettings,  // intensity, quietStart, disabledKinds, liveWatch
+    val pause: PausePeriod?,          // from, until? ; `date in pause`
+    val firstName: String,
+    val currentBook: String,
+    val streakCommitmentDays: Int?,
+    val onboardingDone: Boolean,
+    val startDate: LocalDate?,
+)
+```
+
+L'état qui n'est pas un réglage vit dans `PlayerState`.
+
+```kotlin
+data class PlayerState(
+    val sportPosition: Int,
+    val sportCyclesCompleted: Int,
+    val freezeEvents: List<FreezeEvent>,      // date, kind : INITIAL, EARNED, CHEST, CONSUMED
+    val xpBonuses: List<XpBonus>,             // date, amount, reason : SEED_PLANTED, CHEST
+    val badges: List<EarnedBadge>,            // badge : BadgeId, date
+    val chests: List<Chest>,                  // earnedOn, openedOn?, reward? : ChestReward.Xp / Freeze
+    val pendingCelebrations: List<Celebration>,
+    val lastOpenedAt: Instant?,               // dernière ouverture de l'application
+)
+```
+
+`EARNED` et `CONSUMED` sont remplacés à chaque rejeu de la série ; `INITIAL` et `CHEST` sont conservés.
+L'XP total n'est pas stocké : somme des `DaySummary.xp` et des `xpBonuses`.
+
+`Celebration` est une interface scellée (`GoalMet`, `DayValidated`, `DayPerfect`, `ChestAvailable`, `LevelUp`,
+`BadgeEarned`, `StreakMilestone`, `FreezeEarned`, `FreezeUsed`, `StreakRepaired`, `StreakLost`) ; sa `key`
+identifie l'événement, qui ne se montre qu'une fois. Les autres types partagés du paquet `model` sont
+`Suggestion`, `NotificationLogEntry`, `NotificationKind`, `NotificationIntensity`, `BadgeId`, `MascotMood` et
+`PlantStage`.
+
+Les types enregistrés sont sérialisables et se lisent et s'écrivent avec `SaimeJson` : champs inconnus
+ignorés, champs manquants à leur valeur par défaut. Tout champ ajouté à `Settings` ou `PlayerState` doit donc
+avoir une valeur par défaut.
 
 ### Horloge
 
@@ -134,7 +178,14 @@ interface Clock {
 ```
 
 Aucun code n'appelle `Instant.now()`, `LocalDate.now()` ou `System.currentTimeMillis()` directement :
-tout passe par `Clock`, que les outils de debug peuvent décaler.
+tout passe par `Clock`, que les outils de debug peuvent décaler. `SystemClock` est la seule exception.
+
+### Nuit
+
+`bedtimeToMinutes(LocalTime)` et `minutesToBedtime(Int)` convertissent l'heure de coucher.
+`nightDateOf(start, end, zone)` donne le jour auquel compte une session de sommeil : celui du réveil si elle
+commence entre midi la veille et midi ce jour-là, `null` sinon (sieste). Les morceaux d'une nuit coupée
+doivent être fusionnés avant l'appel.
 
 ## 3. Moteurs
 
@@ -165,10 +216,19 @@ Interfaces dans `:domain` (`repo`), implémentations Room / DataStore dans `:app
 | `SuggestionRepository` | Suggestions de séance venues de la montre : en attente, acceptée, écartée |
 | `NotificationLogRepository` | Journal des notifications envoyées, ouvertes, suivies d'action |
 
+Les signatures et leurs garanties (tri, bornes incluses, atomicité) sont dans la KDoc de chaque interface.
+Deux règles à connaître : `EntryRepository.put` remplace l'entrée de même `(goal, date, source, key)` ; la file
+de célébrations ne se modifie que par `enqueueCelebrations` et `markCelebrationSeen`, et une clé déjà vue
+n'y revient jamais (la table `celebrations` garde donc les célébrations vues).
+
+Les `testFixtures` de `:domain` fournissent `FixedClock` et une version en mémoire de chaque dépôt
+(`InMemoryEntryRepository`…), utilisables aussi par les tests de `:app`.
+
 Tables Room (toutes créées par le ticket « Persistance », personne d'autre n'en ajoute) :
 `entries`, `day_goal_results`, `day_summaries`, `player_events` (gels, bonus d'XP, coffres, badges, avec
-un type et une date), `suggestions`, `notification_log`, `celebrations`. Les réglages et la position du
-cycle sont dans DataStore, en JSON.
+un type et une date), `suggestions`, `notification_log`, `celebrations`. Les réglages, et dans
+`PlayerState` la position du cycle, le nombre de cycles terminés et la dernière ouverture, sont dans
+DataStore, en JSON.
 
 En debug, la base se recrée si le schéma change (`fallbackToDestructiveMigration`) : pas de migrations
 avant la première version livrée.
@@ -192,6 +252,12 @@ interface AutoSource {
     suspend fun isAvailable(): Boolean
     /** Écrit dans EntryRepository les entrées des jours demandés. Ne lève pas : renvoie l'échec. */
     suspend fun refresh(days: List<LocalDate>): SourceResult
+}
+
+sealed interface SourceResult {
+    data class Success(val written: Int) : SourceResult      // 0 : aucune donnée pour ces jours
+    data object Unavailable : SourceResult
+    data class Failure(val message: String, val cause: Throwable? = null) : SourceResult
 }
 ```
 
