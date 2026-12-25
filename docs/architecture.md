@@ -420,6 +420,20 @@ Plusieurs tickets avancent en même temps. Pour éviter les conflits :
   plan que lorsque l'écran est allumé. Il déclenche aussi le brief du matin au premier déverrouillage.
 - Les boutons de notification et de widget passent par les mêmes cas d'usage que l'application.
 
+Paquet `notif` :
+
+- `NotificationCenter` est un `DayListener`, seul point d'entrée : après chaque rafraîchissement, il met à jour ou retire
+  les notifications affichées, envoie celle qui est due et pose l'alarme suivante. Alarme, démarrage du téléphone et
+  boutons ne font donc que rafraîchir la journée.
+- Une seule notification affichée par type ; sa mise à jour est silencieuse. Celles d'une journée terminée sont retirées,
+  sauf le bilan (`NotificationFollowUp`, dans `:domain`).
+- Journal : `actedAt` se remplit avec un bouton, ou avec le geste attendu fait n'importe où dans les 2 heures.
+- `NotificationAccess` dit ce qui est autorisé ; `rememberNotificationPermission()` demande l'autorisation de notifier
+  depuis un écran. Les alarmes exactes sont accordées d'office (`USE_EXACT_ALARM`) : rien à demander.
+- `SaimeChannel` liste les cinq canaux, créés au lancement, ceux du service de veille compris.
+- Le service de veille fournit l'heure du premier déverrouillage avec un `@Binds` vers `FirstUnlockSource`, puis
+  rafraîchit la journée. Sans lui, le brief part 45 min après l'heure de lever.
+
 ## 8. Outils de debug (builds debug uniquement)
 
 Pilotables en ADB, pour valider sur le téléphone sans attendre des jours ni dépendre de la montre :
@@ -440,7 +454,7 @@ la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi da
 | `FAKE --es goal STEPS --ef value 8200` | Force un objectif automatique (source `DEBUG`), puis rafraîchit |
 | `SUGGEST --es type CARDIO --ei minutes 32 --es activity course` | Propose une séance, comme si la montre l'avait vue ; `--es date …` pour hier |
 | `GLASS_SIZE --ei ml 500` | Change la taille du verre, comme dans les réglages |
-| `NOTIFY --es kind STREAK_SAVER` | Envoie tout de suite une notification de ce type (ajoutée par le ticket des notifications) |
+| `NOTIFY --es kind STREAK_SAVER` | Envoie tout de suite une notification de ce type, sans regarder l'heure ni le budget ; elle compte au journal comme les autres |
 | `HEALTH_STEPS --es at 2026-12-25T09:00 --ei minutes 30 --ei count 1200` | Écrit des pas de test dans Health Connect, à faire suivre de `REFRESH` ; `--ez clear true` les efface tous |
 | `HEALTH_SLEEP --es start 2026-12-24T23:10 --es end 2026-12-25T07:00` | Écrit une session de sommeil de test dans Health Connect, à faire suivre de `REFRESH` ; `--es awake 2026-12-25T03:00 --ei awakeMinutes 20` y ajoute un éveil, `--ez clear true` les efface toutes |
 | `DUMP` | Écrit l'état du jour (objectifs, série, XP, mascotte, coffres, célébrations, statistiques par objectif) en JSON |
@@ -479,13 +493,18 @@ par agrégat.
 - Les célébrations d'un scénario sont déjà vues, sauf le coffre à ouvrir et la série perdue. Ses mesures automatiques
   sont des valeurs forcées, ses gestes (eau, lecture, sport) des saisies normales, qui s'annulent dans l'application.
 - Avancer l'horloge puis revenir laisse les badges et les célébrations gagnés entre-temps : recharger un scénario.
+- `SEED` et `REFRESH` envoient les notifications dues à l'heure de l'application, comme en vrai. Pour un volet vide, se placer
+  d'abord dans les heures de silence (`SET_TIME` à 23 h).
+- `DUMP`, clé `notifications` : prochaine alarme à l'heure de l'application (`nextAlarm`) et du téléphone
+  (`nextAlarmSystemTime`, celle de `dumpsys alarm`), notifications affichées, fin du journal. L'alarme ne suit pas un
+  `SET_TIME` tant que `REFRESH` n'est pas passé.
 - Le système ignore ce décalage : une alarme se pose à l'heure réelle plus `échéance - clock.now()`, jamais à
   l'échéance elle-même.
 - Le temps d'écran suit lui aussi l'heure réelle, celle des événements d'usage : décaler l'horloge n'allonge pas une
   session en cours.
 - **Ajouter une action** ne modifie aucun fichier existant : un module Hilt du source set `debug`, dans le paquet de la
   fonctionnalité, avec `@Binds @IntoMap @StringKey("NOTIFY")` vers un `DebugAction`. De même, un `DumpSection` ajoute
-  une clé à `DUMP`, par exemple la prochaine alarme.
+  une clé à `DUMP`.
 
 ## 9. Tests et vérification
 
