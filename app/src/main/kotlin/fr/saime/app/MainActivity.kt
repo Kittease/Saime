@@ -1,50 +1,45 @@
 package fr.saime.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
+import fr.saime.app.ui.goal.GoalDetailRegistry
+import fr.saime.app.ui.nav.AppLinks
+import fr.saime.app.ui.nav.AppViewModel
+import fr.saime.app.ui.nav.SaimeApp
 import fr.saime.app.ui.theme.SaimeTheme
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    @Inject
+    lateinit var goalDetails: GoalDetailRegistry
+
+    private val viewModel: AppViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // L'intention d'origine revient à chaque recréation et depuis les applications récentes : le lien
+        // qu'elle porte a déjà été suivi.
+        val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromHistory) followLink(intent)
         setContent {
-            SaimeTheme {
-                PlaceholderScreen()
-            }
+            SaimeTheme { SaimeApp(viewModel, goalDetails) }
         }
     }
-}
 
-/** Écran provisoire de l'amorçage : remplacé par la navigation (ticket « Squelette »). */
-@Composable
-private fun PlaceholderScreen() {
-    Surface(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .safeDrawingPadding(),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.displayMedium,
-            )
-        }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        followLink(intent)
+    }
+
+    private fun followLink(intent: Intent) {
+        intent.data?.let(AppLinks::parse)?.let(viewModel::requestLink)
     }
 }
