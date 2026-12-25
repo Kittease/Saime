@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Réglages du cycle de sport (ui.settings.sport). Les noms des étapes sont dans strings_sport.xml. -->
+<resources>
+    <string name="sport_settings_explanation">Une étape par jour, dans cet ordre. Une séance manquée reste due le lendemain.</string>
+    <string name="sport_settings_due">Aujourd\'hui</string>
+    <string name="sport_settings_resume">Reprendre ici</string>
+    <string name="sport_settings_resume_description">Reprendre à %1$s, étape %2$d</string>
+    <string name="sport_settings_remove">Retirer %1$s, étape %2$d</string>
+    <string name="sport_settings_last_step">Ton cycle garde au moins une étape\u00A0: celle-ci ne se retire pas.</string>
+    <string name="sport_settings_position">étape %1$d sur %2$d</string>
+
+    <!-- Déplacement d'une étape ; « monter » et « descendre » pour les lecteurs d'écran -->
+    <string name="sport_settings_move">Déplacer %1$s, étape %2$d</string>
+    <string name="sport_settings_move_up">Monter</string>
+    <string name="sport_settings_move_down">Descendre</string>
+
+    <string name="sport_settings_add">Ajouter une étape</string>
+
+    <string name="sport_settings_preview_title">Tes deux prochaines semaines</string>
+    <string name="sport_settings_preview_explanation">Si chaque séance est faite à temps.</string>
+    <string name="sport_settings_preview_pause">pause</string>
+    <!-- « Vendredi 25 décembre : cardio » -->
+    <string name="sport_settings_preview_day">%1$s\u00A0: %2$s</string>
+</resources>
