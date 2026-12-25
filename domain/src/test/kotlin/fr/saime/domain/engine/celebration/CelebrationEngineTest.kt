@@ -68,16 +68,43 @@ class CelebrationEngineTest {
     @Test
     fun `les objectifs atteints se fêtent ensemble, une fois chacun`() {
         val goals = listOf(
-            Celebration.GoalMet(yesterday, GoalId.WATER),
-            Celebration.GoalMet(today, GoalId.BEDTIME),
             Celebration.GoalMet(today, GoalId.WATER),
+            Celebration.GoalMet(today, GoalId.READING),
         )
         assertEquals(
             listOf<CelebrationStep>(
-                CelebrationStep.Goals(today, listOf(GoalId.WATER, GoalId.BEDTIME), goals.map { it.key }.toSet()),
+                CelebrationStep.Goals(today, listOf(GoalId.WATER, GoalId.READING), goals.map { it.key }.toSet()),
             ),
             CelebrationEngine.steps(goals),
         )
+    }
+
+    @Test
+    fun `la nuit reçue fête le coucher d'hier avec hier, et le sommeil avec aujourd'hui`() {
+        val bedtime = Celebration.GoalMet(yesterday, GoalId.BEDTIME)
+        val validated = Celebration.DayValidated(yesterday, 7)
+        val sleep = Celebration.GoalMet(today, GoalId.SLEEP_DURATION)
+        assertEquals(
+            listOf(
+                CelebrationStep.Goals(yesterday, listOf(GoalId.BEDTIME), setOf(bedtime.key)),
+                CelebrationStep.Full(validated),
+                CelebrationStep.Goals(today, listOf(GoalId.SLEEP_DURATION), setOf(sleep.key)),
+            ),
+            CelebrationEngine.steps(listOf(sleep, validated, bedtime)),
+        )
+    }
+
+    @Test
+    fun `après une absence, les objectifs d'avant tiennent en une seule annonce`() {
+        val goals = listOf(
+            Celebration.GoalMet(yesterday.minusDays(1), GoalId.WATER),
+            Celebration.GoalMet(yesterday, GoalId.WATER),
+            Celebration.GoalMet(yesterday, GoalId.BEDTIME),
+            Celebration.GoalMet(today, GoalId.STEPS),
+        )
+        val steps = CelebrationEngine.steps(goals).map { it as CelebrationStep.Goals }
+        assertEquals(listOf(yesterday, today), steps.map { it.date })
+        assertEquals(listOf(listOf(GoalId.WATER, GoalId.BEDTIME), listOf(GoalId.STEPS)), steps.map { it.goals })
     }
 
     @Test

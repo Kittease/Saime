@@ -15,6 +15,8 @@ import fr.saime.domain.model.Chest
 import fr.saime.domain.model.DaySummary
 import fr.saime.domain.model.FreezeEvent
 import fr.saime.domain.model.FreezeEventKind
+import fr.saime.domain.model.GoalId
+import fr.saime.domain.model.GoalProgress
 import fr.saime.domain.model.PlayerState
 import fr.saime.domain.repo.DayRepository
 import fr.saime.domain.repo.EntryRepository
@@ -41,6 +43,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 /** L'état complet après un rafraîchissement. */
 data class RefreshResult(
     val today: DaySummary,
+    /** `null` le premier jour. */
+    val yesterday: DaySummary?,
     val streak: StreakResult,
     val totalXp: Int,
     val level: LevelProgress,
@@ -56,6 +60,10 @@ data class RefreshResult(
     /** Erreurs levées par des [DayListener] ; les autres ont été prévenus. */
     val listenerFailures: List<Exception>,
 )
+
+/** Le coucher d'hier, celui de la nuit qui vient de finir (conception §2.2) ; `null` si hier ne le comptait pas. */
+val RefreshResult.lastBedtime: GoalProgress?
+    get() = yesterday?.goals?.find { it.goal == GoalId.BEDTIME }
 
 /**
  * Le cœur de l'application (architecture §5) : relit les sources, clôture les journées passées, recalcule
@@ -195,6 +203,7 @@ class RefreshDay(
 
         val result = RefreshResult(
             today = todaySummary,
+            yesterday = days.getOrNull(days.lastIndex - 1),
             streak = streak,
             totalXp = totalXp,
             level = level,

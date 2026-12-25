@@ -20,6 +20,7 @@ import fr.saime.domain.model.GoalStatus.UNKNOWN
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -97,11 +98,13 @@ class WeeklyRecapEngineTest {
             assertEquals(DayCount(reached = 6, counted = 6, elapsed = 7, change = 0), open.goal(BEDTIME).days, "$status")
             assertEquals(7, open.validated.counted)
             assertEquals(6, open.perfect.counted)
+            assertEquals(closed, open.awaitsBedtime, "$status")
         }
         // À un objectif du seuil, la journée entière attend.
         assertEquals(6, week(five - BEDTIME, UNKNOWN, closed = true).validated.counted)
         // Lundi matin, la nuit est reçue.
         val late = week(five - BEDTIME, MISSED, closed = true)
+        assertFalse(late.awaitsBedtime)
         assertEquals(DayCount(reached = 6, counted = 7, elapsed = 7, change = -1), late.validated)
         assertEquals(DayCount(reached = 6, counted = 7, elapsed = 7, change = -1), late.goal(BEDTIME).days)
     }

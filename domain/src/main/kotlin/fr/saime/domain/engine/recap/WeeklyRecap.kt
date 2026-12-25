@@ -18,6 +18,8 @@ data class WeeklyRecap(
     /** `null` si aucun objectif n'a progressé, ou sans comparaison possible. */
     val bestProgress: GoalId?,
     val trend: WeekTrend,
+    /** La semaine est finie, mais le coucher de dimanche arrivera avec la nuit : les chiffres peuvent encore changer. */
+    val awaitsBedtime: Boolean,
     /** Synthèse de la mascotte, prête à être affichée. */
     val message: String,
 ) {

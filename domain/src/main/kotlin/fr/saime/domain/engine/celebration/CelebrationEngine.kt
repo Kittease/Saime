@@ -10,9 +10,9 @@ sealed interface CelebrationStep {
     /** Célébrations que cette étape montre, à marquer comme vues avec elle. */
     val keys: Set<String>
 
-    /** Retour léger : tous les objectifs atteints d'un coup, sans interrompre l'utilisateur. */
+    /** Retour léger : les objectifs atteints d'un coup, sans interrompre l'utilisateur. */
     data class Goals(
-        /** Jour du dernier de ces objectifs : le temps d'écran d'hier n'est gagné qu'à minuit. */
+        /** Jour du dernier de ces objectifs : le temps d'écran d'hier n'est gagné qu'à minuit, son coucher au matin. */
         val date: LocalDate,
         val goals: List<GoalId>,
         override val keys: Set<String>,
@@ -36,7 +36,8 @@ object CelebrationEngine {
      * Les étapes racontent les jours dans l'ordre, et chaque journée des nouvelles de la nuit aux récompenses.
      *
      * Un événement ne donne qu'un écran : le badge d'un palier s'annonce avec le palier. Après une absence, seul le
-     * dernier événement d'un type se montre, car il contient les autres (niveau 5 après niveau 4).
+     * dernier événement d'un type se montre, car il contient les autres (niveau 5 après niveau 4). Les objectifs du dernier
+     * jour se montrent à part de ceux d'avant.
      */
     fun steps(pending: List<Celebration>): List<CelebrationStep> {
         val goals = pending.filterIsInstance<Celebration.GoalMet>()
@@ -53,10 +54,12 @@ object CelebrationEngine {
             dated += Dated(shown.date, shown.rank, CelebrationStep.Full(shown, badge?.badge, same.size, keys))
         }
         badges.values.mapTo(dated) { Dated(it.date, it.rank, CelebrationStep.Full(it)) }
-        if (goals.isNotEmpty()) {
-            val date = goals.maxOf { it.date }
-            val step = CelebrationStep.Goals(date, goals.map { it.goal }.distinct(), goals.map { it.key }.toSet())
-            dated += Dated(date, goals.first().rank, step)
+        // Une même nuit donne le coucher d'hier et le sommeil d'aujourd'hui : chacun se fête à sa date.
+        val latest = goals.maxOfOrNull { it.date }
+        goals.groupBy { it.date == latest }.values.forEach { same ->
+            val date = same.maxOf { it.date }
+            val step = CelebrationStep.Goals(date, same.map { it.goal }.distinct(), same.map { it.key }.toSet())
+            dated += Dated(date, same.first().rank, step)
         }
         return dated.sortedWith(compareBy({ it.date }, { it.rank })).map { it.step }
     }

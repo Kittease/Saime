@@ -137,6 +137,15 @@ class BedtimeTest {
     }
 
     @Test
+    fun `l'état du jour porte aussi le coucher d'hier, attendu puis connu`() = runTest {
+        assertNull(refreshAt(start, "22:00").lastBedtime)
+        assertEquals(GoalStatus.UNKNOWN, refreshAt(start.plusDays(1), "00:05").lastBedtime?.status)
+        night(start.plusDays(1), "02:45", "08:20")
+        val known = refreshAt(start.plusDays(1), "09:00").lastBedtime
+        assertEquals(GoalStatus.MISSED to 885.0, known?.run { status to value })
+    }
+
+    @Test
     fun `le coucher se compare sur la soirée de la journée, avant comme après minuit`() = runTest {
         suspend fun verdict(bedtime: String, target: String): GoalStatus {
             settings.update { it.copy(targets = it.targets.copy(bedtime = LocalTime.parse(target))) }

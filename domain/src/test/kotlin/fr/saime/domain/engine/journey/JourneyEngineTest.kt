@@ -81,6 +81,15 @@ class JourneyEngineTest {
     }
 
     @Test
+    fun `hier, dont le verdict dépend de la nuit, l'attend au lieu d'être en cours`() {
+        val yesterday = today.minusDays(1)
+        val days = listOf(day(yesterday, DayOutcome.IN_PROGRESS), day(today, DayOutcome.IN_PROGRESS))
+        val month = JourneyEngine.month(december, days, today)
+        assertEquals(CalendarStatus.AWAITING_NIGHT, month.cell(yesterday).status)
+        assertEquals(CalendarStatus.IN_PROGRESS, month.cell(today).status)
+    }
+
+    @Test
     fun `avant l'installation et après aujourd'hui, un jour n'a ni résultat ni détail`() {
         val month = JourneyEngine.month(december, history(3), today)
         val before = month.cell(today.minusDays(4))

@@ -45,6 +45,14 @@ class DayNoticeTest {
     }
 
     @Test
+    fun `le coucher a venir laisse la journee validee, jamais parfaite`() {
+        val sixMet = day(met = 7).run {
+            copy(goals = goals.map { if (it.goal == GoalId.BEDTIME) it.copy(status = GoalStatus.PENDING) else it }, metCount = 6)
+        }
+        for (time in listOf(noon, evening, LocalTime.of(23, 59))) assertEquals(DayNotice.Validated, notice(sixMet, time))
+    }
+
+    @Test
     fun `urgent le soir, s'il y a une serie a perdre`() {
         assertEquals(DayNotice.Remaining(2, urgent = false), notice(day(met = 3), evening.minusMinutes(1)))
         assertEquals(DayNotice.Remaining(2, urgent = true), notice(day(met = 3), evening))

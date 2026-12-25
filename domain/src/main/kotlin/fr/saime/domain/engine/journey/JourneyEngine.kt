@@ -71,7 +71,7 @@ object JourneyEngine {
         // Une pause n'attend pas minuit : la journée ne comptera pas.
         summary.paused -> CalendarStatus.PAUSED
         else -> when (summary.outcome) {
-            DayOutcome.IN_PROGRESS -> CalendarStatus.IN_PROGRESS
+            DayOutcome.IN_PROGRESS -> if (date < today) CalendarStatus.AWAITING_NIGHT else CalendarStatus.IN_PROGRESS
             DayOutcome.PERFECT -> CalendarStatus.PERFECT
             DayOutcome.VALIDATED -> CalendarStatus.VALIDATED
             DayOutcome.FROZEN -> CalendarStatus.FROZEN

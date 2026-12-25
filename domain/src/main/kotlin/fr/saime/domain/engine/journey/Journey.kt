@@ -15,6 +15,9 @@ enum class CalendarStatus {
 
     /** Aujourd'hui, même déjà validé : la journée n'est pas finie. */
     IN_PROGRESS,
+
+    /** Hier, tant que son verdict dépend de la nuit qui l'a suivi (conception §3.3). */
+    AWAITING_NIGHT,
     UPCOMING,
 
     /** Avant l'installation. */

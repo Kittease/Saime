@@ -73,6 +73,13 @@ class NightDayTest {
     }
 
     @Test
+    fun `une nuit donne sa durée au jour du réveil et son coucher à la veille`() {
+        val friday = LocalDate.of(2026, 12, 25)
+        assertEquals(friday, GoalId.SLEEP_DURATION.wakeDateFor(friday))
+        assertEquals(friday, GoalId.BEDTIME.wakeDateFor(friday.minusDays(1)))
+    }
+
+    @Test
     fun `l'écart à la cible est positif au-delà, absent sans mesure`() {
         fun gap(status: GoalStatus, value: Double) =
             GoalProgress(GoalId.BEDTIME, status, value, 660.0, 0f, halfDone = false).minutesFromTarget

@@ -9,6 +9,7 @@ import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.GoalProgress
 import fr.saime.domain.time.minutesToBedtime
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
@@ -52,6 +53,12 @@ data class NightDay(
         }
     }
 }
+
+/**
+ * Le jour du réveil de la nuit que cet objectif compte pour la journée du [day] : la durée est celle de la nuit qui la
+ * précède, le coucher celui de la nuit qui la suit (conception §2.2). Une nuit est enregistrée, saisie et corrigée à ce jour.
+ */
+fun GoalId.wakeDateFor(day: LocalDate): LocalDate = if (this == GoalId.BEDTIME) day.plusDays(1) else day
 
 /** Écart à la cible en minutes, positif au-delà ; `null` sans mesure. Pour un coucher, positif veut dire en retard. */
 val GoalProgress.minutesFromTarget: Int?

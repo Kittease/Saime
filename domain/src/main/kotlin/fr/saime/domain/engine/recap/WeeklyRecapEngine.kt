@@ -55,6 +55,7 @@ object WeeklyRecapEngine {
             weakest = weakest(goals, stillTracked = week.active.lastOrNull()?.goals.orEmpty().map { it.goal }),
             bestProgress = bestProgress(goals),
             trend = trend,
+            awaitsBedtime = week.days.lastOrNull()?.let { it.date == monday.plusDays(6) && it.awaitsBedtime } == true,
             message = RecapLines.pick(trend, monday),
         )
     }

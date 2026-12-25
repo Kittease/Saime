@@ -27,6 +27,7 @@ class WeeklyPlanEngineTest {
         weakest = weakest,
         bestProgress = null,
         trend = WeekTrend.NO_COMPARISON,
+        awaitsBedtime = false,
         message = "",
     )
 
