@@ -47,20 +47,20 @@ object LiveWatchTexts {
         return when (alert) {
             LimitAlert.TWO_THIRDS -> LiveText(
                 title = "$app : plus que ${usage.minutesLeft()} min",
-                text = "Garde-les pour plus tard, je veille sur ta limite de ${usage.app.limitMinutes} min.",
+                text = "Ta limite est de ${usage.app.limitMinutes} min par jour.",
             )
             LimitAlert.LIMIT -> LiveText("$app : limite atteinte", lostGoal(today))
             LimitAlert.REMINDER_1 -> LiveText(
                 title = "$app : $over min de trop",
-                text = "Je suis toujours là, et toi aussi. On referme ?",
+                text = "La limite de ${usage.app.limitMinutes} min est passée. Tu peux fermer l'application.",
             )
             LimitAlert.REMINDER_2 -> LiveText(
-                title = "Encore sur $app ?",
-                text = "Ça fait $over min de trop. Pose le téléphone, je garde ta place au soleil.",
+                title = "Toujours sur $app",
+                text = "$over min de trop. Pose le téléphone un moment.",
             )
             LimitAlert.REMINDER_3 -> LiveText(
                 title = "$app : $over min de trop",
-                text = "C'est la dernière fois que je le dis aujourd'hui. Mes feuilles comptent sur toi.",
+                text = "C'est la dernière alerte pour aujourd'hui.",
             )
         }
     }
@@ -71,7 +71,7 @@ object LiveWatchTexts {
         return when {
             today.metCount >= today.threshold -> "L'objectif est perdu, mais la journée reste validée."
             reachable >= today.threshold -> "L'objectif est perdu, mais la journée reste gagnable à $score."
-            else -> "L'objectif est perdu pour aujourd'hui. On se rattrape demain."
+            else -> "L'objectif est perdu pour aujourd'hui. Le compteur repart à zéro demain."
         }
     }
 

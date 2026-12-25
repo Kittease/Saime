@@ -9,7 +9,7 @@ class BadgeDefinitionTest {
     @Test
     fun `les 18 badges portent les noms de la conception`() {
         val names = listOf(
-            "Première pousse", "Une semaine", "Deux semaines", "Un mois", "Cinquante", "Centenaire", "Un an",
+            "Première pousse", "Une semaine", "Deux semaines", "Un mois", "Cinquante jours", "Cent jours", "Un an",
             "Journée parfaite", "Semaine en or", "Phénix", "Bien hydraté", "Marcheur", "Lecteur",
             "Rat de bibliothèque", "Couche-tôt", "Marmotte", "Détox", "Athlète",
         )

@@ -32,7 +32,7 @@ object WeeklyPlans {
             "Si mon trajet est court, alors je le fais à pied.",
         )
         GoalId.SCREEN_TIME -> listOf(
-            "Si j'ouvre une application par ennui, alors je pose le téléphone et je respire trois fois.",
+            "Si j'ouvre une application par ennui, alors je la referme et je pose le téléphone.",
             "Si je passe à table, alors je laisse mon téléphone dans une autre pièce.",
             "Si Saime me dit que la limite approche, alors je ferme l'application tout de suite.",
         )
@@ -43,7 +43,7 @@ object WeeklyPlans {
         )
         GoalId.SPORT -> listOf(
             "Si je rentre chez moi un jour de séance, alors je mets ma tenue avant de m'asseoir.",
-            "Si une séance m'attend demain, alors je prépare mes affaires ce soir.",
+            "Si j'ai une séance demain, alors je prépare mes affaires ce soir.",
             "Si je n'ai pas envie de bouger, alors je fais dix minutes et je décide après.",
         )
         GoalId.SLEEP_DURATION -> listOf(

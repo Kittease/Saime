@@ -3,8 +3,8 @@ package fr.saime.domain.engine.recap
 import java.time.LocalDate
 
 /**
- * La synthèse de la semaine par la mascotte. Les phrases ne citent aucun chiffre et restent vraies de 0 à 7 journées
- * validées. Pas d'accord en genre.
+ * La synthèse de la semaine, dans la bulle de la mascotte. Les phrases ne citent aucun chiffre et restent vraies de 0 à
+ * 7 journées validées, et pour un bilan relu des semaines plus tard. Pas d'accord en genre.
  */
 internal object RecapLines {
 
@@ -17,24 +17,24 @@ internal object RecapLines {
     val catalog: Map<WeekTrend, List<String>> = mapOf(
         // Aussi après une semaine entière en pause : ne pas parler de « première semaine ».
         WeekTrend.NO_COMPARISON to listOf(
-            "Voilà notre semaine. Je n'ai rien à quoi la comparer, alors je la garde comme point de départ.",
-            "Pas de comparaison cette fois. Je plante un repère, on se mesurera la semaine prochaine.",
-            "Je note tout dans mon carnet de plante. La prochaine fois, on pourra comparer.",
+            "Pas de comparaison possible avec la semaine d'avant.",
+            "Rien à comparer cette fois. Cette semaine servira de repère.",
+            "Il manque une semaine de comparaison. Voici déjà le détail par objectif.",
         ),
         WeekTrend.BETTER to listOf(
-            "Mieux que la semaine dernière. J'ai pris une feuille, et je sais à qui je la dois.",
-            "Ça pousse. Cette semaine dépasse la précédente, et ma feuille en frétille.",
-            "La semaine dernière est battue. Je savais bien que le terreau était bon.",
+            "Mieux que la semaine d'avant.",
+            "Plus de journées réussies que la semaine précédente. Bien joué.",
+            "Un cran au-dessus de la semaine précédente.",
         ),
         WeekTrend.SAME to listOf(
-            "Même récolte que la semaine dernière. Un petit plan, et on fait pencher la balance.",
-            "Match nul avec la semaine dernière. Je propose de jouer la revanche.",
-            "Ni plus, ni moins que la semaine dernière. Les racines, ça travaille sans se voir.",
+            "Autant de journées validées que la semaine d'avant.",
+            "Match nul avec la semaine précédente.",
+            "Même résultat que la semaine d'avant. Le détail par objectif dit ce qui a changé.",
         ),
         WeekTrend.WORSE to listOf(
-            "Semaine plus maigre que la précédente. Mes racines tiennent, on choisit un plan et on repart.",
-            "On a moins poussé que la semaine dernière. Ça arrive, même aux grands arbres.",
-            "Un peu moins de soleil que la semaine dernière. Un seul petit plan peut suffire à le faire revenir.",
+            "Moins bien que la semaine d'avant. Ça arrive.",
+            "Moins de journées réussies que la semaine précédente. Un plan peut aider pour la suivante.",
+            "Semaine en dessous de la précédente. Commence par remonter un seul objectif.",
         ),
     )
 }

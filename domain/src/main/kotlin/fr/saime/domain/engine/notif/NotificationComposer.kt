@@ -67,13 +67,13 @@ internal class NotificationComposer(private val input: PlannerInput) {
         return (1 - 0.5.pow(days / RECENCY_HALF_LIFE_DAYS)).coerceAtLeast(MIN_FRESHNESS)
     }
 
-    /** Encourager le matin, insister ensuite, culpabiliser d'autant plus que la série est longue. */
+    /** Encourager le matin, insister ensuite, rappeler la série d'autant plus qu'elle est longue. */
     private fun toneFactor(tone: NotificationTone): Double {
         val morning = input.now.atZone(input.zone).toLocalTime() < LocalTime.NOON
         return when (tone) {
             NotificationTone.ENCOURAGING -> if (morning) 1.0 else 0.5
             NotificationTone.INSISTENT -> if (morning) 0.5 else 1.0
-            NotificationTone.GUILT_TRIP -> 0.5 + input.streak.current.coerceIn(0, 30) / 10.0
+            NotificationTone.STAKES -> 0.5 + input.streak.current.coerceIn(0, 30) / 10.0
         }
     }
 
@@ -133,14 +133,14 @@ internal class NotificationComposer(private val input: PlannerInput) {
         val night = input.goal(GoalId.SLEEP_DURATION)?.takeIf { it.status != GoalStatus.UNKNOWN }
             ?.let { "Nuit de ${duration(it.value.toInt())}." }
         val sport = when (dueStep()) {
-            SportStepType.REST -> "Côté sport, repos."
+            SportStepType.REST -> "Jour de repos."
             null -> null
-            else -> "Au programme : ${dueSession()}."
+            else -> "Séance du jour\u00A0: ${dueSession()}."
         }
-        val streak = input.streak.current.takeIf { it > 0 }?.let { "Série en cours : ${count(it, "jour")}." }
+        val streak = input.streak.current.takeIf { it > 0 }?.let { "Série de ${count(it, "jour")}." }
         val chest = input.player.chests.any { it.openedOn == null && it.availableOn <= input.date }
-        val facts = listOfNotNull(night, sport, streak, "Un coffre t'attend.".takeIf { chest })
-        return facts.ifEmpty { listOf("Il me faut ${count(input.today.threshold, "objectif")} pour valider la journée.") }
+        val facts = listOfNotNull(night, sport, streak, "Un coffre à ouvrir.".takeIf { chest })
+        return facts.ifEmpty { listOf("Il faut ${count(input.today.threshold, "objectif")} pour valider la journée.") }
             .joinToString(" ")
     }
 
@@ -154,7 +154,7 @@ internal class NotificationComposer(private val input: PlannerInput) {
     }
 
     private fun describe(step: RescueStep): String = when (step.goal) {
-        GoalId.WATER -> count(step.amount, "verre")
+        GoalId.WATER -> count(step.amount, "verre") + " d'eau"
         GoalId.READING -> count(step.amount, "chapitre")
         GoalId.SPORT -> "1 séance" + dueSession()?.let { " de $it" }.orEmpty()
         else -> "${grouped(step.amount)} pas"

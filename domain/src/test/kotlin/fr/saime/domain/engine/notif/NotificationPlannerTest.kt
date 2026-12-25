@@ -378,7 +378,7 @@ class NotificationPlannerTest {
         assertTrue(variants.isNotEmpty())
         variants.forEach {
             val notification = assertNotNull(NotificationPlanner.compose(STREAK_SAVER, covered, it.id))
-            assertTrue("gel te couvre" in "${notification.title} ${notification.text}", notification.text)
+            assertTrue("gel protège ta série" in "${notification.title} ${notification.text}", notification.text)
             assertTrue(notification.actions.isEmpty())
         }
         assertNull(saver(lost, NO_STREAK.copy(freezesInStock = 1)), "pas de série à protéger")

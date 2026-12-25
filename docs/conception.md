@@ -175,7 +175,7 @@ confirmée parfaite qu'à minuit). Contenu tiré d'un hasard reproductible (grai
 
 | Badge | Condition |
 |---|---|
-| Première pousse, Une semaine, Deux semaines, Un mois, Cinquante, Centenaire, Un an | Série globale de 3, 7, 14, 30, 50, 100, 365 jours |
+| Première pousse, Une semaine, Deux semaines, Un mois, Cinquante jours, Cent jours, Un an | Série globale de 3, 7, 14, 30, 50, 100, 365 jours |
 | Journée parfaite | Première journée où tous les objectifs actifs sont atteints |
 | Semaine en or | 7 journées validées du lundi au dimanche |
 | Phénix | Série réparée, ou série de 3 jours reconstruite après une rupture |
@@ -244,7 +244,7 @@ seule, textes variés, jamais de rappel pour un objectif déjà atteint, retrait
 | `ANCHOR_SPORT` | 30 min avant l'heure habituelle de sport (18 h 00 par défaut) | Séance due et non faite | Séance faite |
 | `BEHIND_WATER` | 15 h 00 | Eau < 50 % | +1 verre |
 | `BEHIND_STEPS` | 17 h 00 | Pas < 50 % (seulement si `BEHIND_WATER` n'est pas parti) | — |
-| `STREAK_SAVER` | 21 h 00 | Journée non validée mais encore validable, ou perdue mais couverte par un gel ; cite le chemin le plus court (« 2 verres + 1 chapitre = série sauvée ») | Jusqu'à 3, selon le chemin |
+| `STREAK_SAVER` | 21 h 00 | Journée non validée mais encore validable, ou perdue mais couverte par un gel ; cite le chemin le plus court (« 2 verres d'eau + 1 chapitre, et la journée est validée ») | Jusqu'à 3, selon le chemin |
 | `WIND_DOWN` | 45 min avant l'heure de coucher visée | Objectif coucher actif | — |
 | `WEEKLY_RECAP` | Dimanche 19 h 00 | Toujours | — |
 | `FAREWELL` | 45 min après l'heure de lever | Après 7 jours sans interaction (6.4) | — |
@@ -256,17 +256,20 @@ avant le silence s'ils y tombent de peu. `FAREWELL` est le seul type qui ne se c
 
 ### 6.3 Textes
 
-- Au moins 8 variantes par type, réparties en trois tons : encourageant (matin), insistant (après-midi),
-  culpabilisant (réservé à `STREAK_SAVER`, et d'autant plus que la série est longue).
+- Écrits selon [ton.md](ton.md) : le titre dit de quoi il s'agit, le texte donne le chiffre et ce qu'il reste à faire.
+  Un test (`ToneTest`) refuse les tournures que ce guide interdit.
+- Au moins 8 variantes par type, réparties en trois tons : encourageant (matin), insistant (après-midi), et un ton
+  qui rappelle la série en jeu, sans reproche (réservé à `STREAK_SAVER`, d'autant plus que la série est longue).
 - Choix pondéré : les variantes qui ont fait agir dans les 2 heures montent, une variante récemment
   utilisée descend (demi-vie 15 jours).
-- Première personne : « C'est Saime. Il me manque 2 verres pour finir la journée… »
+- Tutoiement, sur la journée de l'utilisateur et non sur la mascotte : « Série de 6 jours : il manque 1 chapitre avant
+  minuit. »
 
 ### 6.4 Retrait
 
 - 3 jours sans aucune interaction (application ou notification ouverte, geste sur un widget) : une seule
   notification par jour, `STREAK_SAVER`.
-- 7 jours : « Ces rappels n'ont pas l'air de marcher, j'arrête pour l'instant », puis silence jusqu'au
+- 7 jours : « J'arrête les rappels. Ils n'ont pas l'air de marcher. », puis silence jusqu'au
   `FRESH_START` du lundi, qui revient chaque semaine tant que l'utilisateur ne revient pas.
 - Toute interaction remet le compteur à zéro, la fin d'une pause aussi.
 
@@ -279,7 +282,7 @@ notification permanente, silencieuse, résume la journée : « Aujourd'hui 3/7 �
 Quand une application suivie est ouverte :
 - la notification devient un compte à rebours (« Instagram : 6 min restantes ») ;
 - alerte aux deux tiers de la limite (« plus que 5 min ») ;
-- alerte à la limite (« Limite atteinte. L'objectif est perdu, mais la journée reste gagnable à 5/7 ») ;
+- alerte à la limite (« Limite atteinte. L'objectif est perdu, mais la journée reste gagnable à 5/7. ») ;
 - puis une relance toutes les 5 min passées dans l'application, trois au maximum.
 
 Chaque alerte part une fois par jour et par limite, et disparaît quand on quitte l'application.

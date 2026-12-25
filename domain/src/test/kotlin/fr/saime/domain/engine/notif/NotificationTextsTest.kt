@@ -38,24 +38,24 @@ class NotificationTextsTest {
     }
 
     @Test
-    fun `le ton culpabilisant n'apparaît que dans STREAK_SAVER, et jamais sans série`() {
-        val guilt = NotificationTexts.all.filter { it.tone == NotificationTone.GUILT_TRIP }
-        assertTrue(guilt.isNotEmpty())
-        guilt.forEach {
+    fun `le ton qui rappelle la série n'apparaît que dans STREAK_SAVER, et jamais sans série`() {
+        val stakes = NotificationTexts.all.filter { it.tone == NotificationTone.STAKES }
+        assertTrue(stakes.isNotEmpty())
+        stakes.forEach {
             assertEquals(STREAK_SAVER, it.kind)
             assertTrue("streak" in it.placeholders)
         }
     }
 
     @Test
-    fun `le ton culpabilisant pèse plus quand la série est longue`() {
-        fun guiltShare(streak: Int): Double {
+    fun `le ton qui rappelle la série pèse plus quand elle est longue`() {
+        fun stakesShare(streak: Int): Double {
             val composer = NotificationComposer(input(evening, streak = StreakStatus(streak, atRisk = true, freezesInStock = 0)))
             val texts = composer.candidates(STREAK_SAVER)
-            return texts.filter { it.tone == NotificationTone.GUILT_TRIP }.sumOf(composer::weight) / texts.sumOf(composer::weight)
+            return texts.filter { it.tone == NotificationTone.STAKES }.sumOf(composer::weight) / texts.sumOf(composer::weight)
         }
-        assertTrue(guiltShare(2) < guiltShare(10))
-        assertTrue(guiltShare(10) < guiltShare(30))
+        assertTrue(stakesShare(2) < stakesShare(10))
+        assertTrue(stakesShare(10) < stakesShare(30))
     }
 
     @Test
@@ -83,14 +83,14 @@ class NotificationTextsTest {
     fun `brief - nuit, séance, série et coffre, seulement ce qui est connu`() {
         val chest = PlayerState(lastOpenedAt = evening, chests = listOf(Chest(earnedOn = WEDNESDAY.minusDays(1))))
         val morning = instant(WEDNESDAY, "08:15")
-        fun brief(planner: PlannerInput) = NotificationPlanner.compose(MORNING_BRIEF, planner, "morning_brief.hello")?.text
+        fun brief(planner: PlannerInput) = NotificationPlanner.compose(MORNING_BRIEF, planner, "morning_brief.greeting")?.text
         assertEquals(
-            "J'ai préparé ta journée. Nuit de 8\u00A0h. Au programme : cardio. Série en cours : 12 jours. Un coffre t'attend.",
+            "Nuit de 8\u00A0h. Séance du jour\u00A0: cardio. Série de 12 jours. Un coffre à ouvrir.",
             brief(input(morning, streak = STREAK_OF_12, player = chest)),
         )
         val noSport = READY.copy(enabledGoals = READY.enabledGoals - GoalId.SPORT)
         assertEquals(
-            "J'ai préparé ta journée. Il me faut 5 objectifs pour valider la journée.",
+            "Il faut 5 objectifs pour valider la journée.",
             brief(input(morning, noSport, today = day(settings = noSport, sleepMinutes = null))),
         )
     }
@@ -98,15 +98,15 @@ class NotificationTextsTest {
     @Test
     fun `quantités écrites à la française`() {
         val planner = input(evening, today = day(waterMl = 750, steps = 3_200))
-        val water = NotificationPlanner.compose(BEHIND_WATER, planner, "behind_water.thirsty")?.text
-        assertEquals("On en est à 0,75 L sur 2 L. Il me manque 5 verres.", water)
-        val steps = NotificationPlanner.compose(NotificationKind.BEHIND_STEPS, planner, "behind_steps.roots")?.text
-        assertEquals("C'est mon rôle, pas le tien. On en est à 3\u202F200 pas, il reste 6\u202F800 pas.", steps)
+        val water = NotificationPlanner.compose(BEHIND_WATER, planner, "behind_water.drink")?.text
+        assertEquals("Il manque 5 verres pour atteindre 2 L.", water)
+        val steps = NotificationPlanner.compose(NotificationKind.BEHIND_STEPS, planner, "behind_steps.behind")?.text
+        assertEquals("Tu en es à 3\u202F200 pas. Il manque 6\u202F800 pas.", steps)
     }
 
     @Test
     fun `une variante utilisée hier est moins probable, et remonte avec le temps`() {
-        val text = variant("weekly_recap.ready")
+        val text = variant("weekly_recap.week")
         fun weightAfter(days: Long): Double {
             val log = listOf(sent(WEEKLY_RECAP, evening - Duration.ofDays(days), text.id))
             return NotificationComposer(input(evening, log = log)).weight(text)
@@ -121,7 +121,7 @@ class NotificationTextsTest {
 
     @Test
     fun `une variante utilisée hier sort bien moins souvent`() {
-        val yesterdays = "weekly_recap.ready"
+        val yesterdays = "weekly_recap.week"
         val draws = (0L until 2_000).map { offset ->
             val now = evening + Duration.ofDays(offset)
             val log = listOf(sent(WEEKLY_RECAP, now - Duration.ofDays(1), yesterdays))
@@ -134,7 +134,7 @@ class NotificationTextsTest {
 
     @Test
     fun `une variante qui a fait agir dans les 2 heures monte`() {
-        val text = variant("behind_water.tap")
+        val text = variant("behind_water.kitchen")
         val at = evening - Duration.ofDays(30)
         fun weight(actedAfter: Duration?) = NotificationComposer(
             input(evening, log = listOf(sent(BEHIND_WATER, at, text.id, actedAt = actedAfter?.let { at + it }))),
@@ -146,9 +146,9 @@ class NotificationTextsTest {
     @Test
     fun `une variante imposée qui ne convient plus est remplacée`() {
         val validated = input(evening, today = day(waterMl = 1_750), streak = STREAK_OF_12)
-        val kept = NotificationPlanner.compose(STREAK_SAVER, validated, "streak_saver.guilt_wilting")
-        assertEquals("streak_saver.guilt_wilting", kept?.variant)
-        val replaced = NotificationPlanner.compose(STREAK_SAVER, validated, "streak_saver.freeze_covered")
+        val kept = NotificationPlanner.compose(STREAK_SAVER, validated, "streak_saver.stakes_streak")
+        assertEquals("streak_saver.stakes_streak", kept?.variant)
+        val replaced = NotificationPlanner.compose(STREAK_SAVER, validated, "streak_saver.freeze_protects")
         assertFalse(assertNotNull(replaced).variant.contains("freeze"))
     }
 }

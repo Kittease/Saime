@@ -115,10 +115,10 @@ class BadgeEngineTest {
     fun `Un mois, série de 30`() = checkStreak(BadgeId.STREAK_30, 30)
 
     @Test
-    fun `Cinquante, série de 50`() = checkStreak(BadgeId.STREAK_50, 50)
+    fun `Cinquante jours, série de 50`() = checkStreak(BadgeId.STREAK_50, 50)
 
     @Test
-    fun `Centenaire, série de 100`() = checkStreak(BadgeId.STREAK_100, 100)
+    fun `Cent jours, série de 100`() = checkStreak(BadgeId.STREAK_100, 100)
 
     @Test
     fun `Un an, série de 365`() = checkStreak(BadgeId.STREAK_365, 365)

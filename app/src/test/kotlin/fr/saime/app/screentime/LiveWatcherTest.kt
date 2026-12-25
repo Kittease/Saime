@@ -146,7 +146,7 @@ class LiveWatcherTest {
                 "Instagram : plus que 5 min",
                 "Instagram : limite atteinte",
                 "Instagram : 5 min de trop",
-                "Encore sur Instagram ?",
+                "Toujours sur Instagram",
                 "Instagram : 15 min de trop",
             ),
             alerts.map { it.first },

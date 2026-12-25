@@ -21,8 +21,8 @@ val BadgeId.definition: BadgeDefinition
         BadgeId.STREAK_7 -> streak("Une semaine", 7)
         BadgeId.STREAK_14 -> streak("Deux semaines", 14)
         BadgeId.STREAK_30 -> streak("Un mois", 30)
-        BadgeId.STREAK_50 -> streak("Cinquante", 50)
-        BadgeId.STREAK_100 -> streak("Centenaire", 100)
+        BadgeId.STREAK_50 -> streak("Cinquante jours", 50)
+        BadgeId.STREAK_100 -> streak("Cent jours", 100)
         BadgeId.STREAK_365 -> streak("Un an", 365)
         BadgeId.PERFECT_DAY ->
             BadgeDefinition(
