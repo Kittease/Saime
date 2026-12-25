@@ -26,7 +26,26 @@ data class PlayerState(
     val pendingCelebrations: List<Celebration> = emptyList(),
     /** Dernière ouverture de l'application, pour le retrait des notifications (conception §6.4). */
     val lastOpenedAt: Instant? = null,
+    /** Dernière journée clôturée ; `null` avant la première clôture. */
+    val lastClosure: DayClosure? = null,
 )
+
+/**
+ * De quoi rejouer la clôture de [date] quand une donnée arrive en retard : avec les réglages d'alors, et sans
+ * avancer deux fois le cycle de sport.
+ */
+@Serializable
+data class DayClosure(
+    val date: LocalDate,
+    /** Réglages au moment de la clôture : les changer ensuite ne modifie pas une journée passée. */
+    val settings: Settings,
+    val sportBefore: SportCheckpoint,
+    val sportAfter: SportCheckpoint,
+)
+
+/** Une valeur de [PlayerState.sportPosition] et [PlayerState.sportCyclesCompleted]. */
+@Serializable
+data class SportCheckpoint(val position: Int = 0, val cyclesCompleted: Int = 0)
 
 enum class FreezeEventKind {
     /** Offert au départ. */

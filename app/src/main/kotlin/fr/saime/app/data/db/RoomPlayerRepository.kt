@@ -72,6 +72,7 @@ class RoomPlayerRepository @Inject constructor(
             pendingCelebrations = dao.getPendingCelebrations()
                 .mapNotNull { decodeOrNull(Celebration.serializer(), it.payload) },
             lastOpenedAt = counters.lastOpenedAt,
+            lastClosure = counters.lastClosure,
         )
     }
 
@@ -93,7 +94,7 @@ class RoomPlayerRepository @Inject constructor(
         payload = SaimeJson.encodeToString(Celebration.serializer(), this),
     )
 
-    private fun PlayerState.counters() = PlayerCounters(sportPosition, sportCyclesCompleted, lastOpenedAt)
+    private fun PlayerState.counters() = PlayerCounters(sportPosition, sportCyclesCompleted, lastOpenedAt, lastClosure)
 }
 
 /** Une liste de [PlayerState] et la façon dont elle se range dans `player_events`. */

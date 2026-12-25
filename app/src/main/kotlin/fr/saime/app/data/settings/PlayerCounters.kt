@@ -2,6 +2,7 @@
 
 package fr.saime.app.data.settings
 
+import fr.saime.domain.model.DayClosure
 import fr.saime.domain.model.InstantSerializer
 import java.time.Instant
 import kotlinx.serialization.Serializable
@@ -13,4 +14,5 @@ data class PlayerCounters(
     val sportPosition: Int = 0,
     val sportCyclesCompleted: Int = 0,
     val lastOpenedAt: Instant? = null,
+    val lastClosure: DayClosure? = null,
 )

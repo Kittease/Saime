@@ -10,11 +10,14 @@ import fr.saime.domain.model.BadgeId
 import fr.saime.domain.model.Celebration
 import fr.saime.domain.model.Chest
 import fr.saime.domain.model.ChestReward
+import fr.saime.domain.model.DayClosure
 import fr.saime.domain.model.EarnedBadge
 import fr.saime.domain.model.FreezeEvent
 import fr.saime.domain.model.FreezeEventKind
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.PlayerState
+import fr.saime.domain.model.Settings
+import fr.saime.domain.model.SportCheckpoint
 import fr.saime.domain.model.XpBonus
 import fr.saime.domain.model.XpBonusReason
 import java.io.IOException
@@ -67,6 +70,12 @@ class RoomPlayerRepositoryTest {
             Chest(day),
         ),
         lastOpenedAt = Instant.parse("2026-12-25T11:00:00.123456789Z"),
+        lastClosure = DayClosure(
+            date = day.minusDays(1),
+            settings = Settings(validationThreshold = 4),
+            sportBefore = SportCheckpoint(position = 1, cyclesCompleted = 4),
+            sportAfter = SportCheckpoint(position = 2, cyclesCompleted = 4),
+        ),
     )
 
     @Test
