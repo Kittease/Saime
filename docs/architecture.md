@@ -214,6 +214,7 @@ cachée. Ils reçoivent l'heure en paramètre.
 | `MascotEngine` | journée + heure + état de la série + niveau, réglages, coffres → humeur, stade, situation, réplique |
 | `NotificationPlanner` | `PlannerInput` (état du jour, série, heure, journal des notifications, réglages) → `plan` : notification à envoyer maintenant (ou aucune), prochaine échéance ; `compose` : texte et boutons d'un type donné ; `isRelevant` : faux si une notification affichée est à retirer ; `typicalDay` : créneaux d'une journée type |
 | `WeeklyRecapEngine` | date + journées de sa semaine et de la précédente → comparaison par objectif, objectif le plus faible et ses trois plans, meilleur progrès, tendance et phrase de synthèse |
+| `CelebrationEngine` | célébrations en attente → étapes à montrer, dans l'ordre : objectifs atteints regroupés, badge annoncé avec son événement, dernier événement d'un type après une absence |
 | `GoalHistoryEngine` | objectif + journées + premier jour suivi + date → 30 derniers jours (réussi, raté, en cours, en pause, sans donnée), cible et échelle de la courbe |
 | `JourneyEngine` | historique des journées + série → mois du calendrier (statut de chaque jour), journées avant le prochain gel, avancement de l'engagement, bilans des semaines terminées |
 
@@ -336,6 +337,15 @@ le rafraîchissement : source unique des écrans, des widgets et des notificatio
 L'application se rafraîchit à l'ouverture, à chaque retour au premier plan et par un travail WorkManager toutes les
 15 minutes. Déroulement dans logcat, tag `SaimeSync`.
 
+`TodayStateHolder.upToDate` dit si cet état tient compte de l'ouverture en cours de l'application. Avant, il peut dater de
+la nuit : à attendre avant d'annoncer quelque chose qu'une synchro tardive démentirait.
+
+### Célébrations
+
+`CelebrationHost` (`ui.celebration`), au-dessus de tous les écrans, vide seul la file quand l'application est visible : un
+écran n'a rien à afficher ni à marquer. Une célébration est vue dès qu'elle s'affiche. Un coffre ouvert ailleurs n'est
+plus annoncé ; remis à plus tard, il reste à ouvrir depuis sa carte.
+
 ### Actions de l'utilisateur
 
 Écrans, widgets et boutons de notification passent par les mêmes classes, injectables : `WaterActions`,
@@ -418,6 +428,7 @@ la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi da
 | `HEALTH_SLEEP --es start 2026-12-24T23:10 --es end 2026-12-25T07:00` | Écrit une session de sommeil de test dans Health Connect, à faire suivre de `REFRESH` ; `--es awake 2026-12-25T03:00 --ei awakeMinutes 20` y ajoute un éveil, `--ez clear true` les efface toutes |
 | `DUMP` | Écrit l'état du jour (objectifs, série, XP, mascotte, coffres, célébrations, statistiques par objectif) en JSON |
 | `USAGE` | Relit le temps d'écran : accès, application au premier plan, minutes d'aujourd'hui et d'hier par application suivie, durée des lectures |
+| `CELEBRATE --es kind day_validated` | Montre cette célébration, sans toucher à la file (un `kind` inconnu affiche la liste). Options : `--ei streak`, `--ei level`, `--ei count`, `--es badge READER`, `--es goal WATER`. `chest_available` ajoute un vrai coffre, avec `--es reward xp` ou `freeze` |
 
 Pour lire le JSON : `… -a fr.saime.app.debug.DUMP | sed -n 's/.*data="\(.*\)"$/\1/p' | jq .streak`. Dans logcat, un JSON
 de plus de 3 000 caractères s'étale sur plusieurs lignes, à recoller.
