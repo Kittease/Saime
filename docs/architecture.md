@@ -401,9 +401,9 @@ plus annoncé ; remis à plus tard, il reste à ouvrir depuis sa carte.
 ### Actions de l'utilisateur
 
 Écrans, widgets et boutons de notification passent par les mêmes classes, injectables : `WaterActions`,
-`ReadingActions`, `SportActions`, `NightActions`, `TrackedAppActions`, `RewardActions` (coffres, célébrations) et
-`RecapActions` (plan de la semaine). Chaque action note l'interaction (`lastOpenedAt`), enregistre, appelle `RefreshDay`,
-et va au bout même si son appelant est annulé.
+`ReadingActions`, `SportActions`, `NightActions`, `TrackedAppActions`, `RewardActions` (coffres, célébrations),
+`RecapActions` (plan de la semaine) et `NotificationSettingsActions`. Chaque action note l'interaction (`lastOpenedAt`),
+enregistre, appelle `RefreshDay`, et va au bout même si son appelant est annulé.
 
 | `ActionResult` | Sens |
 |---|---|
@@ -499,8 +499,13 @@ Paquet `notif` :
 - Une seule notification affichée par type ; sa mise à jour est silencieuse. Celles d'une journée terminée sont retirées,
   sauf le bilan (`NotificationFollowUp`, dans `:domain`).
 - Journal : `actedAt` se remplit avec un bouton, ou avec le geste attendu fait n'importe où dans les 2 heures.
-- `NotificationAccess` dit ce qui est autorisé ; `rememberNotificationPermission()` demande l'autorisation de notifier
-  depuis un écran. Les alarmes exactes sont accordées d'office (`USE_EXACT_ALARM`) : rien à demander.
+- `NotificationAccess` dit ce qui est autorisé, canaux coupés un par un compris (`blockedChannels()`) ;
+  `rememberNotificationPermission()` demande l'autorisation de notifier depuis un écran. Les alarmes exactes sont accordées
+  d'office (`USE_EXACT_ALARM`) : rien à demander.
+- Réglages : passer par `NotificationSettingsActions` (`usecase`), qui rafraîchit la journée pour que l'alarme suive.
+  `QuietHours.check` dit si un début de silence est accepté : de 18 h à 3 h, et jamais l'heure de lever. L'adieu est le
+  seul type qui ne se coupe pas (`CONFIGURABLE_KINDS`).
+- `NotificationCenter.typicalDay(état)` donne l'aperçu de la journée type, avec les réglages du moment.
 - `SaimeChannel` liste les cinq canaux, créés au lancement, ceux du service de veille compris.
 - Le service de veille fournit l'heure du premier déverrouillage avec un `@Binds` vers `FirstUnlockSource`, puis
   rafraîchit la journée. Sans lui, le brief part 45 min après l'heure de lever.
