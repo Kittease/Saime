@@ -145,9 +145,11 @@ internal fun TypicalDayCard(day: TypicalDay?) {
                     Modifier.semantics(mergeDescendants = true) {},
                     horizontalArrangement = Arrangement.spacedBy(Spacing.md),
                 ) {
-                    Title(LocalResources.current.time(slot.at))
+                    // Des largeurs proportionnelles gardent les noms alignés, que l'heure ait un ou deux chiffres.
+                    Title(LocalResources.current.time(slot.at), Modifier.weight(1f))
                     Text(
                         stringResource(slot.kind.label),
+                        Modifier.weight(3f),
                         color = SaimeTheme.colors.text,
                         style = MaterialTheme.typography.bodyLarge,
                     )
@@ -228,8 +230,8 @@ private fun KindRow(
 }
 
 @Composable
-private fun Title(text: String) =
-    Text(text, color = SaimeTheme.colors.text, style = MaterialTheme.typography.titleMedium)
+private fun Title(text: String, modifier: Modifier = Modifier) =
+    Text(text, modifier, color = SaimeTheme.colors.text, style = MaterialTheme.typography.titleMedium)
 
 private val NotificationIntensity.label: Int
     @StringRes get() = when (this) {
