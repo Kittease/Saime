@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -27,10 +28,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -50,6 +53,7 @@ import fr.saime.app.ui.nav.PageScaffold
 import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.app.ui.theme.Spacing
 import fr.saime.domain.model.TrackedApp
+import kotlinx.coroutines.flow.drop
 
 /** Choix des applications suivies et de leur limite. */
 @Composable
@@ -82,10 +86,15 @@ internal fun TrackedAppsContent(
 ) {
     val focus = LocalFocusManager.current
     val query = rememberTextFieldState()
+    val list = rememberLazyListState()
     var editedPackage by rememberSaveable { mutableStateOf<String?>(null) }
     val edit = { packageName: String ->
         focus.clearFocus()
         editedPackage = packageName
+    }
+    // Sans cela, la liste resterait calée sur la ligne du haut et cacherait les résultats qui arrivent au-dessus.
+    LaunchedEffect(query, list) {
+        snapshotFlow { query.text.toString() }.drop(1).collect { list.requestScrollToItem(0) }
     }
 
     Column(modifier.fillMaxSize()) {
@@ -99,6 +108,7 @@ internal fun TrackedAppsContent(
         )
         LazyColumn(
             Modifier.fillMaxSize(),
+            state = list,
             contentPadding = PaddingValues(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
@@ -117,6 +127,8 @@ internal fun TrackedAppsContent(
                 editedPackage = null
                 // La recherche a servi : la liste montre à nouveau toutes les applications suivies.
                 query.clearText()
+                // Celle qu'on vient d'ajouter rejoint les applications suivies, en haut.
+                if (!tracked) list.requestScrollToItem(0)
                 onTrack(app.copy(limitMinutes = limit))
             },
             onUntrack = {
@@ -145,7 +157,10 @@ private fun LazyListScope.appSections(
             AppCard(
                 app.packageName,
                 app.label,
-                detail = stringResource(R.string.tracked_apps_limit, limit),
+                details = listOfNotNull(
+                    stringResource(R.string.tracked_apps_limit, limit),
+                    app.packageName.takeIf { shown.isShared(app.label) },
+                ),
                 action = stringResource(R.string.tracked_apps_edit),
                 loadIcon,
                 onEdit,
@@ -159,7 +174,7 @@ private fun LazyListScope.appSections(
             AppCard(
                 app.packageName,
                 app.label,
-                detail = null,
+                details = listOfNotNull(app.packageName.takeIf { shown.isShared(app.label) }),
                 action = stringResource(R.string.tracked_apps_add),
                 loadIcon,
                 onEdit,
@@ -178,7 +193,8 @@ private fun Hint(text: String) =
 private fun AppCard(
     packageName: String,
     label: String,
-    detail: String?,
+    /** Sous le nom, une ligne chacun. */
+    details: List<String>,
     /** Ce que fait l'appui, à droite du nom. */
     action: String,
     loadIcon: suspend (String) -> ImageBitmap?,
@@ -204,7 +220,15 @@ private fun AppCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (detail != null) Text(detail, color = colors.textMuted, style = type.bodyMedium)
+                details.forEach {
+                    Text(
+                        it,
+                        color = colors.textMuted,
+                        style = type.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             Text(action, color = colors.textMuted, style = type.labelLarge)
         }

@@ -25,6 +25,14 @@ data class AppChoices(
     /** Celles qu'on peut encore suivre ; `null` pendant leur lecture. */
     val others: List<InstalledApp>?,
 ) {
+    private val sharedLabels: Set<String> by lazy {
+        (tracked.map { it.label } + others.orEmpty().map { it.label })
+            .groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+    }
+
+    /** Plusieurs applications portent ce nom (une version modifiée, deux agendas) : il ne suffit pas à les distinguer. */
+    fun isShared(label: String): Boolean = label in sharedLabels
+
     /** Celles dont le nom contient [query], sans tenir compte des accents ni des majuscules. */
     fun matching(query: String): AppChoices {
         val wanted = query.trim().simplified()

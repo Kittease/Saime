@@ -1,6 +1,10 @@
 package fr.saime.app.ui.goal.screentime
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -53,6 +57,38 @@ class TrackedAppsScreenTest {
 
         assertEquals(listOf(TrackedApp(youtube.packageName, "YouTube", limitMinutes = 30)), tracked)
         compose.onNodeWithText("Instagram", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun `suivre une application la montre aussitôt parmi les suivies, même depuis une recherche`() {
+        val installed = listOf(youtube) + List(40) { InstalledApp("fr.app$it", "Appli $it") }
+        var current by mutableStateOf(AppChoices(listOf(insta), installed))
+        show {
+            TrackedAppsContent(
+                current,
+                loadIcon = { null },
+                onTrack = { app ->
+                    current = AppChoices(current.tracked + app, installed.filter { it.packageName != app.packageName })
+                },
+                onUntrack = {},
+            )
+        }
+        compose.onNode(hasSetTextAction()).performTextInput("you")
+        compose.onNodeWithText("YouTube", useUnmergedTree = true).performClick()
+        compose.onNodeWithText("Suivre cette application").performScrollTo().performClick()
+
+        compose.onNodeWithText("Suivies").assertIsDisplayed()
+        compose.onNodeWithText("30 min par jour", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `deux applications du même nom se distinguent par leur identifiant`() {
+        val modified = InstalledApp("app.revanced.android.youtube", "YouTube")
+        show { TrackedAppsContent(AppChoices(listOf(insta), listOf(modified, youtube)), { null }, {}, {}) }
+
+        compose.onNodeWithText(modified.packageName, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(youtube.packageName, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(insta.packageName, useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
