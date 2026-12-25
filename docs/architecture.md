@@ -475,6 +475,16 @@ Règles suivies pour que plusieurs tickets avancent en même temps sans conflit 
 - **Onglets** : chaque onglet garde sa pile et son état ; le retour à la racine d'un onglet quitte
   l'application. La barre reste affichée partout, sauf pendant l'accueil et au-dessus du clavier.
   `PageScaffold` donne la barre de titre avec retour.
+- **Transitions entre pages** : la règle est la fonction pure `pageTransition` (`ui.nav.PageTransition`), les mouvements
+  sont dans `PageMotion`. Un écran n'a rien à déclarer.
+  - Ouvrir une page : elle arrive par la droite au-dessus de l'ancienne, qui recule d'un quart de la largeur et s'estompe.
+    La fermer : le chemin inverse, en 350 ms aussi, que ce soit par la flèche, la touche ou le geste. Pendant le geste, le
+    mouvement est linéaire pour que la page reste sous le doigt.
+  - Changer d'onglet, suivre un lien depuis un autre onglet, finir l'accueil : un fondu de 120 ms, jamais de glissement,
+    même pour retrouver une sous-page restée ouverte.
+  - Animations réduites : plus rien ne glisse, et la page reste en place jusqu'à la fin du geste.
+  - `NavHost` a des transitions à part pour le geste (`predictivePop…`). Ne pas les laisser par défaut : la page
+    rétrécirait au centre. Une nouvelle racine de pile s'ajoute à `RootRoutes`.
 - **Accueil** : seul `Settings.onboardingDone` décide. Le passer à vrai mène à Aujourd'hui, le repasser à
   faux ramène à l'accueil ; l'écran d'accueil ne navigue pas lui-même. `OnboardingActions` porte ses gestes :
   `goTo(step)` (étape enregistrée, où l'accueil reprend), `commit(jours)`, `finish()` (20 XP une seule fois, premier jour
