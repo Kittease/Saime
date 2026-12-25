@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Écran Parcours : niveau, série, calendrier, séries par objectif, bilans. -->
+<resources>
+    <!-- Stades de la plante (conception §4) -->
+    <string name="journey_stage_seed">Graine</string>
+    <string name="journey_stage_sprout">Germe</string>
+    <string name="journey_stage_shoot">Pousse</string>
+    <string name="journey_stage_seedling">Plantule</string>
+    <string name="journey_stage_shrub">Arbuste</string>
+    <string name="journey_stage_young_tree">Jeune arbre</string>
+    <string name="journey_stage_blooming_tree">Arbre en fleurs</string>
+    <string name="journey_level">Niveau %1$d</string>
+    <string name="journey_xp_remaining">Plus que %1$,d XP avant le niveau %2$d</string>
+
+    <!-- Série -->
+    <plurals name="journey_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <string name="journey_streak_current">Série en cours</string>
+    <string name="journey_streak_best">Record</string>
+    <string name="journey_freezes">Gels en stock</string>
+    <string name="journey_freezes_value">%1$d sur %2$d</string>
+    <plurals name="journey_next_freeze">
+        <item quantity="one">Encore %1$d jour avant un gel</item>
+        <item quantity="many">Encore %1$d jours avant un gel</item>
+        <item quantity="other">Encore %1$d jours avant un gel</item>
+    </plurals>
+    <string name="journey_freezes_full">Ta réserve de gels est pleine</string>
+    <string name="journey_streak_restart">Ta prochaine journée validée lance une nouvelle série.</string>
+    <string name="journey_commitment">Ton engagement : %1$d jours</string>
+    <string name="journey_commitment_progress">%1$d sur %2$d</string>
+    <string name="journey_commitment_kept">Tenu</string>
+
+    <!-- Calendrier -->
+    <string name="journey_previous_month">Mois précédent</string>
+    <string name="journey_next_month">Mois suivant</string>
+    <string name="journey_day_perfect">Parfaite</string>
+    <string name="journey_day_validated">Validée</string>
+    <string name="journey_day_frozen">Gel utilisé</string>
+    <string name="journey_day_repaired">Réparée</string>
+    <string name="journey_day_paused">Pause</string>
+    <string name="journey_day_missed">Ratée</string>
+    <string name="journey_day_in_progress">En cours</string>
+    <string name="journey_day_upcoming">À venir</string>
+    <string name="journey_day_untracked">Avant tes débuts</string>
+    <string name="journey_day_description">%1$s : %2$s</string>
+
+    <!-- Détail d'une journée -->
+    <plurals name="journey_detail_goals">
+        <item quantity="one">%1$d objectif sur %2$d</item>
+        <item quantity="many">%1$d objectifs sur %2$d</item>
+        <item quantity="other">%1$d objectifs sur %2$d</item>
+    </plurals>
+    <string name="journey_detail_xp">%1$,d XP</string>
+    <string name="journey_goal_met">Atteint</string>
+    <string name="journey_goal_on_track">En bonne voie</string>
+    <string name="journey_goal_missed">Raté</string>
+    <string name="journey_goal_pending">À faire</string>
+    <string name="journey_goal_unknown">En attente</string>
+    <string name="journey_value_none">Pas de donnée</string>
+    <string name="journey_value_steps">%1$,d sur %2$,d pas</string>
+    <string name="journey_value_screen_time">%1$d min pour %2$d max</string>
+    <string name="journey_value_screen_time_app">%1$s : %2$d min pour %3$d max</string>
+    <plurals name="journey_value_reading">
+        <item quantity="one">%1$d chapitre sur %2$d</item>
+        <item quantity="many">%1$d chapitres sur %2$d</item>
+        <item quantity="other">%1$d chapitres sur %2$d</item>
+    </plurals>
+    <plurals name="journey_value_sport">
+        <item quantity="one">%1$d séance</item>
+        <item quantity="many">%1$d séances</item>
+        <item quantity="other">%1$d séances</item>
+    </plurals>
+    <string name="journey_value_sport_none">Pas de séance</string>
+    <string name="journey_value_sport_rest">Jour de repos</string>
+    <string name="journey_value_sleep">%1$s sur %2$s</string>
+    <string name="journey_value_bedtime">%1$s, visé %2$s</string>
+    <string name="journey_value_water">%1$s L sur %2$s L</string>
+    <string name="journey_hours_minutes">%1$d h %2$02d</string>
+
+    <!-- Séries par objectif -->
+    <string name="journey_goal_streaks">Séries par objectif</string>
+    <string name="journey_goal_record">Record : %1$d</string>
+    <string name="journey_goal_record_rate">Record : %1$d · %2$d %% sur 30 jours</string>
+
+    <!-- Bilans -->
+    <string name="journey_recaps">Bilans de la semaine</string>
+    <string name="journey_recaps_empty">Ton premier bilan arrive à la fin de la semaine.</string>
+    <string name="journey_recap_title">Du %1$s au %2$s</string>
+    <plurals name="journey_recap_validated">
+        <item quantity="one">%1$d journée validée sur %2$d · %3$,d XP</item>
+        <item quantity="many">%1$d journées validées sur %2$d · %3$,d XP</item>
+        <item quantity="other">%1$d journées validées sur %2$d · %3$,d XP</item>
+    </plurals>
+    <string name="journey_recap_paused">Semaine en pause</string>
+</resources>
