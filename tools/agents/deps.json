@@ -234,7 +234,8 @@
  ],
  "SAIME-48": [
   "SAIME-47",
-  "SAIME-51"
+  "SAIME-51",
+  "SAIME-52"
  ],
  "SAIME-49": [
   "SAIME-29",
@@ -250,6 +251,10 @@
   "SAIME-43"
  ],
  "SAIME-51": [
+  "SAIME-47",
+  "SAIME-52"
+ ],
+ "SAIME-52": [
   "SAIME-47"
  ]
 }
