@@ -31,8 +31,7 @@ Les captures citées sont dans `.recette/SAIME-19/` du dépôt principal (hors g
 | 7 | **Autoriser** : retour à « Données de tiers » | `08-apres-autoriser.png` |
 | 8 | Rouvrir **Health Connect** : Sommeil, Cadence (les pas) et Résumé d'entraînement sont listés, le bouton est devenu **Déconnecter** | `10-health-connect-connecte.png` |
 
-Contrôle côté Santé Connect (`adb shell am start -a android.health.connect.action.HEALTH_HOME_SETTINGS`,
-ou Réglages → Santé Connect) :
+Contrôle côté Santé Connect (`adb shell am start -a android.health.connect.action.HEALTH_HOME_SETTINGS`) :
 
 - Mi Fitness est dans « Vos applis de santé » sans la mention « Non connectée » (`11-hc-accueil.png`) ;
 - sa fiche affiche Activité 2 sur 7, Sommeil 1 sur 1 (`12-hc-mi-fitness.png`) ;
