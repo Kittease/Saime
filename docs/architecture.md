@@ -194,7 +194,7 @@ cachée. Ils reçoivent l'heure en paramètre.
 
 | Moteur | Entrées → sorties |
 |---|---|
-| `DayEvaluator` | réglages + entrées du jour + étape de sport due + heure → `List<GoalProgress>`, `metCount`, journée validée / parfaite |
+| `DayEvaluator` | réglages + entrées du jour + étape de sport due + journée clôturée ou non → `DayEvaluation` : `List<GoalProgress>`, `metCount`, seuil, journée validée / parfaite |
 | `SportCycleEngine` | cycle + position + séances du jour → étape due, objectif atteint, nouvelle position à la clôture |
 | `StreakEngine` | journées clôturées (ordre chronologique) + journée en cours → résultat de chaque journée, série en cours, record, gels en stock, gels gagnés / consommés, réparation, séries par objectif |
 | `XpEngine` | journée + contexte (retour gagnant) → XP du jour ; XP total → niveau, stade, XP restant ; date → contenu du coffre |
