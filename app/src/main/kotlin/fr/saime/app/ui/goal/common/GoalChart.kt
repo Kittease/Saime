@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -51,7 +53,9 @@ import fr.saime.domain.engine.history.GoalDay
 import fr.saime.domain.engine.history.GoalDayResult
 import fr.saime.domain.engine.history.GoalHistory
 import fr.saime.domain.model.GoalStatus
+import fr.saime.domain.time.minutesToBedtime
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 private val ChartHeight = 160.dp
 
@@ -59,6 +63,9 @@ private val ChartHeight = 160.dp
 private val MinBarHeight = 6.dp
 private val LegendDot = 10.dp
 private val LegendDash = 24.dp
+
+private val HourAxisWidth = 36.dp
+private val HourLine = 1.dp
 
 /** Part de la largeur d'un jour prise par sa barre. */
 private const val BAR_SHARE = 0.62f
@@ -78,8 +85,12 @@ internal fun GoalChart(
         SelectedDay(chart, selected)
         // Une étendue différente est une autre courbe : ses barres repartent du bas.
         key(range) {
-            Bars(chart, selected.date, onSelect)
             Row(Modifier.fillMaxWidth()) {
+                if (chart.hourMarks.isNotEmpty()) HourAxis(chart)
+                Bars(chart, selected.date, onSelect, Modifier.weight(1f))
+            }
+            Row(Modifier.fillMaxWidth()) {
+                if (chart.hourMarks.isNotEmpty()) Spacer(Modifier.width(HourAxisWidth))
                 chart.days.forEachIndexed { index, day ->
                     val weeksAgo = chart.days.lastIndex - index
                     val labelled = range == ChartRange.WEEK || weeksAgo % DAYS_PER_WEEK == 0
@@ -119,16 +130,50 @@ private fun SelectedDay(chart: GoalHistory, day: GoalDay) {
     }
 }
 
+/** Les heures rondes, chacune à sa hauteur. */
 @Composable
-private fun Bars(chart: GoalHistory, selected: LocalDate, onSelect: (LocalDate) -> Unit) {
+private fun HourAxis(chart: GoalHistory) {
+    val resources = LocalResources.current
     val scale = chart.scale
+    val marks = chart.hourMarks
+    Layout(
+        content = {
+            marks.forEach { minutes ->
+                Text(
+                    resources.getString(R.string.goal_chart_hour, minutesToBedtime(minutes).hour),
+                    color = SaimeTheme.colors.textMuted,
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                )
+            }
+        },
+        modifier = Modifier.width(HourAxisWidth).height(ChartHeight),
+    ) { measurables, constraints ->
+        val labels = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            labels.forEachIndexed { index, label ->
+                val y = constraints.maxHeight * (1 - scale.position(marks[index].toDouble()))
+                label.place(0, (y - label.height / 2f).roundToInt())
+            }
+        }
+    }
+}
+
+@Composable
+private fun Bars(chart: GoalHistory, selected: LocalDate, onSelect: (LocalDate) -> Unit, modifier: Modifier) {
+    val scale = chart.scale
+    val hours = chart.hourMarks.map { scale.position(it.toDouble()) }
+    val hourColor = SaimeTheme.colors.outline
     val target = chart.target?.let(scale::position)
     val lineColor = SaimeTheme.colors.text
     Row(
-        Modifier
-            .fillMaxWidth()
+        modifier
             .height(ChartHeight)
             .drawWithContent {
+                hours.forEach { hour ->
+                    val y = size.height * (1 - hour)
+                    drawLine(hourColor, Offset(0f, y), Offset(size.width, y), HourLine.toPx())
+                }
                 drawContent()
                 if (target != null) drawTargetLine(lineColor, y = size.height * (1 - target), endX = size.width)
             },

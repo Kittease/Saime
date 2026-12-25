@@ -55,6 +55,8 @@
     <string name="goal_chart_title">Historique</string>
     <string name="goal_chart_week">7 jours</string>
     <string name="goal_chart_month">30 jours</string>
+    <!-- Repère de l'axe vertical du coucher -->
+    <string name="goal_chart_hour">%1$d h</string>
     <string name="goal_chart_target">Cible : %1$s</string>
     <string name="goal_day_value">%1$s · cible %2$s</string>
     <string name="goal_day_untracked">Pas encore suivi ce jour-là</string>

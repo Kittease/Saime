@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Détail du sommeil et du coucher (ui.goal.sleep). -->
+<resources>
+    <string name="sleep_night_today">Cette nuit</string>
+    <string name="sleep_night_yesterday">La nuit d\'avant</string>
+    <string name="sleep_origin_watch">Montre</string>
+    <string name="sleep_origin_manual">Saisie</string>
+    <string name="sleep_bedtime">Coucher</string>
+    <string name="sleep_wake">Réveil</string>
+    <string name="sleep_duration">Durée</string>
+
+    <!-- Écart à la cible -->
+    <string name="sleep_duration_exact">Pile ta cible</string>
+    <string name="sleep_duration_above">%1$s de plus que ta cible</string>
+    <string name="sleep_duration_below">%1$s de moins que ta cible</string>
+    <string name="sleep_bedtime_exact">Pile à l\'heure visée</string>
+    <string name="sleep_bedtime_early">%1$s avant l\'heure visée</string>
+    <string name="sleep_bedtime_margin">%1$s après l\'heure visée, dans ta marge</string>
+    <string name="sleep_bedtime_late">%1$s après l\'heure visée</string>
+
+    <!-- Sans donnée -->
+    <string name="sleep_waiting">En attente de ta montre</string>
+    <string name="sleep_waiting_hint">Ouvre Mi Fitness pour lancer la synchro, ou saisis ta nuit toi-même.</string>
+
+    <string name="sleep_enter">Saisir ma nuit</string>
+    <string name="sleep_correct">Corriger ma nuit</string>
+    <string name="sleep_back_to_watch">Revenir à la donnée de la montre</string>
+    <string name="sleep_clear">Effacer ma saisie</string>
+    <string name="sleep_tonight">Ta nuit de ce soir comptera pour demain.</string>
+
+    <!-- Saisie -->
+    <string name="sleep_editor_enter">Saisis ta nuit</string>
+    <string name="sleep_editor_correct">Corrige ta nuit</string>
+    <string name="sleep_editor_duration">%1$s de sommeil</string>
+    <string name="sleep_error_order">Ton réveil doit être après ton coucher.</string>
+    <string name="sleep_error_too_long">Plus de %1$d h de sommeil\u00A0: vérifie tes deux heures.</string>
+    <string name="sleep_error_not_over">Cette heure de réveil n\'est pas encore passée.</string>
+    <string name="sleep_save">Enregistrer</string>
+</resources>
