@@ -41,6 +41,7 @@ Paquets de `:app` (`fr.saime.app`) :
 | `data.db`, `data.settings` | Room, DataStore, implémentations des dépôts |
 | `data.health` | Health Connect : pas, sommeil, exercices |
 | `data.usage` | Statistiques d'usage |
+| `time` | Fourniture de l'horloge (`Clock`, `ClockOverride`) |
 | `sync` | Rafraîchissement périodique (WorkManager), points d'entrée |
 | `notif` | Canaux, alarmes, envoi, actions |
 | `screentime` | Service de veille en direct |
@@ -180,6 +181,9 @@ interface Clock {
 Aucun code n'appelle `Instant.now()`, `LocalDate.now()` ou `System.currentTimeMillis()` directement :
 tout passe par `Clock`, que les outils de debug peuvent décaler. `SystemClock` est la seule exception.
 
+Dans `:app`, l'horloge injectée est `SystemClock`, sauf si un module Hilt fournit un `@ClockOverride Clock`
+(paquet `time`) : le source set `debug` s'en sert pour la remplacer sans toucher au code principal.
+
 ### Nuit
 
 `bedtimeToMinutes(LocalTime)` et `minutesToBedtime(Int)` convertissent l'heure de coucher.
@@ -231,8 +235,13 @@ un type et une date), `suggestions`, `notification_log`, `celebrations`. Les ré
 `PlayerState` la position du cycle, le nombre de cycles terminés et la dernière ouverture, sont dans
 DataStore, en JSON.
 
-En debug, la base se recrée si le schéma change (`fallbackToDestructiveMigration`) : pas de migrations
-avant la première version livrée.
+Une valeur JSON illisible (énumération inconnue…) est ignorée seule, sans perdre le reste ; un fichier de
+réglages corrompu est remplacé par les valeurs par défaut. Les instants sont stockés en nanosecondes et les
+jours en `epochDay`.
+
+En debug, la base se recrée si `version` change dans `SaimeDatabase` (`fallbackToDestructiveMigration`) : pas
+de migrations avant la première version livrée. Toute modification de table impose d'augmenter `version`,
+sinon Room refuse d'ouvrir la base. Les schémas exportés sont dans `app/schemas`.
 
 ## 5. Rafraîchissement de la journée
 
