@@ -1,5 +1,6 @@
 package fr.saime.domain.engine.day
 
+import fr.saime.domain.engine.screentime.AppScreenTime
 import fr.saime.domain.model.Entry
 import fr.saime.domain.model.EntrySource
 import fr.saime.domain.model.GoalId
@@ -95,14 +96,13 @@ object DayEvaluator {
      * `UNKNOWN`, sauf si une autre a déjà dépassé sa limite. La limite elle-même est encore permise.
      */
     private fun screenTime(apps: List<TrackedApp>, entries: List<Entry>): GoalProgress {
-        val byPackage = entries.groupBy { it.key }
-        val usages = apps.map { AppUsage(it, byPackage[it.packageName].orEmpty().preferred()?.value) }
-        val worst = usages.maxBy { it.consumed }
+        val usages = AppScreenTime.of(apps, entries)
+        val worst = usages.first()
         val allMeasured = usages.all { it.minutes != null }
         return GoalProgress(
             goal = GoalId.SCREEN_TIME,
             status = when {
-                worst.consumed > 1 -> GoalStatus.MISSED
+                worst.exceeded -> GoalStatus.MISSED
                 allMeasured -> GoalStatus.ON_TRACK
                 else -> GoalStatus.UNKNOWN
             },
@@ -136,15 +136,6 @@ object DayEvaluator {
             // Un coucher ne se fait pas à moitié : pas d'XP partiel quand il est raté.
             halfDone = onTime,
         )
-    }
-
-    private class AppUsage(val app: TrackedApp, val minutes: Double?) {
-        /** Part de la limite consommée, au-delà de 1 si elle est dépassée. */
-        val consumed: Double = when {
-            minutes == null || minutes <= 0 -> 0.0
-            app.limitMinutes <= 0 -> Double.POSITIVE_INFINITY
-            else -> minutes / app.limitMinutes
-        }
     }
 }
 

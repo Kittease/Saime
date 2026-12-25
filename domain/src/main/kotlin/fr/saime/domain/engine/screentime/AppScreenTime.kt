@@ -23,7 +23,8 @@ data class AppScreenTime(
     /** Part de la limite consommée, de 0 à 1. */
     val ratio: Float get() = consumed.coerceIn(0.0, 1.0).toFloat()
 
-    private val consumed: Double
+    /** Part de la limite consommée, au-delà de 1 si elle est dépassée. */
+    internal val consumed: Double
         get() = when {
             minutes == null || minutes <= 0 -> 0.0
             app.limitMinutes <= 0 -> Double.POSITIVE_INFINITY
