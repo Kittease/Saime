@@ -186,16 +186,25 @@ Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
 - Mise à jour : `MonWidget().updateAll(context)` depuis l'application ou un travail.
   `updateAppWidgetState` seul ne redessine pas [O].
 - Tailles : `SizeMode.Exact` (préféré par la documentation) ou `Responsive`.
-- Aperçus : `providePreview` et `GlanceAppWidgetManager.setWidgetPreviews` (environ 2 appels par heure),
-  avec un `previewImage` de repli.
+- Aperçus : le sélecteur de HyperOS ignore ceux de `setWidgetPreviews` et montre `previewImage`, ou l'icône de
+  l'application à défaut [T].
 - Épinglage : `GlanceAppWidgetManager(context).requestPinGlanceAppWidget(…)`. Le lanceur HyperOS
   (`com.miui.home`) le gère, avec une boîte de confirmation [T].
+- **La première demande d'épinglage** ouvre « Ajouter des raccourcis sur l'Écran d'accueil » (application Sécurité,
+  opération MIUI 10017), qui refuse seule après quelques secondes. Le refus est mémorisé : les demandes suivantes
+  n'affichent plus rien, alors que `requestPinAppWidget` renvoie toujours vrai [T].
+- Un widget 2×1 mesure 144 × 77 dp à l'écran [T].
+- Installer un build qui ne déclare pas un widget supprime ceux qui sont posés ; le lanceur en garde une image inerte, à
+  retirer à la main [T].
 - **Aucun moyen de poser un widget en ADB** [T]. Pour la recette : une action de debug qui demande
   l'épinglage, puis `uiautomator dump` et `input tap` sur la confirmation, puis
   `adb shell dumpsys appwidget | grep fr.saime.app`.
 - Android 17 : une image de widget ne doit pas dépasser 6 × largeur × hauteur octets, sous peine
   d'`IllegalArgumentException` [O]. Garder les images de mascotte petites.
-- Un tap sur un widget quand le processus est mort pourrait exiger le démarrage automatique [?].
+- Un tap sur un widget relance un processus mort sans le démarrage automatique, même après avoir balayé l'application
+  des récentes [T].
+- Après `am force-stop`, le premier tap ouvre l'application sans lancer l'action du bouton ; les suivants marchent. Le
+  système annule les actions d'une application arrêtée de force : elle ne peut rien y faire [T].
 
 ## 8. Commandes utiles pour la recette
 

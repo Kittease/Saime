@@ -362,6 +362,22 @@ l'interaction (`lastOpenedAt`), enregistre, appelle `RefreshDay`, et va au bout 
 - `UserGesture.noteInteraction()` note une interaction sans autre effet, par exemple une notification ouverte.
 - Un nouveau geste passe par `UserGesture.perform`, ou `performOn` s'il modifie la saisie d'une journée.
 
+### Widgets
+
+Un widget hérite de `SaimeWidget` (paquet `widget`) : il reçoit le dernier `RefreshResult` et les réglages, et n'a que
+son contenu à écrire. Il se déclare avec `@Binds @IntoSet`, plus son récepteur dans le manifeste et sa description dans
+`res/xml`, avec `previewImage` pour le sélecteur.
+
+- `WidgetRefresher` redessine tous les widgets posés après chaque rafraîchissement. Changer un réglage qu'ils affichent
+  demande donc d'appeler `refreshDay()`.
+- À minuit, une alarme sans réveil (`MidnightAlarm`) rafraîchit la journée ; exacte si l'application en a
+  l'autorisation, sinon à 10 minutes près.
+- Un bouton lance un `ActionCallback`, qui prend ses dépendances par `EntryPointAccessors`. Du tap à l'affichage :
+  0,3 s, ou 0,8 s si le processus était mort.
+- Couleurs : `WidgetColors`, qui suit le thème du téléphone sans redessin. `WidgetCard`, `WidgetButton` et `WidgetGauge`
+  sont les composants communs. Pas de Nunito ici : un widget n'a que les polices du système.
+- `SaimeWidgets.requestPin("water")` propose d'ajouter un widget, `anyPlaced()` dit s'il y en a un.
+
 ## 6. Travail en parallèle : qui touche quoi
 
 Plusieurs tickets avancent en même temps. Pour éviter les conflits :
@@ -428,6 +444,7 @@ la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi da
 | `HEALTH_STEPS --es at 2026-12-25T09:00 --ei minutes 30 --ei count 1200` | Écrit des pas de test dans Health Connect, à faire suivre de `REFRESH` ; `--ez clear true` les efface tous |
 | `HEALTH_SLEEP --es start 2026-12-24T23:10 --es end 2026-12-25T07:00` | Écrit une session de sommeil de test dans Health Connect, à faire suivre de `REFRESH` ; `--es awake 2026-12-25T03:00 --ei awakeMinutes 20` y ajoute un éveil, `--ez clear true` les efface toutes |
 | `DUMP` | Écrit l'état du jour (objectifs, série, XP, mascotte, coffres, célébrations, statistiques par objectif) en JSON |
+| `PIN_WIDGET --es which water` | Demande au lanceur d'ajouter un widget, application ouverte ; à confirmer sur le téléphone ([plateforme.md](plateforme.md) §7) |
 | `USAGE` | Relit le temps d'écran : accès, application au premier plan, minutes d'aujourd'hui et d'hier par application suivie, durée des lectures |
 | `CELEBRATE --es kind day_validated` | Montre cette célébration, sans toucher à la file (un `kind` inconnu affiche la liste). Options : `--ei streak`, `--ei level`, `--ei count`, `--es badge READER`, `--es goal WATER`. `chest_available` ajoute un vrai coffre, avec `--es reward xp` ou `freeze` |
 
