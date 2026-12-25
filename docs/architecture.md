@@ -77,7 +77,7 @@ enum class EntrySource { MANUAL, HEALTH_CONNECT, USAGE_STATS, DEBUG }
 data class Entry(
     val id: Long = 0,
     val goal: GoalId,
-    val date: LocalDate,              // jour pour lequel l'entrée compte
+    val date: LocalDate,              // jour pour lequel l'entrée compte ; pour une nuit, le jour du réveil
     val at: Instant,                  // moment de l'événement
     val value: Double,                // unité selon l'objectif, voir tableau
     val source: EntrySource,
@@ -98,6 +98,11 @@ data class Entry(
 
 Pour `STEPS`, `SLEEP_DURATION` et `BEDTIME`, une entrée `MANUAL` l'emporte sur une entrée automatique du
 même jour.
+
+Une nuit donne deux entrées au jour du réveil, mais son coucher compte pour la **veille** ([conception.md](conception.md) §2.2) :
+le coucher de la journée J se lit dans l'entrée `BEDTIME` datée de J+1. Ne pas lire `getDay(date)` pour évaluer ou
+montrer un coucher : `Map<LocalDate, List<Entry>>.entriesFor(date)` (`engine.day`) donne les entrées qui comptent pour une
+journée.
 
 ```kotlin
 enum class GoalStatus { PENDING, ON_TRACK, MET, MISSED, UNKNOWN }
@@ -126,6 +131,10 @@ data class DaySummary(
     val xp: Int,
 )
 ```
+
+Le statut du coucher suit la journée : `PENDING` jusqu'à minuit, `UNKNOWN` une fois la journée clôturée tant que sa nuit n'est
+pas reçue, puis `MET` ou `MISSED`. `DaySummary.awaitsBedtime` dit que la nuit manque, `DaySummary.verdictPending` que ce coucher
+décidera de la validation : la journée est alors clôturée avec `outcome = IN_PROGRESS`.
 
 Les clés fixes de `key`, `meta` et `detail` sont des constantes : `EntryKeys`, `EntryMeta`, `ProgressDetail`.
 
@@ -159,18 +168,19 @@ L'état qui n'est pas un réglage vit dans `PlayerState`.
 data class PlayerState(
     val sportPosition: Int,
     val sportCyclesCompleted: Int,
-    val freezeEvents: List<FreezeEvent>,      // date, kind : INITIAL, EARNED, CHEST, CONSUMED
-    val xpBonuses: List<XpBonus>,             // date, amount, reason : SEED_PLANTED, CHEST
+    val freezeEvents: List<FreezeEvent>,      // date, kind : INITIAL, EARNED, CHEST, CONSUMED, RULE_CHANGE
+    val xpBonuses: List<XpBonus>,             // date, amount, reason : SEED_PLANTED, CHEST, RULE_CHANGE
     val badges: List<EarnedBadge>,            // badge : BadgeId, date
     val chests: List<Chest>,                  // earnedOn, openedOn?, reward? : ChestReward.Xp / Freeze
     val pendingCelebrations: List<Celebration>,
     val lastOpenedAt: Instant?,               // dernière interaction : application, widget, notification
     val lastClosure: DayClosure?,             // dernière clôture : date, réglages d'alors, cycle de sport avant / après, étapes déplacées depuis
     val weeklyPlans: List<ChosenPlan>,        // plan choisi dans chaque bilan : recapWeek (lundi du bilan), planId
+    val bedtimeShiftedOn: LocalDate?,         // jour où l'historique a été rejugé avec le coucher de chaque soir ; null : à faire
 )
 ```
 
-`EARNED` et `CONSUMED` sont remplacés à chaque rejeu de la série ; `INITIAL` et `CHEST` sont conservés.
+`EARNED` et `CONSUMED` sont remplacés à chaque rejeu de la série ; `INITIAL`, `CHEST` et `RULE_CHANGE` sont conservés.
 L'XP total n'est pas stocké : somme des `DaySummary.xp` et des `xpBonuses`.
 
 `Celebration` est une interface scellée (`GoalMet`, `DayValidated`, `DayPerfect`, `ChestAvailable`, `LevelUp`,
@@ -214,7 +224,7 @@ Dans `:app`, l'horloge injectée est `SystemClock`, sauf si un module Hilt fourn
 `bedtimeToMinutes(LocalTime)` et `minutesToBedtime(Int)` convertissent l'heure de coucher.
 `nightDateOf(start, end, zone)` donne le jour auquel compte une session de sommeil : celui du réveil si elle
 commence entre midi la veille et midi ce jour-là, `null` sinon (sieste). Les morceaux d'une nuit coupée
-doivent être fusionnés avant l'appel.
+doivent être fusionnés avant l'appel. La durée compte pour ce jour, le coucher pour la veille.
 
 `NightDay.of(entries, zone)` (`engine.sleep`) donne la nuit d'une journée à afficher : coucher, réveil, durée, origine.
 `NightInput(bedtime, wake).check(date, now, zone)` donne la durée d'une nuit saisie, ou la raison de la refuser.
@@ -226,13 +236,13 @@ cachée. Ils reçoivent l'heure en paramètre.
 
 | Moteur | Entrées → sorties |
 |---|---|
-| `DayEvaluator` | réglages + entrées du jour + étape de sport due + journée clôturée ou non → `DayEvaluation` : `List<GoalProgress>`, `metCount`, seuil, journée validée / parfaite |
+| `DayEvaluator` | réglages + entrées de la journée (`entriesFor`) + étape de sport due + journée clôturée ou non + coucher encore attendu ou non → `DayEvaluation` : `List<GoalProgress>`, `metCount`, seuil, journée validée / parfaite |
 | `ScreenTimeEngine` | événements d'usage + applications suivies + jours → minutes par jour et par application ; un jour passé que le journal ne couvre plus est absent, pas à 0. `ForegroundState` : application à l'écran |
 | `LiveWatchEngine` | réglages + application à l'écran → application à surveiller ; temps utilisé + dernière alerte → alerte due ; premier déverrouillage du jour. `LiveWatchTexts` : résumé du jour, compte à rebours, alertes |
 | `SleepEngine` | sessions de sommeil de la montre → nuit principale de chaque jour : coucher, réveil, temps endormi ; siestes écartées |
 | `SportCycleEngine` | cycle + position + séances du jour → étape due, objectif atteint, nouvelle position à la clôture ; aperçu des jours à venir |
 | `SuggestionEngine` | séances de la montre + jours encore modifiables → suggestions ; moins de 10 min écartées |
-| `StreakEngine` | journées clôturées (ordre chronologique) + journée en cours → résultat de chaque journée, série en cours, record, gels en stock, gels gagnés / consommés, réparation, séries par objectif |
+| `StreakEngine` | journées clôturées (ordre chronologique) + journée en cours → résultat de chaque journée, série en cours, record, gels en stock, gels gagnés / consommés, réparation, séries par objectif. `pendingDay` : veille dont le coucher décidera, la série est suspendue avant elle |
 | `XpEngine` | journée + contexte (retour gagnant) → XP du jour ; XP total → niveau, stade, XP restant |
 | `ChestEngine` | journée clôturée → coffre gagné ; date + stock de gels plein ou non → contenu du coffre |
 | `BadgeEngine` | journées clôturées + journée en cours + toutes les lectures + état du joueur → badges obtenus, nouveaux badges, progression vers les autres |
@@ -242,7 +252,7 @@ cachée. Ils reçoivent l'heure en paramètre.
 | `WeeklyRecapEngine` | date + journées de sa semaine et de la précédente → comparaison par objectif, objectif le plus faible et ses trois plans, meilleur progrès, tendance et phrase de synthèse. `phase` : semaine à venir, en cours ou finie. `DayCount` : `elapsed` est la base affichée (« 1 sur 7 »), `counted` celle des comparaisons |
 | `WeeklyPlanEngine` | bilan + plans choisis + date → `choice` : plans à proposer, plan retenu, choix encore ouvert ou non ; plans choisis + journée → `reminder` : plan à rappeler le lundi |
 | `CelebrationEngine` | célébrations en attente → étapes à montrer, dans l'ordre : objectifs atteints regroupés, badge annoncé avec son événement, dernier événement d'un type après une absence |
-| `GoalHistoryEngine` | objectif + journées + premier jour suivi + date → 30 derniers jours (réussi, raté, en cours, en pause, sans donnée), cible et échelle de la courbe, heures rondes de l'axe du coucher |
+| `GoalHistoryEngine` | objectif + journées + premier jour suivi + date → 30 derniers jours (réussi, raté, en cours ou en attente, en pause, sans donnée), cible et échelle de la courbe, heures rondes de l'axe du coucher |
 | `FocusEngine` | minuteur + réglages + instant → `settle` : fins de segment passées, minuteur à jour, focus à noter ; `apply` : effet d'un geste ; `status` : ce qu'un écran montre |
 | `JourneyEngine` | historique des journées + série → mois du calendrier (statut de chaque jour), journées avant le prochain gel, avancement de l'engagement, bilans des semaines terminées |
 
@@ -268,13 +278,12 @@ n'y revient jamais (la table `celebrations` garde donc les célébrations vues).
 Les `testFixtures` de `:domain` fournissent `FixedClock` et une version en mémoire de chaque dépôt
 (`InMemoryEntryRepository`…), utilisables aussi par les tests de `:app`.
 
-Tables Room :
-`entries`, `day_goal_results`, `day_summaries`, `player_events` (gels, bonus d'XP, coffres, badges, avec
+Tables Room : `entries`, `day_goal_results`, `day_summaries`, `player_events` (gels, bonus d'XP, coffres, badges, avec
 un type et une date), `suggestions`, `notification_log`, `celebrations`, `focus_sessions`. Les réglages, et dans
-`PlayerState` la position du cycle, le nombre de cycles terminés, la dernière ouverture, la dernière
-clôture et les plans choisis dans les bilans, sont dans DataStore, en JSON. Les répliques déjà dites par la mascotte ont
-leur fichier (`mascot.json`), hors de l'export : les perdre ne fait que recommencer le tour. Le minuteur en cours aussi
-(`focus.json`) : hors de l'export, et un import ne l'arrête pas.
+`PlayerState` la position du cycle, le nombre de cycles terminés, la dernière ouverture, la dernière clôture, les
+plans choisis dans les bilans et `bedtimeShiftedOn`, sont dans DataStore, en JSON. Les répliques déjà dites par la
+mascotte ont leur fichier (`mascot.json`), hors de l'export : les perdre ne fait que recommencer le tour. Le minuteur
+en cours aussi (`focus.json`) : hors de l'export, et un import ne l'arrête pas.
 
 Une valeur JSON illisible (énumération inconnue…) est ignorée seule, sans perdre le reste ; un fichier de
 réglages corrompu est remplacé par les valeurs par défaut. Les instants sont stockés en nanosecondes et les
@@ -303,7 +312,7 @@ notifications.
 - Augmenter `BackupFormat.VERSION` dès qu'une application plus ancienne lirait mal le fichier : nouvelle valeur
   d'énumération, champ renommé, nouveau champ dont la perte compte. Les versions précédentes doivent rester lisibles :
   `BackupFormat.upgraded` complète un ancien fichier avec ce qui lui manque, avant la lecture stricte. Version 1 : 0.1.0 et
-  0.2.0. Version 2 : minuteur (`focusSessions`, vide pour un fichier en version 1).
+  0.2.0. Version 2 : minuteur (`focusSessions`, vide pour un fichier en version 1), `bedtimeShiftedOn` et raisons `RULE_CHANGE`.
 - `ReleasedExports` (`testFixtures`) garde un vrai export de chaque version publiée, dont les tests vérifient l'import. En ajouter
   un à chaque release qui change le format.
 - La lecture est stricte, contrairement à celle du stockage : une valeur inconnue ou une partie manquante fait refuser le
@@ -332,6 +341,11 @@ célébrations ajoutées, résultat de chaque source. À savoir :
   source ou un abonné n'appelle donc jamais `RefreshDay` : il s'attendrait lui-même.
 - Hier se rejoue avec les réglages de sa clôture, gardés dans `PlayerState.lastClosure`. Sans cette trace (journées
   écrites directement en base), les mesures d'hier ne sont pas relues.
+- La clôture d'hier attend son coucher : `DaySettlement` la relit à chaque rafraîchissement, et la tranche au plus tard à la
+  clôture du lendemain. Une journée plus ancienne trouvée dans cet état ne voit que son coucher réglé.
+- Données d'avant cette règle (`bedtimeShiftedOn` nul, anciens exports compris) : `RefreshDay` rejuge une fois toutes les journées
+  avec le coucher de la nuit suivante. `BedtimeShift` compense ce que ce rejeu ferait perdre en XP et en gels ; badges
+  et coffres sont gardés.
 - L'historique commence à `Settings.startDate`, ou à la première journée enregistrée si elle est nulle.
 - Une célébration en attente qu'une donnée tardive dément (gel rendu, série finalement sauvée) est retirée de la
   file, pour les journées clôturées seulement.
@@ -385,10 +399,11 @@ Un écran lit `access()` et demande les autorisations avec le contrat `RequestHe
 tranche de pas, ou son heure de réception si elle a été reçue avant de finir. Sans autorisation, la dernière mesure
 reçue est gardée.
 
-`SleepSource` écrit la durée et le coucher au jour du réveil. `SleepEngine` réunit les sessions séparées d'une heure au
-plus, retire les phases d'éveil et les intervalles du temps endormi, puis garde la nuit où l'on a le plus dormi. Sont
-des siestes : un sommeil commencé après midi et fini avant minuit, ou commencé entre 6 h et midi et de moins de 3 h.
-`replaceMeasures` enregistre les mesures d'une source Health Connect et retire celles qui en ont été effacées.
+`SleepSource` écrit la durée et le coucher au jour du réveil ; `:domain` compte le coucher pour la veille.
+`SleepEngine` réunit les sessions séparées d'une heure au plus, retire les phases d'éveil et les intervalles du temps
+endormi, puis garde la nuit où l'on a le plus dormi. Sont des siestes : un sommeil commencé après midi et fini avant
+minuit, ou commencé entre 6 h et midi et de moins de 3 h. `replaceMeasures` enregistre les mesures d'une source Health
+Connect et retire celles qui en ont été effacées.
 
 `ExerciseSource` n'écrit aucune entrée : elle propose les séances d'hier et d'aujourd'hui par `SuggestionRepository.addIfNew`,
 qui ne recrée jamais une séance déjà connue, acceptée ou écartée comprise. `exerciseKind` classe chaque type de Health
@@ -617,7 +632,7 @@ d'ADB possède : aucune application ne peut s'en servir. Tout est aussi dans log
 | `HEALTH_STEPS --es at 2026-12-25T09:00 --ei minutes 30 --ei count 1200` | Écrit des pas de test dans Health Connect, à faire suivre de `REFRESH` ; `--ez clear true` les efface tous |
 | `HEALTH_SLEEP --es start 2026-12-24T23:10 --es end 2026-12-25T07:00` | Écrit une session de sommeil de test dans Health Connect, à faire suivre de `REFRESH` ; `--es awake 2026-12-25T03:00 --ei awakeMinutes 20` y ajoute un éveil, `--ez clear true` les efface toutes |
 | `HEALTH_EXERCISE --ei type 56 --es at 2026-12-25T18:00 --ei minutes 32` | Écrit une séance de test dans Health Connect, à faire suivre de `REFRESH` ; `type` : 56 course, 79 marche, 70 renforcement, 83 yoga, 0 autre ; `--ez clear true` les efface toutes |
-| `DUMP` | Écrit l'état du jour (objectifs, série, XP, mascotte, coffres, célébrations, statistiques par objectif) en JSON |
+| `DUMP` | Écrit l'état du jour (objectifs d'aujourd'hui et d'hier, série, veille en attente de sa nuit `streak.pendingDay`, XP, mascotte, coffres, célébrations, statistiques par objectif) en JSON |
 | `PIN_WIDGET --es which water` | Demande au lanceur d'ajouter un widget, application ouverte ; à confirmer sur le téléphone ([plateforme.md](plateforme.md) §7) |
 | `USAGE` | Relit le temps d'écran : accès, application au premier plan, minutes d'aujourd'hui et d'hier par application suivie, durée des lectures |
 | `RECAP` | Ouvre le bilan de la semaine en cours, à l'heure de l'application ; elle doit être à l'écran |
@@ -632,8 +647,9 @@ de plus de 3 000 caractères s'étale sur plusieurs lignes, à recoller.
 
 `FAKE` accepte `STEPS`, `SLEEP_DURATION` (minutes), `BEDTIME` (`--es value 23:10`) et `SCREEN_TIME` (minutes, avec
 `--es package …` ; par défaut la première application suivie). `--es date 2026-12-24` vise un autre jour, à partir
-d'hier. Une valeur forcée l'emporte sur les vraies sources **et sur une saisie manuelle** : `--ez clear true` à la place
-de `value` l'enlève. Lecture, eau et sport ne se forcent pas, ils additionnent toutes les sources.
+d'hier. `BEDTIME` vise hier par défaut : c'est le coucher de la dernière nuit, rangé au jour du réveil. Une valeur
+forcée l'emporte sur les vraies sources **et sur une saisie manuelle** : `--ez clear true` à la place de `value`
+l'enlève. Lecture, eau et sport ne se forcent pas, ils additionnent toutes les sources.
 
 `HEALTH_STEPS` passe par la vraie lecture, contrairement à `FAKE`. Une application n'écrit dans Health Connect qu'en son
 nom : le build de debug accepte donc l'origine `fr.saime.app` en plus de Mi Fitness. Il faut `WRITE_STEPS`, accordée
@@ -649,14 +665,15 @@ La clé `steps` de `DUMP` liste les mesures de pas d'hier et d'aujourd'hui, avec
 | `fresh` | Accueil terminé aujourd'hui, aucune donnée |
 | `streak6` | 6 jours validés, 4/7 : la prochaine validation donne un gel |
 | `streak29` | 29 jours validés, 4/7 : la prochaine validation atteint le palier de 30 |
-| `broken` | Série de 12 perdue hier, sans gel ni réparation possible, 3/7 |
+| `broken` | Série de 12 perdue hier, sans gel ni réparation possible, 2/7 |
 | `repairable` | Série de 5 perdue hier, rétablie si la journée atteint 6/7 ; 4/7 |
-| `perfect_yesterday` | Journée parfaite hier, coffre à ouvrir, 3/7 |
+| `perfect_yesterday` | Journée parfaite hier, coffre à ouvrir, 2/7 |
 | `month` | 30 jours variés, avec tous les résultats de journée ; 4/7 |
 | `evening_danger` | 21 h (l'horloge est décalée), 3 objectifs sur les 5 requis, série de 10 en danger |
 
 - `SEED` compte les jours depuis la date de l'application : `SET_TIME` avant lui choisit le jour de la semaine. Seuls
   `RESET` et `--es at now` ramènent à l'heure réelle : finir une recette par l'un des deux.
+- Le coucher d'aujourd'hui est à venir dans tous les scénarios ; celui d'hier est connu.
 - Les célébrations d'un scénario sont déjà vues, sauf le coffre à ouvrir et la série perdue. Ses mesures automatiques
   sont des valeurs forcées, ses gestes (eau, lecture, sport) des saisies normales, qui s'annulent dans l'application.
 - Avancer l'horloge puis revenir laisse les badges et les célébrations gagnés entre-temps : recharger un scénario.
