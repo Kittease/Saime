@@ -145,7 +145,8 @@ private fun TileSign(progress: GoalProgress, size: Dp) {
         progress.quickAction == QuickAction.COMPLETE_SESSION -> R.drawable.ic_widget_todo
         else -> R.drawable.ic_widget_plus
     }
-    WidgetIcon(sign, size, progress.ink)
+    // La coche a un trait plus épais : à taille égale, elle paraîtrait plus grosse.
+    WidgetIcon(sign, if (progress.isAchieved) size * CHECK_SHARE else size, progress.ink)
 }
 
 private val GoalProgress.ink: ColorProvider get() = if (isAchieved) WidgetColors.onAccent else WidgetColors.text
@@ -178,3 +179,4 @@ private fun Resources.description(progress: GoalProgress, settings: Settings): S
 
 private val TileCorner = 14.dp
 private const val SIGN_SHARE = 0.85f
+private const val CHECK_SHARE = 0.85f

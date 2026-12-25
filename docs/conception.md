@@ -325,10 +325,22 @@ le plus faible, et un plan « si… alors… » à choisir pour la semaine suiva
 
 ## 8. Widgets
 
-**Aujourd'hui (4×2).** Mascotte (humeur du moment), série, « n/7 », un anneau par objectif, et trois
-boutons : +1 verre, +1 chapitre, séance faite (une case cochée un jour de repos ou une fois la séance notée). Sa
-hauteur se règle de une à trois cases. Un tap ailleurs ouvre l'application. En mode pause, « En pause »
-remplace le compte.
+**Aujourd'hui (4×2).** À gauche, sur un fond qui suit l'humeur de la mascotte : la série, le cercle de la journée et les six
+jours passés. À droite : trois boutons, puis les quatre mesures automatiques avec leur barre. Un tap ailleurs ouvre
+l'application.
+
+- **Le cercle** entoure la mascotte. Il a un morceau par objectif à atteindre pour valider : jaune pendant la journée, corail
+  et fermé quand elle est validée, gris en pause. L'étiquette dit « Encore 2 » (en corail après 18 h s'il y a une série à
+  perdre), « Validée », « Parfaite », « Hors de portée » ou « En pause ».
+- **Les jours passés** ont leur initiale sur une pastille jaune s'ils sont validés, parfaits ou réparés ; un flocon pour un
+  gel, une croix pour un jour raté, deux barres pour une pause ; une pastille éteinte avant le premier jour suivi.
+- **Les boutons**, de haut en bas : la séance du jour, les chapitres lus, l'eau, dont la tuile se remplit. Un objectif atteint
+  prend toute sa couleur. On peut toujours ajouter un chapitre ou un verre ; la séance faite ou le jour de repos ne
+  s'appuient pas.
+- **Une mesure** ratée ou pas encore reçue est grise. « Accès » avec un point d'exclamation : l'autorisation manque.
+
+Sa hauteur se règle de une à trois cases. En 4×1, les mesures et les jours passés disparaissent ; le point d'exclamation d'un
+accès manquant passe devant l'étiquette.
 
 **Verre d'eau (2×1).** Jauge du jour et gros bouton « +25 cL ». Sa largeur se règle.
 

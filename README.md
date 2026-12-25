@@ -54,7 +54,7 @@ Ces points n'ont pas pu être vérifiés sans toi, car ils demandent de déverro
 ceux de l'eau et des pas passent après la série, le coucher, la lecture et le sport. Le rappel d'eau de 15 h ne part donc pas
 quand ces quatre-là sont encore à venir. « Intense » (6 par jour) le fait partir ; « Douce » se limite à 2.
 
-Pas essayés non plus : le widget Aujourd'hui en 4×1 et en 4×3, et son thème clair. Le thème clair de l'application n'a été vu
+Le widget Aujourd'hui en 4×1, en 4×3 et en thème clair n'a été vu que sur l'émulateur. Le thème clair de l'application n'a été vu
 que dans la galerie de composants.
 
 ## Ce qu'il faut savoir
@@ -278,8 +278,9 @@ chaque erreur montre un endroit à compléter.
   `GoalDetailScaffold`. S'il manque, le test `GoalDetailRegistryTest` échoue.
 - **Mesure automatique**, par exemple le poids depuis Santé Connect : une `AutoSource` sur le modèle de `SleepSource` et
   `SleepModule` (`data/health/`), son autorisation dans `HealthReadPermission` et dans `AndroidManifest.xml`.
-- **Bouton rapide** : `quickActionLabel` (`ui/today/GoalTexts.kt`), `ButtonOrder` et `RunQuickAction`
-  (`widget/today/TodayWidget.kt`).
+- **Bouton rapide** : `quickActionLabel` (`ui/today/GoalTexts.kt`), `TileOrder` (`widget/today/GoalTile.kt`) et
+  `RunQuickAction` (`widget/today/TodayWidget.kt`). Pour une mesure automatique : `MeasuredGoals`
+  (`widget/today/Measure.kt`).
 - **Rappel** : `NotificationKind`, `NotificationSchedule`, `NotificationComposer` et `NotificationTexts`.
 - **Mascotte** : la place de l'objectif dans `QUICKEST_FIRST` (`engine/mascot/MascotEngine.kt`).
 - **Export** : augmente `BackupFormat.VERSION`, car une ancienne version ne saurait pas lire ce nouvel objectif.
@@ -292,7 +293,7 @@ actifs est déjà enregistrée sur ton téléphone. À cette occasion :
 
 - décide si la journée se valide toujours à 5 objectifs, maintenant sur 8 ;
 - sache qu'une journée parfaite demande un objectif de plus ;
-- regarde si huit anneaux tiennent dans le widget Aujourd'hui.
+- regarde si un bouton ou une mesure de plus tient dans le widget Aujourd'hui.
 
 ## Si ça ne marche plus
 
@@ -335,7 +336,7 @@ adb logcat -d -s SaimeSync SaimeWatch                  # « travail périodique 
 1. Ouvre Saime : chaque ouverture met les widgets à jour. S'ils se réveillent, le problème vient de l'arrière-plan : reprends
    les points 3 et 4 ci-dessus.
 2. Si l'application a été arrêtée de force, l'ouvrir une fois suffit.
-3. Si le widget affiche « Accès à rétablir », c'est une autorisation : voir Autorisations et sources.
+3. Si le widget affiche un point d'exclamation (« Accès »), c'est une autorisation : voir Autorisations et sources.
 4. Toujours figé : retire-le de l'accueil et remets-le (appui long sur l'accueil → Widgets → Plus de widgets → Saime). Tes
    données ne sont pas dans le widget, tu ne perds rien.
 

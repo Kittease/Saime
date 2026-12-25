@@ -457,7 +457,14 @@ son contenu à écrire. Il se déclare avec `@Binds @IntoSet`, plus son récepte
 - Couleurs : `WidgetColors`, qui suit le thème du téléphone sans redessin. `WidgetCard`, `WidgetButton` et `WidgetGauge`
   sont les composants communs. Pas de Nunito ici : un widget n'a que les polices du système.
 - Un widget à plusieurs hauteurs prend `SizeMode.Exact` et choisit sa mise en page selon `LocalSize` (`TodayLayout`),
-  jamais `Responsive` ([plateforme.md](plateforme.md) §7). Une forme dessinée est blanche, puis teintée (`WidgetRing`).
+  jamais `Responsive` ([plateforme.md](plateforme.md) §7).
+- Ce que Glance ne dessine pas est une image blanche, teintée par le lanceur (`WidgetShapes`) : les arcs du cercle, et le
+  niveau d'une tuile ou d'une barre, une ligne de pixels étirée (`ContentScale.FillBounds`) qui remplit une part de la largeur
+  sans la connaître. `WidgetColors.blend` donne un fond teinté dans les deux thèmes.
+- Le widget Aujourd'hui (`widget.today`) : `DayPanel` (série, cercle, jours passés), `GoalTile` (boutons), `Measure`. Ses
+  règles sont dans `:domain` : `DayNotice` et `DaySummary.circle` (`engine.day`), `StreakResult.recentDays` et `DayMark`
+  (`engine.streak`). Sa référence visuelle est `prototypes/widget-aujourdhui/index.html`, entrée « Le cercle » : garder les
+  deux d'accord.
 - Une description pour lecteur d'écran se pose sur un texte ou une image, jamais sur un conteneur
   ([plateforme.md](plateforme.md) §7).
 - L'aperçu du sélecteur est dessiné à part (`widget_<nom>_preview.xml`) : à refaire si le widget change.

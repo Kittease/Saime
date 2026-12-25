@@ -1202,7 +1202,7 @@ const PROPOSALS = {
   cercle: { name: 'Le cercle', short: 'La forme retenue', render: renderCircle,
     idea: 'C\'est la forme retenue. Le cercle est la journée : un morceau par objectif à atteindre, et il se ferme quand elle est validée. La mascotte est dedans, l\'étiquette dit combien il en manque, et la série est au-dessus. À droite, les boutons vont du sport à l\'eau. Les six autres jours passent en dessous, en petit.',
     small: 'En 4×1, les mesures et les six autres jours disparaissent. Un point d\'exclamation signale un accès manquant.',
-    hard: 'Le cercle et la mascotte sont à réunir dans une seule image, refaite à chaque objectif atteint et à chaque humeur. Les niveaux avancent vers la droite, en image aussi. Les six jours passés sont à fournir.' },
+    hard: 'Réalisé avec les mêmes places et les mêmes tailles. Restent trois écarts : la police est celle du téléphone, les coins sont arrondis par l\'écran d\'accueil, et une tuile ne s\'enfonce pas quand on appuie.' },
   parle: { name: 'Saime parle', short: 'La mascotte dit quoi faire', render: renderTalk,
     idea: 'La bande vide devient une bulle : la mascotte dit combien il en manque et le geste le plus rapide, marqué d\'un « + » vert. Le panneau devient tout le décor, et les mesures passent au sol.',
     small: 'En 4×1, les mesures et la semaine disparaissent, et la phrase devient plus courte.',
@@ -1273,7 +1273,7 @@ function render() {
     const { idea, small, hard } = PROPOSALS[view.proposal];
     const text = view.size === '4x1' && small ? `${idea} ${small}` : idea;
     const shown = `${view.proposal} ${view.size}`;
-    const notes = `<div class="note"><div><h3>${view.proposal === 'taversion' || view.proposal === 'actuel' ? 'Ce que c\'est' : 'Ce qui change'}</h3><p>${text.replaceAll(' :', `${NB}:`)}</p></div><div><h3>Ce qui serait délicat</h3><p>${hard.replaceAll(' :', `${NB}:`)}</p></div></div>`;
+    const notes = `<div class="note"><div><h3>${['cercle', 'taversion', 'actuel'].includes(view.proposal) ? 'Ce que c\'est' : 'Ce qui change'}</h3><p>${text.replaceAll(' :', `${NB}:`)}</p></div><div><h3>${view.proposal === 'cercle' ? 'Dans l\'application' : 'Ce qui serait délicat'}</h3><p>${hard.replaceAll(' :', `${NB}:`)}</p></div></div>`;
     if ($('notes').dataset.shown !== shown) {
       $('notes').innerHTML = notes;
       $('notes').dataset.shown = shown;
