@@ -18,6 +18,7 @@ import fr.saime.domain.time.FixedClock
 import fr.saime.domain.usecase.NightActions
 import fr.saime.domain.usecase.RefreshDay
 import fr.saime.domain.usecase.UserGesture
+import java.time.LocalDate
 import java.time.LocalTime
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -59,10 +60,14 @@ class SleepViewModelTest {
         while (true) awaitItem().takeIf(matches)?.let { return it }
     }
 
-    private suspend fun status(goal: GoalId) = days.getDay(today)?.goals?.single { it.goal == goal }?.status
+    private suspend fun status(goal: GoalId, date: LocalDate = today) = days.getDay(date)?.goals?.single { it.goal == goal }?.status
 
     @Test
     fun `une nuit saisie de 23 h 40 a 7 h dure 7 h 20, trop courte et trop tardive`() = runTest {
+        // Saime est installée depuis hier : le coucher de cette nuit est celui d'hier.
+        val yesterday = today.minusDays(1)
+        settings.update { it.copy(startDate = yesterday) }
+        refreshDay()
         viewModel.night(today).test {
             assertNull(awaitItem().night.origin)
             viewModel.save(today, NightInput(LocalTime.of(23, 40), LocalTime.of(7, 0)))
@@ -73,7 +78,7 @@ class SleepViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
         assertEquals(GoalStatus.MISSED, status(GoalId.SLEEP_DURATION))
-        assertEquals(GoalStatus.MISSED, status(GoalId.BEDTIME))
+        assertEquals(GoalStatus.MISSED, status(GoalId.BEDTIME, yesterday))
     }
 
     @Test

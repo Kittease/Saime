@@ -22,7 +22,8 @@ import javax.inject.Inject
 /**
  * `FAKE --es goal STEPS --ef value 10500` : forcer la valeur d'un objectif automatique, puis rafraîchir.
  *
- * - `--es date 2026-12-24` : un autre jour qu'aujourd'hui, à partir d'hier ;
+ * - `--es date 2026-12-24` : une autre journée qu'aujourd'hui, à partir d'hier ;
+ * - `BEDTIME` vise hier par défaut : la dernière nuit donne le coucher de la veille, et celui d'aujourd'hui est à venir ;
  * - `--es package com.instagram.android` : l'application visée par `SCREEN_TIME`, la première suivie par défaut ;
  * - `--ez clear true` à la place de `value` : rendre la main aux vraies données et aux saisies.
  */
@@ -35,19 +36,22 @@ class FakeAction @Inject constructor(
 ) : DebugAction {
     override suspend fun run(extras: Bundle): String {
         val goal = goal(extras.required("goal"))
-        val date = extras.optional("date")?.let(::date) ?: clock.today()
+        val latest = if (goal == GoalId.BEDTIME) clock.today().minusDays(1) else clock.today()
+        val date = extras.optional("date")?.let(::date) ?: latest
+        // Un coucher est rangé avec sa nuit, au jour du réveil.
+        val storedOn = if (goal == GoalId.BEDTIME) date.plusDays(1) else date
         // Une journée plus ancienne est figée : la valeur serait enregistrée sans aucun effet.
         require(date >= clock.today().minusDays(1)) { "$date est figé : seuls hier et la suite se recalculent" }
         val app = if (goal == GoalId.SCREEN_TIME) settings.get().trackedApp(extras.optional("package")) else null
         val key = app?.packageName ?: if (goal == GoalId.STEPS) EntryKeys.DAY else EntryKeys.NIGHT
 
         if (extras.optional("clear")?.toBooleanStrict() == true) {
-            entries.deleteByKey(goal, date, EntrySource.DEBUG, key)
+            entries.deleteByKey(goal, storedOn, EntrySource.DEBUG, key)
         } else {
             entries.put(
                 Entry(
                     goal = goal,
-                    date = date,
+                    date = storedOn,
                     at = clock.now(),
                     value = value(goal, extras.required("value")),
                     source = EntrySource.DEBUG,

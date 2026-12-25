@@ -9,7 +9,9 @@ data class DayScript(
     val chapters: Int,
     /** Séance due faite ; sans objet un jour de repos, atteint d'office. */
     val sport: Boolean,
+    /** Nuit finie ce matin-là. */
     val sleepMinutes: Int,
+    /** Coucher du soir : il est rangé avec la nuit du lendemain, et reste donc à venir pour aujourd'hui. */
     val bedtime: LocalTime,
     val glasses: Int,
     val paused: Boolean = false,
@@ -53,9 +55,9 @@ object Scenarios {
         glasses = 3,
     )
 
-    /** 4/7 : il manque les pas, le sport et l'eau. */
+    /** 4/7 en cours de journée : il manque le sport et trois verres, et le coucher est à venir. */
     private val FOUR_MET = DayScript(
-        steps = 6_200,
+        steps = 10_300,
         screenMinutes = 6,
         chapters = 1,
         sport = false,
@@ -64,7 +66,7 @@ object Scenarios {
         glasses = 5,
     )
 
-    /** 3/7 : la nuit et le temps d'écran. */
+    /** 2/7 : la nuit et le temps d'écran. */
     private val MORNING = FOUR_MET.copy(steps = 1_200, screenMinutes = 2, chapters = 0, glasses = 1)
 
     /** Une lettre par journée. Une journée ratée est gelée, réparée ou perdue selon ce qui l'entoure. */
@@ -96,8 +98,8 @@ object Scenarios {
         "month" to Scenario(past("VSPWVXLPVWXVXRVPZZSVPXLXXVWPLV"), today = FOUR_MET),
         "evening_danger" to Scenario(
             past = past("V".repeat(10)),
-            // Le chemin le plus court : deux verres et un chapitre.
-            today = FOUR_MET.copy(steps = 7_400, screenMinutes = 11, chapters = 0, glasses = 6),
+            // 3/7 avec les pas. Le chemin le plus court : deux verres et un chapitre.
+            today = FOUR_MET.copy(screenMinutes = 11, chapters = 0, glasses = 6),
             time = LocalTime.of(21, 0),
         ),
     )

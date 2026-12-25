@@ -8,6 +8,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import dagger.multibindings.StringKey
 import fr.saime.domain.model.Entry
+import fr.saime.domain.model.EntryMeta
 import fr.saime.domain.model.EntrySource
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.repo.DayRepository
@@ -177,7 +178,7 @@ class DebugActionsTest {
         assertEquals("MISSED", state.text("yesterday.outcome"))
         assertEquals(JsonNull, state.at("streak.repairOffer"))
         assertEquals(listOf("streak_lost"), state.celebrations())
-        assertEquals("3/7", state.met())
+        assertEquals("2/7", state.met())
     }
 
     @Test
@@ -192,7 +193,9 @@ class DebugActionsTest {
         assertEquals("MISSED", state.text("yesterday.outcome"))
 
         repeat(3) { water.addGlass() }
-        run("FAKE", "goal" to "STEPS", "value" to 12_000f)
+        val session = mapOf(EntryMeta.TYPE to state.text("today.goals.SPORT.dueStep"))
+        entries.put(Entry(0, GoalId.SPORT, clock.today(), clock.now(), 35.0, EntrySource.MANUAL, meta = session))
+        run("REFRESH")
 
         val repaired = dump()
         assertEquals("6", repaired.text("streak.current"))
@@ -268,19 +271,35 @@ class DebugActionsTest {
 
         run("FAKE", "goal" to "STEPS", "value" to 10_500f)
         run("FAKE", "goal" to "SLEEP_DURATION", "value" to 455)
-        run("FAKE", "goal" to "BEDTIME", "value" to "23:10")
         run("FAKE", "goal" to "SCREEN_TIME", "value" to "16", "package" to "com.instagram.android")
 
-        val goals = dump().at("today.goals").jsonObject
-        fun goal(name: String) = goals.text("$name.value") to goals.text("$name.status")
+        val state = dump()
+        fun goal(name: String, day: String = "today") =
+            state.text("$day.goals.$name.value") to state.text("$day.goals.$name.status")
         assertEquals("10500.0" to "MET", goal("STEPS"))
         assertEquals("455.0" to "MET", goal("SLEEP_DURATION"))
-        assertEquals("670.0" to "MET", goal("BEDTIME"))
         assertEquals("16.0" to "MISSED", goal("SCREEN_TIME"))
         assertContains(fail("FAKE", "goal" to "SCREEN_TIME", "value" to 1, "package" to "autre"), "instagram")
 
         run("FAKE", "goal" to "STEPS", "clear" to true)
         assertEquals("42.0", dump().text("today.goals.STEPS.value"))
+    }
+
+    @Test
+    fun `FAKE BEDTIME donne le coucher d'hier, rangé avec la nuit de ce matin`() = runTest {
+        run("SEED", "scenario" to "streak6")
+        fun JsonObject.bedtime(day: String) = text("$day.goals.BEDTIME.status")
+
+        run("FAKE", "goal" to "BEDTIME", "value" to "23:10")
+
+        val forced = dump()
+        assertEquals("670.0", forced.text("yesterday.goals.BEDTIME.value"))
+        assertEquals("MET", forced.bedtime("yesterday"))
+        assertEquals("PENDING", forced.bedtime("today"))
+        assertEquals("6", forced.text("yesterday.met"))
+
+        run("FAKE", "goal" to "BEDTIME", "clear" to true)
+        assertEquals("UNKNOWN", dump().bedtime("yesterday"))
     }
 
     @Test
@@ -300,7 +319,7 @@ class DebugActionsTest {
     @Test
     fun `passer minuit clôture la journée et fait avancer la série`() = runTest {
         run("SEED", "scenario" to "streak6")
-        run("FAKE", "goal" to "STEPS", "value" to 10_500f)
+        repeat(3) { water.addGlass() }
         val today = clock.today()
         val tomorrow = today.plusDays(1)
 

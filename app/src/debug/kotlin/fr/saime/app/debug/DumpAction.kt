@@ -58,13 +58,13 @@ private fun JsonObjectBuilder.day(day: DaySummary, state: RefreshResult) {
     put("closed", day.closed)
     put("outcome", day.outcome.name)
     put("xp", day.xp)
-    if (day.date == state.today.date) putJsonObject("goals") {
+    putJsonObject("goals") {
         day.goals.forEach { goal ->
             putJsonObject(goal.goal.name) {
                 put("status", goal.status.name)
                 put("value", goal.value)
                 put("target", goal.target)
-                put("streak", state.streak.goals.getValue(goal.goal).current)
+                if (day.date == state.today.date) put("streak", state.streak.goals.getValue(goal.goal).current)
                 goal.detail.forEach { (key, value) -> put(key, value) }
             }
         }
@@ -77,6 +77,8 @@ private fun JsonObjectBuilder.streak(state: RefreshResult) = putJsonObject("stre
     put("best", streak.best)
     put("atRisk", streak.atRisk)
     put("freezes", streak.freezeStock)
+    // La veille dont le coucher, pas encore connu, décidera.
+    streak.pendingDay?.let { put("pendingDay", it.toString()) }
     streak.repairOffer?.let { offer ->
         putJsonObject("repairOffer") {
             put("lostStreak", offer.lostStreak)

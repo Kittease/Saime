@@ -62,8 +62,9 @@ class RoomPlayerRepositoryTest {
         freezeEvents = listOf(
             FreezeEvent(day, FreezeEventKind.CONSUMED),
             FreezeEvent(day.minusDays(9), FreezeEventKind.INITIAL),
+            FreezeEvent(day.minusDays(2), FreezeEventKind.RULE_CHANGE),
         ),
-        xpBonuses = listOf(XpBonus(day, 20, XpBonusReason.SEED_PLANTED), XpBonus(day, 20, XpBonusReason.CHEST)),
+        xpBonuses = listOf(XpBonus(day, 20, XpBonusReason.SEED_PLANTED), XpBonus(day, 20, XpBonusReason.CHEST), XpBonus(day, 70, XpBonusReason.RULE_CHANGE)),
         badges = listOf(EarnedBadge(BadgeId.WALKER, day), EarnedBadge(BadgeId.STREAK_3, day.minusDays(1))),
         chests = listOf(
             Chest(day.minusDays(3), openedOn = day, reward = ChestReward.Xp(25)),
@@ -78,6 +79,7 @@ class RoomPlayerRepositoryTest {
             sportAfter = SportCheckpoint(position = 2, cyclesCompleted = 4),
         ),
         weeklyPlans = listOf(ChosenPlan(LocalDate.of(2026, 12, 14), "water_2")),
+        bedtimeShiftedOn = LocalDate.of(2026, 12, 20),
     )
 
     @Test

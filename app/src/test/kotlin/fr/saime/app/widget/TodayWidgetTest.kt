@@ -99,6 +99,8 @@ class TodayWidgetTest {
     /** Remplace l'historique par ces journées, la première étant la plus ancienne. */
     private suspend fun history(vararg past: DaySummary) {
         settings.update { it.copy(startDate = past.first().date) }
+        // Des journées déjà jugées avec le coucher de leur propre soirée.
+        player.update { it.copy(bedtimeShiftedOn = past.first().date) }
         days.save(past.toList())
         refreshDay()
     }

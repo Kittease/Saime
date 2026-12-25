@@ -61,9 +61,11 @@ class ScenarioLoader @Inject constructor(
         val seed = XpBonus(start, XpEngine.SEED_PLANTED_XP, XpBonusReason.SEED_PLANTED)
         player.update { it.copy(xpBonuses = listOf(seed)) }
 
-        dates.zip(scenario.past).forEach { (date, script) -> live(date, script, rules) }
+        dates.forEachIndexed { index, date ->
+            live(date, scenario.past[index], scenario.past.getOrNull(index - 1), rules)
+        }
 
-        scenario.today?.let { entries.putAll(entriesOf(today, it, rules)) }
+        scenario.today?.let { entries.putAll(entriesOf(today, it, scenario.past.lastOrNull(), rules)) }
         // À part de l'application : ouverte, elle fêterait tout avant que ce soit marqué comme vu.
         quietRefresh(clock)()
         // Restent à montrer les deux événements de la nuit ; le reste masquerait l'écran à vérifier.
@@ -74,8 +76,8 @@ class ScenarioLoader @Inject constructor(
     }
 
     /** Une soirée passée dans l'application : tout est noté, les coffres ouverts et les célébrations vues. */
-    private suspend fun live(date: LocalDate, script: DayScript, rules: Settings) {
-        entries.putAll(entriesOf(date, script, rules))
+    private suspend fun live(date: LocalDate, script: DayScript, eve: DayScript?, rules: Settings) {
+        entries.putAll(entriesOf(date, script, eve, rules))
         quietRefresh(EveningClock(date, clock.zone()))()
         markSeen { true }
         player.update { state ->
@@ -94,7 +96,9 @@ class ScenarioLoader @Inject constructor(
     private suspend fun markSeen(filter: (Celebration) -> Boolean) =
         player.get().pendingCelebrations.filter(filter).forEach { player.markCelebrationSeen(it.key) }
 
-    private suspend fun entriesOf(date: LocalDate, script: DayScript, rules: Settings): List<Entry> {
+    /** La nuit finie le [date] a la durée de [script], mais commence au coucher de la veille, [eve]. */
+    private suspend fun entriesOf(date: LocalDate, script: DayScript, eve: DayScript?, rules: Settings): List<Entry> {
+        val bedtime = (eve ?: script).bedtime
         val now = clock.now()
         fun at(time: LocalTime): Instant = minOf(date.atTime(time).atZone(clock.zone()).toInstant(), now)
 
@@ -106,8 +110,8 @@ class ScenarioLoader @Inject constructor(
         fun gesture(goal: GoalId, value: Int, at: LocalTime, meta: Map<String, String> = emptyMap()) =
             Entry(0, goal, date, at(at), value.toDouble(), EntrySource.MANUAL, key = null, meta)
 
-        val asleepOn = if (script.bedtime >= LocalTime.NOON) date.minusDays(1) else date
-        val asleepAt = asleepOn.atTime(script.bedtime).atZone(clock.zone()).toInstant()
+        val asleepOn = if (bedtime >= LocalTime.NOON) date.minusDays(1) else date
+        val asleepAt = asleepOn.atTime(bedtime).atZone(clock.zone()).toInstant()
         val night = mapOf(
             EntryMeta.START to asleepAt.toString(),
             EntryMeta.END to asleepAt.plusSeconds(script.sleepMinutes * 60L).toString(),
@@ -116,7 +120,7 @@ class ScenarioLoader @Inject constructor(
 
         return buildList {
             add(measure(GoalId.SLEEP_DURATION, EntryKeys.NIGHT, script.sleepMinutes, WAKE_UP, night))
-            add(measure(GoalId.BEDTIME, EntryKeys.NIGHT, bedtimeToMinutes(script.bedtime), WAKE_UP))
+            add(measure(GoalId.BEDTIME, EntryKeys.NIGHT, bedtimeToMinutes(bedtime), WAKE_UP))
             add(
                 measure(
                     GoalId.STEPS, EntryKeys.DAY, script.steps, EVENING,

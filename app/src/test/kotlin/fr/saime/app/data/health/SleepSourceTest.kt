@@ -105,7 +105,7 @@ class SleepSourceTest {
     fun `une sieste de 14 h est ignorée`() = runTest {
         health.addSleep("2026-12-25T14:00", "2026-12-25T15:30")
         assertEquals(SourceResult.Success(0), refresh())
-        assertEquals(setOf(GoalStatus.UNKNOWN), statuses())
+        assertEquals(setOf(GoalStatus.UNKNOWN, GoalStatus.PENDING), statuses())
 
         health.addSleep("2026-12-24T23:00", "2026-12-25T07:00")
         refresh()
@@ -127,7 +127,7 @@ class SleepSourceTest {
         assertEquals(SourceResult.Success(0), refresh())
 
         assertEquals(emptyList(), entries.getRange(yesterday..today))
-        assertEquals(setOf(GoalStatus.UNKNOWN), statuses())
+        assertEquals(setOf(GoalStatus.UNKNOWN, GoalStatus.PENDING), statuses())
     }
 
     @Test
@@ -177,7 +177,7 @@ class SleepSourceTest {
 
         assertFalse(source.isAvailable())
         assertEquals(SourceResult.Unavailable, refresh())
-        assertEquals(setOf(GoalStatus.UNKNOWN), statuses())
+        assertEquals(setOf(GoalStatus.UNKNOWN, GoalStatus.PENDING), statuses())
     }
 
     @Test
