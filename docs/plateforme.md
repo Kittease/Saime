@@ -18,7 +18,7 @@ document à jour.
 
 ## 2. Versions à utiliser
 
-Dernières versions stables relevées dans les métadonnées Maven.
+Dernières versions stables relevées dans les métadonnées Maven, sauf le BOM Compose (voir plus bas).
 
 | Composant | Version |
 |---|---|
@@ -26,7 +26,7 @@ Dernières versions stables relevées dans les métadonnées Maven.
 | Gradle | 9.8.2 |
 | Kotlin, plugin Compose (`org.jetbrains.kotlin.plugin.compose`) | 2.5.0 |
 | KSP | 2.3.16 |
-| Compose BOM | 2026.12.00 |
+| Compose BOM | 2026.09.00 (Compose 1.12.1, Material 3 1.4.0) |
 | Glance (`glance-appwidget`, `glance-material3`) | 1.2.0 |
 | Health Connect (`connect-client`) | 1.1.0 |
 | Room | 2.8.5 |
@@ -41,8 +41,12 @@ Dernières versions stables relevées dans les métadonnées Maven.
 - `compileSdk = 37`, `targetSdk = 37`, `minSdk = 34`.
 - AGP 9.5 demande Gradle ≥ 9.6 et un JDK ≥ 17. Le Kotlin Android est intégré à AGP 9 : ne pas appliquer
   `org.jetbrains.kotlin.android`. kapt est incompatible : KSP uniquement [O].
-- Kotlin 2.5.0 est officiellement testé jusqu'à AGP 9.4.1 : un avertissement est possible avec 9.5.3 [?].
-  Solution de repli entièrement dans la matrice testée : **AGP 9.4.1**.
+- Kotlin 2.5.0 est officiellement testé jusqu'à AGP 9.4.1, mais la compilation, les tests et lint passent
+  avec 9.5.3 [T]. Solution de repli entièrement dans la matrice testée : **AGP 9.4.1**.
+- **BOM Compose bloqué à 2026.09.00** : à partir de 2026.11.01, Compose 1.13 exige `compileSdk` 37.1, or
+  seule la plateforme `android-37.0` est installée [T].
+- **Hilt 2.61 et Kotlin 2.5** : Hilt embarque `kotlin-metadata-jvm` 2.4.0, qui refuse les métadonnées de
+  Kotlin 2.5. `:app` ajoute donc `ksp(libs.kotlin.metadata.jvm)`, aligné sur la version de Kotlin [T].
 - Dates et heures : `java.time` suffit (`minSdk 34`), pas besoin de kotlinx-datetime.
 
 ### Construire sans Android Studio
