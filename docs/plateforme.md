@@ -10,10 +10,12 @@ document à jour.
 - Téléphone : Xiaomi 15 Ultra (25010PN30G), Android 17, SDK 37.0, HyperOS OS4.0.8.0, 1440×3200 à 600 dpi [T].
 - « Débogage USB (paramètres de sécurité) » et « Installer via USB » sont activés [T]. L'écran reste allumé
   tant que le téléphone est branché [T].
-- **Chaque installation USB demande une confirmation sur le téléphone** (« Installer cette application via
-  USB ? »), refusée d'office après une dizaine de secondes : `INSTALL_FAILED_USER_RESTRICTED` [T]. Il faut
-  que l'utilisateur appuie sur « Installer » ; la case « Se souvenir de mon choix » devrait éviter la
-  question ensuite [?].
+- **Installation par USB** : HyperOS demande « Installer cette application via USB ? » et refuse seul
+  après 10 secondes (`INSTALL_FAILED_USER_RESTRICTED`). Le choix est mémorisé par application quand la
+  case « Se souvenir de mon choix » est cochée. L'utilisateur a autorisé `fr.saime.app` : les
+  installations passent désormais sans question [T]. Un refus mémorisé par erreur se défait dans
+  l'application Sécurité, écran « Installation via USB » ; désactiver puis réactiver « Installer via USB »
+  dans les options pour les développeurs ne suffit pas [T].
 - Mac : le `java` du PATH est OpenJDK 27. Le JDK 21 à utiliser est
   `/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home` [T].
 - SDK Android : `/opt/homebrew/share/android-commandlinetools`, avec `platforms/android-37.0`,
