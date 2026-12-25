@@ -230,7 +230,8 @@
   "SAIME-7",
   "SAIME-21",
   "SAIME-22",
-  "SAIME-49"
+  "SAIME-49",
+  "SAIME-50"
  ],
  "SAIME-48": [
   "SAIME-47"
@@ -238,5 +239,14 @@
  "SAIME-49": [
   "SAIME-29",
   "SAIME-24"
+ ],
+ "SAIME-50": [
+  "SAIME-33",
+  "SAIME-36",
+  "SAIME-38",
+  "SAIME-39",
+  "SAIME-40",
+  "SAIME-41",
+  "SAIME-43"
  ]
 }
