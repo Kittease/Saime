@@ -130,7 +130,7 @@ Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
   l'application a été tuée. Sur 24 h, le résultat est le même que par instance pour Instagram [T].
 - Au réveil, `RESUMED` arrive avant `SCREEN_INTERACTIVE` et `KEYGUARD_HIDDEN` : ne pas attendre ces deux-là [T].
 - Les événements du téléphone portent le paquet `android`, à ajouter à `setPackageNames` [T].
-- Sans l'accès, `queryEvents` renvoie une liste vide et non une erreur : vérifier l'accès, sinon on lit un faux 0 [O].
+- Sans l'accès, `queryEvents` renvoie une liste vide et non une erreur : vérifier l'accès, sinon on lit un faux 0 [?].
 - Accès : `adb shell appops set fr.saime.app GET_USAGE_STATS allow` ; écran de réglage
   `Settings.ACTION_USAGE_ACCESS_SETTINGS`, qui mène droit à l'interrupteur de Saime avec `package:fr.saime.app` [T].
 - Écart constaté avec le Bien-être numérique : moins d'une minute, car il arrondit vers le bas (30,7 min mesurées,
