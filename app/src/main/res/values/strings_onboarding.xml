@@ -55,14 +55,14 @@
     <string name="onboarding_permissions_skip">Passer pour l\'instant</string>
     <string name="onboarding_notifications_why">Pour te rappeler un verre d\'eau ou sauver ta série avant minuit.</string>
     <string name="onboarding_health_why">Pour lire tes pas, ton sommeil et tes séances, mesurés par ta montre. Accorde aussi l\'accès en arrière-plan\u00A0: il garde les widgets à jour.</string>
-    <string name="onboarding_usage_why">Pour mesurer ton temps d\'écran, application par application. Allume l\'interrupteur de Saime, puis reviens ici.</string>
+    <string name="onboarding_usage_why">Pour mesurer ton temps d\'écran, application par application. Allume l\'interrupteur de Saime, confirme l\'avertissement de HyperOS, puis reviens ici.</string>
     <string name="onboarding_alarms_why">Pour que tes rappels partent à l\'heure. Android me les accorde d\'office.</string>
 
     <!-- HyperOS -->
     <string name="onboarding_background_title">Rester en éveil</string>
     <string name="onboarding_background_line">HyperOS endort vite les applications. Deux réglages, et je ne manquerai aucun rappel.</string>
     <string name="onboarding_autostart_why">Pour que je me relance après un redémarrage, sans que tu ouvres l\'application. Allume l\'interrupteur de Saime dans la liste. HyperOS ne me dit pas s\'il est allumé\u00A0: à toi de vérifier.</string>
-    <string name="onboarding_battery_why">Pour que le téléphone ne m\'endorme pas en arrière-plan.</string>
+    <string name="onboarding_battery_why">Pour que le téléphone ne m\'endorme pas en arrière-plan. Choisis «\u00A0Pas de restriction\u00A0».</string>
 
     <!-- Montre -->
     <string name="onboarding_watch_line">Ta montre confie ses mesures à Mi Fitness, qui les range dans Santé Connect. C\'est là que je les lis.</string>
