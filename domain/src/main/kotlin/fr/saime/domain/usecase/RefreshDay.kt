@@ -1,0 +1,200 @@
+package fr.saime.domain.usecase
+
+import fr.saime.domain.engine.badge.BadgeEngine
+import fr.saime.domain.engine.badge.BadgeResult
+import fr.saime.domain.engine.streak.StreakEngine
+import fr.saime.domain.engine.streak.StreakResult
+import fr.saime.domain.engine.xp.ChestEngine
+import fr.saime.domain.engine.xp.LevelProgress
+import fr.saime.domain.engine.xp.XpEngine
+import fr.saime.domain.model.Celebration
+import fr.saime.domain.model.Chest
+import fr.saime.domain.model.DaySummary
+import fr.saime.domain.model.FreezeEvent
+import fr.saime.domain.model.FreezeEventKind
+import fr.saime.domain.model.PlayerState
+import fr.saime.domain.repo.DayRepository
+import fr.saime.domain.repo.EntryRepository
+import fr.saime.domain.repo.PlayerRepository
+import fr.saime.domain.repo.SettingsRepository
+import fr.saime.domain.source.AutoSource
+import fr.saime.domain.source.DayListener
+import fr.saime.domain.source.SourceResult
+import fr.saime.domain.time.Clock
+import java.time.LocalDate
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+
+/** L'état complet après un rafraîchissement. */
+data class RefreshResult(
+    val today: DaySummary,
+    val streak: StreakResult,
+    val totalXp: Int,
+    val level: LevelProgress,
+    val badges: BadgeResult,
+    /** L'état enregistré, célébrations en attente comprises. */
+    val player: PlayerState,
+    /** Celles que ce rafraîchissement a mises en file. */
+    val newCelebrations: List<Celebration>,
+    /** Résultat de chaque source, par [AutoSource.id]. */
+    val sources: Map<String, SourceResult>,
+    /** Erreurs levées par des [DayListener] ; les autres ont été prévenus. */
+    val listenerFailures: List<Exception>,
+)
+
+/**
+ * Le cœur de l'application (architecture §5) : relit les sources, clôture les journées passées, recalcule
+ * aujourd'hui, la série, l'XP et les badges, met en file les célébrations et prévient les abonnés.
+ *
+ * Il doit y avoir une seule instance dans l'application : c'est elle qui fait attendre les appels simultanés. Pour la
+ * même raison, une source ou un abonné ne doit pas appeler [RefreshDay] et attendre son résultat.
+ *
+ * L'historique commence à `Settings.startDate`, ou à la première journée enregistrée tant que l'accueil n'est pas
+ * terminé.
+ */
+class RefreshDay(
+    private val clock: Clock,
+    private val settingsRepository: SettingsRepository,
+    private val entryRepository: EntryRepository,
+    private val dayRepository: DayRepository,
+    private val playerRepository: PlayerRepository,
+    private val sources: Set<AutoSource>,
+    private val listeners: Set<DayListener>,
+) {
+    private val mutex = Mutex()
+
+    suspend operator fun invoke(): RefreshResult = mutex.withLock {
+        val today = clock.today()
+        val yesterday = today.minusDays(1)
+        val saved = dayRepository.getRange(EPOCH..today).associateBy { it.date }
+        val start = minOf(settingsRepository.get().startDate ?: saved.keys.firstOrNull() ?: today, today)
+        val past = start.datesUntil(today).toList()
+        val unclosed = past.filter { saved[it]?.closed != true }
+
+        // Après quelques jours d'absence, les journées à clôturer ont aussi besoin de leurs mesures.
+        val sourceResults = readSources((unclosed + yesterday + today).distinct().sorted())
+
+        // Lus après les sources, qui peuvent prendre du temps : l'utilisateur a pu agir entre-temps.
+        val settings = settingsRepository.get()
+        val player = playerRepository.get()
+        val entries = entryRepository.getRange(EPOCH..today)
+
+        val rereadable = player.lastClosure?.date?.takeIf { it == yesterday && it in past }
+        val settled = settleDays(
+            toClose = (unclosed + listOfNotNull(rereadable)).distinct().sorted(),
+            today = today,
+            settings = settings,
+            entries = entries.groupBy { it.date },
+            player = player,
+        )
+        val settledByDate = settled.closed.associateBy { it.date }
+        val history = past.map { settledByDate[it] ?: saved.getValue(it) }
+
+        val streak = StreakEngine.replay(history, settled.today, player.freezeEvents)
+        val days = (history + settled.today).zip(streak.days) { day, streakDay ->
+            day.copy(outcome = streakDay.outcome, xp = XpEngine.dayXp(day, streakDay.comeback))
+        }
+        val todaySummary = days.last()
+        val totalXp = XpEngine.totalXp(days, player.xpBonuses)
+        val level = XpEngine.levelProgress(totalXp)
+        val badges = BadgeEngine.evaluate(
+            closedDays = days.dropLast(1),
+            today = todaySummary,
+            entries = entries,
+            player = player.copy(sportCyclesCompleted = settled.sport.cyclesCompleted),
+        )
+
+        val celebrations = DayCelebrations(
+            days = days,
+            streak = streak,
+            chests = player.chests.updatedWith(days),
+            level = level.level,
+            newBadges = badges.new,
+            knownFreezeEvents = player.freezeEvents,
+        )
+        // Dans cet ordre, une interruption entre deux écritures se rattrape au rafraîchissement suivant : une
+        // célébration déjà en file ne se répète pas, et `lastClosure` empêche d'avancer deux fois le cycle.
+        val queued = playerRepository.enqueueCelebrations(celebrations.due(settledByDate.keys))
+        player.pendingCelebrations.filter(celebrations::isRefuted)
+            .forEach { playerRepository.markCelebrationSeen(it.key) }
+        val newPlayer = playerRepository.update { current ->
+            // L'utilisateur a pu ouvrir un coffre ou choisir son étape de sport pendant le calcul.
+            val sport = if (current.sport == player.sport) settled.sport else current.sport
+            current.copy(
+                sportPosition = sport.position,
+                sportCyclesCompleted = sport.cyclesCompleted,
+                freezeEvents = streak.freezeEvents.withChestsOf(current.freezeEvents),
+                badges = badges.earned,
+                chests = current.chests.updatedWith(days),
+                lastClosure = settled.lastClosure,
+            )
+        }
+        val changed = days.filter { it != saved[it.date] }
+        if (changed.isNotEmpty()) dayRepository.save(changed)
+
+        RefreshResult(
+            today = todaySummary,
+            streak = streak,
+            totalXp = totalXp,
+            level = level,
+            badges = badges,
+            player = newPlayer,
+            newCelebrations = queued,
+            sources = sourceResults,
+            listenerFailures = notifyListeners(todaySummary, newPlayer),
+        )
+    }
+
+    private suspend fun readSources(days: List<LocalDate>): Map<String, SourceResult> = coroutineScope {
+        sources.map { source -> async { source.id to read(source, days) } }.awaitAll().toMap()
+    }
+
+    /** Une source bloquée retiendrait tous les rafraîchissements suivants, d'où le délai maximal. */
+    private suspend fun read(source: AutoSource, days: List<LocalDate>): SourceResult = try {
+        withTimeoutOrNull(SOURCE_TIMEOUT) {
+            if (source.isAvailable()) source.refresh(days) else SourceResult.Unavailable
+        } ?: SourceResult.Failure("Pas de réponse après $SOURCE_TIMEOUT")
+    } catch (e: Exception) {
+        // Seule notre propre annulation remonte, pas un délai dépassé à l'intérieur de la source.
+        currentCoroutineContext().ensureActive()
+        SourceResult.Failure(e.message ?: e.toString(), e)
+    }
+
+    private suspend fun notifyListeners(today: DaySummary, player: PlayerState): List<Exception> =
+        listeners.mapNotNull { listener ->
+            try {
+                listener.onDayRefreshed(today, player)
+                null
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                e
+            }
+        }
+
+    private companion object {
+        /** Antérieur à toute donnée. */
+        val EPOCH: LocalDate = LocalDate.ofEpochDay(0)
+        val SOURCE_TIMEOUT = 10.seconds
+    }
+}
+
+/** Un coffre par journée parfaite de [days]. Un coffre ouvert reste acquis, même si la journée ne l'est plus. */
+private fun List<Chest>.updatedWith(days: List<DaySummary>): List<Chest> {
+    val dates = days.map { it.date }.toSet()
+    val deserved = days.mapNotNull(ChestEngine::chestFor)
+    val kept = filter { it.openedOn != null || it.earnedOn !in dates || it in deserved }
+    val known = kept.map { it.earnedOn }.toSet()
+    return (kept + deserved.filter { it.earnedOn !in known }).sortedBy { it.earnedOn }
+}
+
+/** Le rejeu garde les gels trouvés dans les coffres, mais il ne connaît pas ceux trouvés depuis qu'il a commencé. */
+private fun List<FreezeEvent>.withChestsOf(current: List<FreezeEvent>): List<FreezeEvent> =
+    (filter { it.kind != FreezeEventKind.CHEST } + current.filter { it.kind == FreezeEventKind.CHEST })
+        .sortedBy { it.date }
