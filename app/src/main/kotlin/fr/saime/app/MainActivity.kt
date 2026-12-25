@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import dagger.hilt.android.AndroidEntryPoint
 import fr.saime.app.ui.goal.GoalDetailRegistry
 import fr.saime.app.ui.nav.AppLinks
@@ -23,6 +24,8 @@ class MainActivity : ComponentActivity() {
     private val viewModel: AppViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Le logo reste affiché pendant la lecture des réglages, plutôt qu'un écran vide.
+        installSplashScreen().setKeepOnScreenCondition { viewModel.onboardingDone.value == null }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // L'intention d'origine revient à chaque recréation et depuis les applications récentes : le lien

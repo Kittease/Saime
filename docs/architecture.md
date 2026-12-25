@@ -403,5 +403,8 @@ Une entrée de source `DEBUG` l'emporte sur les autres sources pour le même jou
   `MascotBubble(text)` à sa droite ; `MascotBitmapRenderer.render(stage, mood, sizePx)` pour un widget ou une
   notification, avec `mood.description` comme texte alternatif. Ses couleurs sont les mêmes dans les deux
   thèmes (`MascotPalette`) : une image convient donc à tous les fonds.
+- Icône et lancement : le logo (`ic_launcher_foreground`, le même dessin que `docs/logo.svg`) sert à l'icône et à
+  l'écran de lancement. Une activité a `Theme.Saime`, dont le fond de fenêtre suit le thème du système ; seule
+  `MainActivity` a `Theme.Saime.Launch`, qui garde le logo affiché jusqu'à la lecture des réglages.
 - Galerie : `adb shell am start -S -n fr.saime.app/.debug.GalleryActivity --es page Boutons`. Une nouvelle
   page est une ligne dans `galleryPages`, avec son contenu dans son propre fichier.
