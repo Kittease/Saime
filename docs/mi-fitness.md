@@ -15,8 +15,10 @@ Les captures citées sont dans `.recette/SAIME-19/` du dépôt principal (hors g
 - `WRITE_STEPS`, `WRITE_SLEEP` et `WRITE_EXERCISE` sont accordées à Mi Fitness. Les autres types
   (distance, calories, dénivelé, vitesse, parcours, constantes) sont volontairement refusés : Saime n'en
   a pas besoin [T].
-- **Aucune mesure n'est encore arrivée dans Health Connect** (25 décembre, 9 h 56) : la montre était sur son
-  chargeur, il n'y avait donc rien de nouveau à envoyer. L'arrivée de vrais pas reste à constater.
+- **Les pas arrivent** : le 25 décembre à 13 h 37, Health Connect en compte 633, soit exactement ce que Mi
+  Fitness a compté depuis l'activation (2 846 − 2 213) [T].
+- Le sommeil et les séances sont autorisés, mais aucun n'est encore arrivé : à constater après une nuit et un
+  entraînement [?].
 
 ## Chemin suivi
 
@@ -35,15 +37,19 @@ Contrôle côté Santé Connect (`adb shell am start -a android.health.connect.a
 
 - Mi Fitness est dans « Vos applis de santé » sans la mention « Non connectée » (`11-hc-accueil.png`) ;
 - sa fiche affiche Activité 2 sur 7, Sommeil 1 sur 1 (`12-hc-mi-fitness.png`) ;
-- les mesures reçues s'affichent dans « Données et accès » (`13-hc-donnees-avant-synchro.png` : encore vide).
+- les mesures reçues s'affichent dans « Données et accès » → **Pas** (`13-hc-donnees-avant-synchro.png` avant la
+  marche, `22-hc-pas-du-jour.png` et `26-hc-pas-apres-ouverture.png` après). La page ne se rafraîchit pas seule :
+  en sortir et y revenir.
 
 ## Comment la synchro fonctionne
 
-1. La montre envoie ses mesures à Mi Fitness à l'ouverture de l'application, sur l'onglet Santé [T].
+1. Mi Fitness reçoit des pas de deux façons :
+   - la montre envoie ses mesures à l'ouverture de l'application, sur l'onglet Santé [T] ;
+   - le podomètre du téléphone le prévient en arrière-plan, application fermée [T].
 2. Chaque nouvelle mesure est mise en file pour Health Connect, si sa date est postérieure à l'activation
    de la synchro [A].
-3. À la fin de chaque synchro de la montre, le processus de fond de Mi Fitness vide cette file dans Health
-   Connect. Ce passage démarre dans la même seconde que la fin de la synchro [T].
+3. À la fin de chaque synchro, le processus de fond de Mi Fitness vide cette file dans Health Connect, dans la
+   même seconde [T].
 
 Conséquences pour Saime :
 
@@ -51,35 +57,41 @@ Conséquences pour Saime :
   affichés par Mi Fitness le 25 décembre ne sont pas arrivés dans Health Connect [T]. Ce jour-là, le total
   de Health Connect restera donc inférieur à celui de Mi Fitness. La même chose est à prévoir après une
   déconnexion suivie d'une reconnexion [A].
-- **Pas regroupés par tranches de 30 minutes** (9 h 00 – 9 h 29, 9 h 30 – 9 h 59…) [A]. La tranche en
-  cours peut donc se terminer dans le futur. Pour le total du jour, agréger jusqu'à la fin de la journée
-  et non jusqu'à maintenant, sinon Health Connect risque de ne compter qu'une partie de la tranche [?].
+- **Pas regroupés par tranches de 30 minutes** (12 h 00 – 12 h 29, 12 h 30 – 12 h 59…) [T]. La tranche en cours se
+  termine dans le futur : pour le total du jour, agréger jusqu'à la fin de la journée et non jusqu'à maintenant.
+- **Une tranche est mise à jour, pas dupliquée** : celle de 12 h 30 est passée de 96 à 103 pas, sans second
+  enregistrement, alors que Mi Fitness lance chaque écriture deux fois [T].
+- **Deux sources de pas.** Santé Connect enregistre aussi les pas du téléphone, sous le nom « Xiaomi 15 Ultra ».
+  Ne pas additionner les enregistrements des deux sources : ce sont les mêmes pas. Mi Fitness est premier dans
+  « Sources de données et priorité » (`27-hc-priorite-sources.png`), et le total affiché est bien le sien [T].
 - **Séances : identifiant stable.** Mi Fitness dérive le `clientRecordId` d'une séance de son début et de sa fin [A], et
   Health Connect garde le même identifiant quand on réécrit une séance de même `clientRecordId` [T] : la renvoyer n'en
   crée pas une seconde.
 - **Séances : types regroupés** [A]. La corde à sauter arrive en « entraînement fractionné ». Beaucoup d'exercices n'ont
   pas d'équivalent et arrivent en « autre » : entraînement libre, haltères, barre, abdominaux, fonctionnel,
   étirements, mais aussi aérobic et vélo de salle collectif.
-- **Ne pas compter sur la synchro de fond.** En 32 min sans ouvrir Mi Fitness, aucune synchro des mesures
-  n'a eu lieu, alors que la montre était connectée [T]. L'application contient une tâche prévue pour cela
-  (`FitnessAutoSyncService`, toutes les 15 min), soumise à un réglage piloté par Xiaomi [A], mais elle
-  n'est pas programmée sur ce téléphone [T]. La tâche `SyncJobService`, visible dans `dumpsys jobscheduler`,
-  ne transmet que la météo et l'agenda [T]. Saime doit donc prévoir des pas en retard, et une invitation
-  à ouvrir Mi Fitness quand les données datent.
+- **La synchro de fond existe, mais elle est incomplète.** Mi Fitness est resté fermé de 11 h 29 à 13 h 36 :
+  576 pas sur 633 sont arrivés pendant ce temps, les 57 derniers seulement à l'ouverture [T]. La synchro de fond
+  observée était déclenchée par le podomètre du téléphone [T] ; les pas manquants viennent sans doute de la montre
+  [?]. Ce qui est marché sans le téléphone risque donc de n'arriver qu'à l'ouverture de Mi Fitness [?]. Saime doit
+  prévoir un total un peu bas, et une invitation à ouvrir Mi Fitness quand les données datent.
+- Montre en charge, rien n'est arrivé en 32 min (9 h 24 – 9 h 56) [T]. La tâche
+  `FitnessAutoSyncService` (toutes les 15 min), soumise à un réglage piloté par Xiaomi [A], n'est pas programmée
+  sur ce téléphone, et `SyncJobService` ne transmet que la météo et l'agenda [T].
 
 ## Délais mesurés
 
 | Mesure | Résultat |
 |---|---|
-| Ouverture de Mi Fitness → fin de la synchro de la montre | moins d'une seconde (demande à 9 h 56 min 31,9 s, fin à 32,2 s) [T] |
-| Fin de la synchro → passage de Mi Fitness vers Health Connect | immédiat (32,25 s), mais file vide [T] |
-| Ouverture de Mi Fitness → pas visibles dans Health Connect | **non mesuré** : il faut de nouveaux pas [?] |
-| Synchro sans ouvrir Mi Fitness | aucune entre 9 h 24 et 9 h 56 [T] ; à revérifier montre au poignet, sur une journée [?] |
+| Ouverture de Mi Fitness → pas écrits dans Health Connect | **environ 1,4 s** (ouverture à 13 h 36 min 59,0 s, écriture à 13 h 37 min 00,5 s) [T] |
+| Sans ouvrir Mi Fitness : pas comptés par le téléphone → écrits dans Health Connect | **8 s** (12 h 31 min 31 s → 12 h 31 min 39 s) [T] |
+| Sans ouvrir Mi Fitness : ce qui manque encore 1 h après la marche | 57 pas sur 633 [T] |
 
-Journaux : `16-journal-synchro.txt` et `18-journal-ouverture.txt`.
+Une seule mesure de chaque. L'heure d'écriture vient du journal de Mi Fitness ; l'affichage dans Santé Connect a été
+contrôlé moins d'une minute après.
 
-Pour finir la mesure : porter la montre, marcher une centaine de pas, ouvrir Mi Fitness sur l'onglet Santé,
-attendre que le nombre de pas augmente, puis regarder Santé Connect → Données et accès → Activité → Pas.
+Journaux : `19-journal-apres-marche.txt` (synchro de fond), `25-journal-ouverture-apres-marche.txt` (ouverture),
+`28-ouvertures-mi-fitness.txt` (passages de Mi Fitness au premier plan).
 
 ## Si la synchro saute
 

@@ -118,13 +118,14 @@ Manifeste :
 Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
 
 - **Synchro activée le 25 décembre 2026** : Mi Fitness 3.60.0i a l'écriture des pas, du sommeil et des
-  exercices [T]. Aucune mesure reçue à cette date, la montre étant sur son chargeur : arrivée de vrais pas
-  à constater [?].
-- **Pas de rattrapage** : seules les mesures postérieures à l'activation sont envoyées.
-- **Déclenchement** : à l'ouverture de Mi Fitness, en moins d'une seconde. Aucune synchro des mesures en
-  32 min sans l'ouvrir [T]. Prévoir des données en retard.
-- **Pas regroupés par tranches de 30 min**, d'après le code de Mi Fitness : agréger jusqu'à la fin de la
-  journée, pas jusqu'à maintenant [?].
+  exercices. Les pas arrivent [T] ; sommeil et séances restent à constater [?].
+- **Pas de rattrapage** : seules les mesures postérieures à l'activation sont envoyées [T].
+- **Délai** : environ 1,4 s après l'ouverture de Mi Fitness. Application fermée, les pas comptés par le téléphone
+  arrivent aussi (8 s mesurées), mais il manquait 57 pas sur 633 une heure après la marche [T].
+- **Pas regroupés par tranches de 30 min**, mises à jour sans doublon : agréger jusqu'à la fin de la journée, pas
+  jusqu'à maintenant [T].
+- **Deux sources** : Santé Connect enregistre aussi les pas du téléphone (« Xiaomi 15 Ultra »). Filtrer sur Mi
+  Fitness, ne jamais additionner les deux [T].
 
 ## 5. Temps d'écran
 
