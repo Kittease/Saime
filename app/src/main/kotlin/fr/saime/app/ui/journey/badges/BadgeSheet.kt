@@ -62,7 +62,7 @@ internal fun BadgeSheet(badge: BadgeId, earnedOn: LocalDate?, progress: BadgePro
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = definition.description,
+                text = if (earnedOn != null) definition.earnedDescription else definition.description,
                 color = colors.text,
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,

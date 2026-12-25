@@ -30,6 +30,17 @@ class BadgeDefinitionTest {
     }
 
     @Test
+    fun `un badge obtenu dit ce qui a été fait, plus ce qu'il faut faire`() {
+        val definitions = BadgeId.entries.map { it.definition }
+        assertEquals(18, definitions.map { it.earnedDescription }.toSet().size)
+        definitions.forEach { definition ->
+            val earned = definition.earnedDescription
+            assertTrue(earned.startsWith("Tu as ") && earned.endsWith("."), earned)
+        }
+        assertEquals("Tu as tenu ton heure de coucher 5 fois.", BadgeId.EARLY_BIRD.definition.earnedDescription)
+    }
+
+    @Test
     fun `la progression s'affiche avec son unité et des milliers séparés`() {
         assertEquals("4/7 jours", BadgeProgress(4, 7, "jours").label)
         assertEquals("42\u00A0500/70\u00A0000 pas", BadgeProgress(42_500, 70_000, "pas").label)

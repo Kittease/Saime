@@ -239,7 +239,7 @@ private fun ColumnScope.Details(scene: CelebrationScene.Full) {
         }
         is Celebration.BadgeEarned -> {
             BodyText(stringResource(R.string.celebration_badge_body))
-            BodyText(celebration.badge.definition.description, muted = true)
+            BodyText(celebration.badge.definition.earnedDescription, muted = true)
         }
         is Celebration.StreakMilestone -> {
             BodyText(stringResource(R.string.celebration_milestone_body))
