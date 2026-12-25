@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerSelectionMode
 import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
@@ -97,9 +98,11 @@ internal fun NightEditor(
         SectionHeader(stringResource(if (known) R.string.sleep_editor_correct else R.string.sleep_editor_enter))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             TimeTab(stringResource(R.string.sleep_bedtime), input.bedtime, !editingWake, Modifier.weight(1f)) {
+                bedtime.selection = TimePickerSelectionMode.Hour
                 editingWake = false
             }
             TimeTab(stringResource(R.string.sleep_wake), input.wake, editingWake, Modifier.weight(1f)) {
+                wake.selection = TimePickerSelectionMode.Hour
                 editingWake = true
             }
         }

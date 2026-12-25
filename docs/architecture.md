@@ -196,6 +196,9 @@ Dans `:app`, l'horloge injectée est `SystemClock`, sauf si un module Hilt fourn
 commence entre midi la veille et midi ce jour-là, `null` sinon (sieste). Les morceaux d'une nuit coupée
 doivent être fusionnés avant l'appel.
 
+`NightDay.of(entries, zone)` (`engine.sleep`) donne la nuit d'une journée à afficher : coucher, réveil, durée, origine.
+`NightInput(bedtime, wake).check(date, now, zone)` donne la durée d'une nuit saisie, ou la raison de la refuser.
+
 ## 3. Moteurs
 
 Les moteurs sont des fonctions pures : mêmes entrées, mêmes sorties, pas d'accès disque ni d'horloge
@@ -216,7 +219,7 @@ cachée. Ils reçoivent l'heure en paramètre.
 | `NotificationPlanner` | `PlannerInput` (état du jour, série, heure, journal des notifications, réglages) → `plan` : notification à envoyer maintenant (ou aucune), prochaine échéance ; `compose` : texte et boutons d'un type donné ; `isRelevant` : faux si une notification affichée est à retirer ; `typicalDay` : créneaux d'une journée type |
 | `WeeklyRecapEngine` | date + journées de sa semaine et de la précédente → comparaison par objectif, objectif le plus faible et ses trois plans, meilleur progrès, tendance et phrase de synthèse |
 | `CelebrationEngine` | célébrations en attente → étapes à montrer, dans l'ordre : objectifs atteints regroupés, badge annoncé avec son événement, dernier événement d'un type après une absence |
-| `GoalHistoryEngine` | objectif + journées + premier jour suivi + date → 30 derniers jours (réussi, raté, en cours, en pause, sans donnée), cible et échelle de la courbe |
+| `GoalHistoryEngine` | objectif + journées + premier jour suivi + date → 30 derniers jours (réussi, raté, en cours, en pause, sans donnée), cible et échelle de la courbe, heures rondes de l'axe du coucher |
 | `JourneyEngine` | historique des journées + série → mois du calendrier (statut de chaque jour), journées avant le prochain gel, avancement de l'engagement, bilans des semaines terminées |
 
 ## 4. Dépôts et persistance
