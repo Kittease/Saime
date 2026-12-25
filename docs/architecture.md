@@ -373,7 +373,7 @@ son contenu à écrire. Il se déclare avec `@Binds @IntoSet`, plus son récepte
 - À minuit, une alarme sans réveil (`MidnightAlarm`) rafraîchit la journée ; exacte si l'application en a
   l'autorisation, sinon à 10 minutes près.
 - Un bouton lance un `ActionCallback`, qui prend ses dépendances par `EntryPointAccessors`. Du tap à l'affichage :
-  0,3 s, ou 0,8 s si le processus était mort.
+  0,3 s, ou 0,9 s si le processus était mort.
 - Couleurs : `WidgetColors`, qui suit le thème du téléphone sans redessin. `WidgetCard`, `WidgetButton` et `WidgetGauge`
   sont les composants communs. Pas de Nunito ici : un widget n'a que les polices du système.
 - `SaimeWidgets.requestPin("water")` propose d'ajouter un widget, `anyPlaced()` dit s'il y en a un.

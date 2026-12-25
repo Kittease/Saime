@@ -38,7 +38,8 @@ fun WidgetCard(onClick: Action, content: @Composable () -> Unit) {
             .appWidgetBackground()
             .background(WidgetColors.surface)
             .cornerRadius(AndroidR.dimen.system_app_widget_background_radius)
-            .clickable(onClick)
+            // Son onde d'appui se verrait aussi en touchant un bouton.
+            .clickable(onClick, rippleOverride = AndroidR.color.transparent)
             .padding(WidgetPadding),
         content = content,
     )
