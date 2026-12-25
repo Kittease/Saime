@@ -182,10 +182,14 @@ Chemin complet, mesures et dépannage : [mi-fitness.md](mi-fitness.md).
   - écran général : `adb shell am start -a miui.intent.action.OP_AUTO_START` [T] ;
   - fiche de l'application : `adb shell am start -a miui.intent.action.APP_PERM_EDITOR --es extra_pkgname fr.saime.app` [T] ;
   - `adb shell appops set fr.saime.app 10008 allow` fonctionnerait [C], non essayé [?].
-- **Mise en veille** : `adb shell dumpsys deviceidle whitelist +fr.saime.app` ; depuis l'application,
-  `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` [T].
-- **« Économie de batterie → Aucune restriction »** et **verrouillage dans les applications récentes** :
-  par l'interface uniquement [T]. Le premier inscrit aussi Saime dans la liste blanche `deviceidle` [T].
+- **Mise en veille** : `adb shell dumpsys deviceidle whitelist +fr.saime.app`.
+- **Batterie → « Pas de restriction »** : depuis l'application, `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` ouvre la page
+  de batterie HyperOS de Saime (`PowerDetailActivity`), sans `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` au manifeste. Choisir
+  « Pas de restriction » inscrit Saime dans la liste blanche d'Android, donc `isIgnoringBatteryOptimizations` lit ce
+  réglage ; revenir à « Économiseur de batterie » l'en retire [T].
+- **Démarrage automatique depuis l'application** : `OP_AUTO_START` s'ouvre sans autorisation [T]. Aucune API publique ne lit
+  son état : l'afficher « à vérifier à la main ».
+- **Verrouillage dans les applications récentes** : par l'interface uniquement [T].
 - Affichage flottant et sur écran verrouillé pour une application installée à la main : réglages par
   défaut inconnus [?]. À vérifier après installation :
   `adb shell am start -a android.settings.APP_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE fr.saime.app`.
