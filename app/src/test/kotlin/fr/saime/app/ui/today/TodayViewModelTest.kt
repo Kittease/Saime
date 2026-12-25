@@ -2,6 +2,7 @@ package fr.saime.app.ui.today
 
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
+import fr.saime.app.data.usage.UsageSource
 import fr.saime.app.sync.DaySync
 import fr.saime.app.sync.TodayStateHolder
 import fr.saime.domain.engine.day.DayStage
@@ -15,6 +16,8 @@ import fr.saime.domain.repo.InMemoryEntryRepository
 import fr.saime.domain.repo.InMemoryPlayerRepository
 import fr.saime.domain.repo.InMemorySettingsRepository
 import fr.saime.domain.repo.InMemorySuggestionRepository
+import fr.saime.domain.source.AutoSource
+import fr.saime.domain.source.SourceResult
 import fr.saime.domain.time.FixedClock
 import fr.saime.domain.usecase.ReadingActions
 import fr.saime.domain.usecase.RefreshDay
@@ -22,6 +25,8 @@ import fr.saime.domain.usecase.RewardActions
 import fr.saime.domain.usecase.SportActions
 import fr.saime.domain.usecase.UserGesture
 import fr.saime.domain.usecase.WaterActions
+import io.mockk.mockk
+import java.time.LocalDate
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
@@ -47,8 +52,16 @@ class TodayViewModelTest {
     private val days = InMemoryDayRepository()
     private val player = InMemoryPlayerRepository()
     private val suggestions = InMemorySuggestionRepository()
-    private val refreshDay = RefreshDay(clock, settings, entries, days, player, emptySet(), emptySet())
+    private val refreshDay = RefreshDay(clock, settings, entries, days, player, setOf(UsageStub()), emptySet())
     private val gesture = UserGesture(clock, player, refreshDay)
+
+    private var usageGranted = true
+
+    private inner class UsageStub : AutoSource {
+        override val id = UsageSource.ID
+        override suspend fun isAvailable() = usageGranted
+        override suspend fun refresh(days: List<LocalDate>) = SourceResult.Success(written = 0)
+    }
 
     private fun viewModel() = TodayViewModel(
         todayState = TodayStateHolder(refreshDay),
@@ -59,6 +72,7 @@ class TodayViewModelTest {
         sport = SportActions(clock, settings, entries, days, player, suggestions, refreshDay, gesture),
         rewards = RewardActions(clock, player, refreshDay, gesture),
         daySync = DaySync(refreshDay),
+        usageAccess = mockk(),
     )
 
     @BeforeTest
@@ -81,6 +95,21 @@ class TodayViewModelTest {
             val state = awaitState { true }
             assertEquals(7, state.board.remaining.size + state.board.achieved.size)
             assertEquals(DayStage.IN_PROGRESS, state.board.stage)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `l'acces aux statistiques d'usage retire se voit, puis se retrouve`() = runTest {
+        refreshDay()
+        viewModel().uiState.test {
+            assertEquals(false, awaitState { true }.usageAccessLost)
+            usageGranted = false
+            refreshDay()
+            awaitState { it.usageAccessLost }
+            usageGranted = true
+            refreshDay()
+            awaitState { !it.usageAccessLost }
             cancelAndIgnoreRemainingEvents()
         }
     }

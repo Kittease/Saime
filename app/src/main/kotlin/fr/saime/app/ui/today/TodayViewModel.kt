@@ -1,8 +1,11 @@
 package fr.saime.app.ui.today
 
+import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.saime.app.data.usage.UsageAccess
+import fr.saime.app.data.usage.UsageSource
 import fr.saime.app.sync.DaySync
 import fr.saime.app.sync.TodayStateHolder
 import fr.saime.domain.engine.day.QuickAction
@@ -13,6 +16,7 @@ import fr.saime.domain.model.Settings
 import fr.saime.domain.model.Suggestion
 import fr.saime.domain.repo.SettingsRepository
 import fr.saime.domain.repo.SuggestionRepository
+import fr.saime.domain.source.SourceResult
 import fr.saime.domain.usecase.ReadingActions
 import fr.saime.domain.usecase.RefreshResult
 import fr.saime.domain.usecase.RewardActions
@@ -43,6 +47,8 @@ data class TodayUiState(
     val suggestions: List<Suggestion>,
     /** Coffres ouverts depuis cet écran, dont le contenu est encore affiché. */
     val openedChests: List<Chest>,
+    /** L'accès aux statistiques d'usage manque : le temps d'écran n'est plus mesuré. */
+    val usageAccessLost: Boolean = false,
 )
 
 /** Assemble ce que l'écran affiche et transmet les gestes aux cas d'usage ; ne calcule rien. */
@@ -57,6 +63,7 @@ class TodayViewModel @Inject constructor(
     private val sport: SportActions,
     private val rewards: RewardActions,
     private val daySync: DaySync,
+    private val usageAccess: UsageAccess,
 ) : ViewModel() {
 
     private val day = todayState.state.filterNotNull()
@@ -77,6 +84,7 @@ class TodayViewModel @Inject constructor(
                 settings = settings,
                 suggestions = pending,
                 openedChests = day.player.chests.filter { it.reward != null && it.earnedOn in justOpened },
+                usageAccessLost = day.sources[UsageSource.ID] == SourceResult.Unavailable,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
 
@@ -106,6 +114,8 @@ class TodayViewModel @Inject constructor(
             }
         }
     }
+
+    fun usageAccessSettings(): Intent = usageAccess.settingsIntent()
 
     fun openChest(earnedOn: LocalDate) {
         justOpened.update { it + earnedOn }

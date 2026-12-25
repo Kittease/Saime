@@ -22,6 +22,7 @@
     <string name="today_status_missed">Raté</string>
     <string name="today_status_waiting_watch">En attente de la montre</string>
     <string name="today_status_not_measured">Pas encore mesuré</string>
+    <string name="today_status_no_access">Accès à rétablir</string>
 
     <!-- Série d'un objectif -->
     <string name="today_goal_streak">%1$d\u00A0j</string>
@@ -30,22 +31,7 @@
     <!-- Valeur et cible -->
     <string name="today_amount">%1$s\u00A0/\u00A0%2$s</string>
     <string name="today_target">Objectif\u00A0: %1$s</string>
-    <string name="today_steps">%1$,d</string>
-    <plurals name="today_steps_target">
-        <item quantity="one">%1$,d\u00A0pas</item>
-        <item quantity="many">%1$,d\u00A0pas</item>
-        <item quantity="other">%1$,d\u00A0pas</item>
-    </plurals>
-    <plurals name="today_chapters">
-        <item quantity="one">%1$d\u00A0chapitre</item>
-        <item quantity="many">%1$d\u00A0chapitres</item>
-        <item quantity="other">%1$d\u00A0chapitres</item>
-    </plurals>
-    <string name="today_liters">%1$s\u00A0L</string>
-    <string name="today_centiliters">%1$s\u00A0cL</string>
-    <string name="today_hours">%1$d\u00A0h</string>
-    <string name="today_hours_minutes">%1$d\u00A0h\u00A0%2$02d</string>
-    <string name="today_minutes">%1$d\u00A0min</string>
+    <string name="today_count">%1$,d</string>
     <string name="today_screen_time">%1$s %2$d\u00A0/\u00A0%3$d\u00A0min</string>
     <string name="today_screen_time_limit">%1$s\u00A0: %2$d\u00A0min au plus</string>
     <string name="today_bedtime">%1$s, visé %2$s</string>
@@ -61,6 +47,8 @@
     <string name="today_action_glass">+1\u00A0verre</string>
     <string name="today_action_chapter">+1\u00A0chapitre</string>
     <string name="today_action_session">Séance\u00A0faite</string>
+
+    <string name="today_action_access">Réglages</string>
 
     <!-- Coffre -->
     <string name="today_chest_title">Un coffre t\'attend</string>

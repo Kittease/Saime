@@ -23,6 +23,7 @@ import fr.saime.app.ui.components.ButtonStyle
 import fr.saime.app.ui.components.GoalIcon
 import fr.saime.app.ui.components.SaimeButton
 import fr.saime.app.ui.components.SaimeCard
+import fr.saime.app.ui.goal.common.duration
 import fr.saime.app.ui.theme.Dimens
 import fr.saime.app.ui.theme.PillShape
 import fr.saime.app.ui.theme.SaimeTheme

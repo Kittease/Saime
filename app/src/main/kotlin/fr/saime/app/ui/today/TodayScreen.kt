@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -55,6 +56,7 @@ import fr.saime.domain.engine.day.QuickAction
 import fr.saime.domain.engine.mascot.MascotSituation
 import fr.saime.domain.engine.mascot.MascotState
 import fr.saime.domain.model.DaySummary
+import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.GoalProgress
 import fr.saime.domain.usecase.RefreshResult
 import java.time.LocalDate
@@ -78,19 +80,24 @@ internal class TodayGestures(
     val closeChest: (LocalDate) -> Unit,
     val acceptSuggestion: (String) -> Unit,
     val dismissSuggestion: (String) -> Unit,
+    val restoreUsageAccess: () -> Unit,
 )
 
 @Composable
-private fun TodayViewModel.gestures(navigator: AppNavigator): TodayGestures = remember(this, navigator) {
-    TodayGestures(
-        refresh = ::refresh,
-        open = navigator::open,
-        quickAction = ::onQuickAction,
-        openChest = ::openChest,
-        closeChest = ::closeChest,
-        acceptSuggestion = ::acceptSuggestion,
-        dismissSuggestion = ::dismissSuggestion,
-    )
+private fun TodayViewModel.gestures(navigator: AppNavigator): TodayGestures {
+    val context = LocalContext.current
+    return remember(this, navigator, context) {
+        TodayGestures(
+            refresh = ::refresh,
+            open = navigator::open,
+            quickAction = ::onQuickAction,
+            openChest = ::openChest,
+            closeChest = ::closeChest,
+            acceptSuggestion = ::acceptSuggestion,
+            dismissSuggestion = ::dismissSuggestion,
+            restoreUsageAccess = { context.startActivity(usageAccessSettings()) },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -167,6 +174,8 @@ private fun LazyItemScope.GoalItem(progress: GoalProgress, state: TodayUiState, 
         onOpen = { gestures.open(Route.Goal(progress.goal)) },
         onQuickAction = gestures.quickAction,
         modifier = Modifier.animatedIn(this),
+        onRestoreAccess = gestures.restoreUsageAccess
+            .takeIf { progress.goal == GoalId.SCREEN_TIME && state.usageAccessLost },
     )
 }
 

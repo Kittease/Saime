@@ -37,12 +37,13 @@ class GoalTextsTest {
 
     @Test
     fun `les valeurs mesurees se lisent avec leur cible`() {
-        assertEquals("6 200 / 10 000", text(GoalId.STEPS, 6_200.0))
+        assertEquals("6 200 / 10 000 pas", text(GoalId.STEPS, 6_200.0))
         assertEquals("Instagram 9 / 15 min", text(GoalId.SCREEN_TIME, 9.0))
+        assertEquals("Instagram 9 / 15 min", text(GoalId.SCREEN_TIME, 9.9))
         assertEquals("0 / 1 chapitre", text(GoalId.READING))
         assertEquals("7 h 05 / 7 h 30", text(GoalId.SLEEP_DURATION, 425.0))
-        assertEquals("22 h 50, visé 23 h", text(GoalId.BEDTIME, 650.0))
-        assertEquals("0 h 30, visé 23 h", text(GoalId.BEDTIME, 750.0))
+        assertEquals("22 h 50, visé 23 h 00", text(GoalId.BEDTIME, 650.0))
+        assertEquals("0 h 30, visé 23 h 00", text(GoalId.BEDTIME, 750.0))
     }
 
     @Test
@@ -59,7 +60,7 @@ class GoalTextsTest {
         assertEquals("Objectif : 10 000 pas", text(GoalId.STEPS))
         assertEquals("Instagram : 15 min au plus", text(GoalId.SCREEN_TIME))
         assertEquals("Objectif : 7 h 30", text(GoalId.SLEEP_DURATION))
-        assertEquals("Visé : 23 h", text(GoalId.BEDTIME))
+        assertEquals("Visé : 23 h 00", text(GoalId.BEDTIME))
     }
 
     @Test

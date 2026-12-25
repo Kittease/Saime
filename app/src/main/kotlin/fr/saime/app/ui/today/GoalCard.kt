@@ -44,7 +44,12 @@ import fr.saime.domain.model.GoalProgress
 import fr.saime.domain.model.GoalStatus
 import fr.saime.domain.model.Settings
 
-/** Un objectif du jour : anneau, valeur et cible, état, série, action rapide. Un tap ouvre son détail. */
+/**
+ * Un objectif du jour : anneau, valeur et cible, état, série, action rapide. Un tap ouvre son détail.
+ *
+ * [onRestoreAccess] : fourni si la mesure est arrêtée, faute d'autorisation. La dernière valeur compte encore, mais la
+ * carte le dit au lieu de rassurer.
+ */
 @Composable
 internal fun GoalCard(
     progress: GoalProgress,
@@ -53,6 +58,7 @@ internal fun GoalCard(
     onOpen: () -> Unit,
     onQuickAction: (QuickAction) -> Unit,
     modifier: Modifier = Modifier,
+    onRestoreAccess: (() -> Unit)? = null,
 ) {
     SaimeCard(modifier.fillMaxWidth(), onClick = onOpen) {
         Row(
@@ -67,13 +73,16 @@ internal fun GoalCard(
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                GoalText(progress, streak, settings, Modifier.weight(1f))
+                GoalText(progress, streak, settings, accessLost = onRestoreAccess != null, Modifier.weight(1f))
                 progress.quickAction?.let { action ->
                     SaimeButton(
                         text = stringResource(action.label),
                         onClick = { onQuickAction(action) },
                         style = if (progress.isAchieved) ButtonStyle.SECONDARY else ButtonStyle.PRIMARY,
                     )
+                }
+                onRestoreAccess?.let {
+                    SaimeButton(stringResource(R.string.today_action_access), it, style = ButtonStyle.SECONDARY)
                 }
             }
         }
@@ -109,7 +118,13 @@ private fun GoalRing(progress: GoalProgress) {
 }
 
 @Composable
-private fun GoalText(progress: GoalProgress, streak: GoalStreak?, settings: Settings, modifier: Modifier) {
+private fun GoalText(
+    progress: GoalProgress,
+    streak: GoalStreak?,
+    settings: Settings,
+    accessLost: Boolean,
+    modifier: Modifier,
+) {
     val colors = SaimeTheme.colors
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Text(
@@ -132,13 +147,18 @@ private fun GoalText(progress: GoalProgress, streak: GoalStreak?, settings: Sett
             )
         }
         val hasStreak = streak != null && streak.best > 0
-        if (progress.status != GoalStatus.PENDING || hasStreak) {
+        if (progress.status != GoalStatus.PENDING || accessLost || hasStreak) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(Spacing.xs),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                StatusChip(progress)
+                // Une limite déjà dépassée le reste, accès ou non.
+                if (accessLost && progress.status != GoalStatus.MISSED) {
+                    SaimeChip(stringResource(R.string.today_status_no_access), tone = ChipTone.CORAL)
+                } else {
+                    StatusChip(progress)
+                }
                 if (streak != null) GoalStreakLabel(streak)
             }
         }

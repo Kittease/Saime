@@ -61,12 +61,14 @@ class TodayContentTest {
     private val opened = mutableListOf<Route>()
     private val actions = mutableListOf<QuickAction>()
 
+    private var restored = 0
+
     private fun show() = compose.setContent {
         SaimeTheme(reducedMotion = true) {
             TodayContent(
                 state,
                 refreshing = false,
-                TodayGestures({}, { opened += it }, { actions += it }, {}, {}, {}, {}),
+                TodayGestures({}, { opened += it }, { actions += it }, {}, {}, {}, {}, { restored++ }),
             )
         }
     }
@@ -80,6 +82,17 @@ class TodayContentTest {
         assertEquals(emptyList(), opened)
         compose.onNodeWithText("Lecture").performClick()
         assertEquals(listOf<Route>(Route.Goal(GoalId.READING)), opened)
+    }
+
+    @Test
+    fun `sans acces aux statistiques, la carte du temps d'ecran le dit et mene aux reglages`() {
+        state = read().copy(usageAccessLost = true)
+        show()
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Temps d'écran"))
+        compose.onNodeWithText("Accès à rétablir").assertIsDisplayed()
+        compose.onNodeWithText("Réglages").performClick()
+        assertEquals(1, restored)
+        assertEquals(emptyList(), opened)
     }
 
     @Test
