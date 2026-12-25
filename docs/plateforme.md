@@ -225,6 +225,8 @@ Réglages à poser et comment les refaire à la main : [hyperos.md](hyperos.md).
 - **La première demande d'épinglage** ouvre « Ajouter des raccourcis sur l'Écran d'accueil » (application Sécurité,
   opération MIUI 10017), qui refuse seule après quelques secondes. Le refus est mémorisé : les demandes suivantes
   n'affichent plus rien, alors que `requestPinAppWidget` renvoie toujours vrai [T].
+- Pour les lecteurs d'écran, le lanceur HyperOS répète la description d'un `Box` (« Ajouter un verre de 25 cL », deux
+  fois), mais pas celle d'un texte ou d'une image : `described`, à poser sur le contenu du bouton [T].
 - Un widget 2×1 mesure 144 × 77 dp à l'écran ; un 4×1, 4×2 ou 4×3, 324 × 77, 168 ou 260 dp. `LocalSize` annonce un peu
   plus : 332 × 79, 172 ou 266 dp [T].
 - Installer un build qui ne déclare pas un widget supprime ceux qui sont posés ; le lanceur en garde une image inerte, à

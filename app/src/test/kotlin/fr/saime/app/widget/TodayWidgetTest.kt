@@ -93,6 +93,19 @@ class TodayWidgetTest {
     }
 
     @Test
+    fun `boutons et anneaux se décrivent une seule fois, sur un texte ou une image`() = runTest {
+        tap(QuickAction.COMPLETE_SESSION)
+        for (height in listOf(77, 168, 260)) {
+            val leaves = view(height).all().filter { it !is ViewGroup }.mapNotNull { it.contentDescription?.toString() }
+            assertEquals(leaves.distinct(), leaves, "$height")
+            assertEquals(7, leaves.count { "\u00A0: " in it }, "$height")
+            assertContains(leaves, "Ajouter un chapitre", "$height")
+            // Séance faite : le texte suffit, sauf sans lui.
+            assertEquals(height == 77, "Séance" in leaves, "$height")
+        }
+    }
+
+    @Test
     fun `en 4x3, le compte est en toutes lettres`() = runTest {
         val view = view(height = 260)
         assertContains(view.texts(), "0/7 objectifs")

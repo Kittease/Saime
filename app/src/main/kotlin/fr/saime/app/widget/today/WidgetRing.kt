@@ -18,8 +18,6 @@ import androidx.glance.LocalContext
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.size
-import androidx.glance.semantics.contentDescription
-import androidx.glance.semantics.semantics
 import androidx.glance.unit.ColorProvider
 import fr.saime.app.R
 import fr.saime.app.ui.goal.common.missedLabel
@@ -42,14 +40,15 @@ internal fun WidgetRing(progress: GoalProgress, diameter: Dp, accessLost: Boolea
     val color = if (progress.status == GoalStatus.MISSED) WidgetColors.textMuted else ColorProvider(visuals.color)
     val description = resources.ringDescription(progress, accessLost)
     Box(
-        modifier = GlanceModifier.size(diameter).semantics { contentDescription = description },
+        modifier = GlanceModifier.size(diameter),
         contentAlignment = Alignment.Center,
     ) {
         RingImage(fill = 1f, sizePx, diameter, WidgetColors.outline)
         if (progress.ringFill > 0f) RingImage(progress.ringFill, sizePx, diameter, color)
         Image(
             provider = ImageProvider(if (accessLost) R.drawable.ic_widget_alert else visuals.icon),
-            contentDescription = null,
+            // Pas sur l'anneau entier : le lanceur de HyperOS la répéterait.
+            contentDescription = description,
             modifier = GlanceModifier.size(diameter * ICON_SHARE),
             colorFilter = ColorFilter.tint(if (accessLost) WidgetColors.coral else color),
         )

@@ -76,11 +76,16 @@ class WaterWidgetTest {
     @Before
     fun inject() = hilt.inject()
 
-    private suspend fun shown(): List<String> =
-        widget.compose(context, size = DpSize(144.dp, 77.dp)).apply(context, FrameLayout(context)).texts()
+    private suspend fun view(): View =
+        widget.compose(context, size = DpSize(144.dp, 77.dp)).apply(context, FrameLayout(context))
+
+    private suspend fun shown(): List<String> = view().texts()
+
+    private fun View.described(): List<View> = listOfNotNull(takeIf { it.contentDescription != null }) +
+        if (this is ViewGroup) (0 until childCount).flatMap { getChildAt(it).described() } else emptyList()
 
     private fun View.texts(): List<String> = when (this) {
-        is TextView -> listOf(text.toString())
+        is TextView -> listOf(text.toString().replace('\u00A0', ' '))
         is ViewGroup -> (0 until childCount).flatMap { getChildAt(it).texts() }
         else -> emptyList()
     }
@@ -121,13 +126,26 @@ class WaterWidgetTest {
     @Test
     fun `il montre l'eau du jour, puis que la cible est atteinte`() = runTest {
         repeat(5) { water.addGlass() }
-        assertEquals(listOf("Eau", "1,25 / 2 L", "+25 cL"), shown())
+        assertEquals(listOf("Eau", "1,25 L / 2 L", "+25 cL"), shown())
 
         repeat(3) { water.addGlass() }
-        assertEquals(listOf("Atteint", "2 / 2 L", "+25 cL"), shown())
+        assertEquals(listOf("Atteint", "2 L / 2 L", "+25 cL"), shown())
 
         water.addGlass()
-        assertEquals(listOf("Atteint", "2,25 / 2 L", "+25 cL"), shown())
+        assertEquals(listOf("Atteint", "2,25 L / 2 L", "+25 cL"), shown())
+    }
+
+    @Test
+    fun `sous un litre, l'eau s'écrit comme dans l'application`() = runTest {
+        repeat(3) { water.addGlass() }
+        assertContains(shown(), "75 cL / 2 L")
+    }
+
+    @Test
+    fun `la description du bouton est sur son texte, jamais sur un conteneur`() = runTest {
+        val described = view().described()
+        assertEquals(listOf("Ajouter un verre de 25 cL"), described.map { it.contentDescription.toString().replace('\u00A0', ' ') })
+        assertEquals("+25 cL", (described.single() as TextView).text.toString().replace('\u00A0', ' '))
     }
 
     @Test
@@ -148,7 +166,7 @@ class WaterWidgetTest {
         val callback: ActionCallback = AddGlass()
         callback.onAction(context, GlanceAppWidgetManager(context).getGlanceIdBy(1), actionParametersOf())
 
-        assertContains(shown(), "0,25 / 2 L")
+        assertContains(shown(), "25 cL / 2 L")
         assertNotNull(player.get().lastOpenedAt)
     }
 

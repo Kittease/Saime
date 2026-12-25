@@ -59,6 +59,7 @@ import fr.saime.app.widget.WidgetButton
 import fr.saime.app.widget.WidgetCard
 import fr.saime.app.widget.WidgetColors
 import fr.saime.app.widget.WidgetSource
+import fr.saime.app.widget.described
 import fr.saime.app.widget.widgetText
 import fr.saime.domain.engine.day.DayStage
 import fr.saime.domain.engine.day.QuickAction
@@ -299,16 +300,22 @@ private fun GoalButton(progress: GoalProgress, settings: Settings, modifier: Gla
         return
     }
     val onClick = actionRunCallback<RunQuickAction>(actionParametersOf(RunQuickAction.Action to action.name))
-    WidgetButton(context.resources.description(action, settings), onClick, modifier) {
-        if (compact) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (action != QuickAction.COMPLETE_SESSION) {
-                    Text(context.getString(R.string.widget_today_plus), style = widgetText(WidgetColors.onAccent, 14))
-                }
-                Icon(progress.goal.visuals.icon, Dimens.iconSmall, WidgetColors.onAccent)
+    val description = context.resources.description(action, settings)
+    if (!compact) {
+        WidgetButton(context.resources.label(action, settings), description, onClick, modifier, textSize = 13)
+        return
+    }
+    WidgetButton(onClick, modifier) {
+        val session = action == QuickAction.COMPLETE_SESSION
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (!session) {
+                Text(
+                    text = context.getString(R.string.widget_today_plus),
+                    modifier = GlanceModifier.described(description),
+                    style = widgetText(WidgetColors.onAccent, 14),
+                )
             }
-        } else {
-            Text(context.resources.label(action, settings), maxLines = 1, style = widgetText(WidgetColors.onAccent, 13))
+            Icon(progress.goal.visuals.icon, Dimens.iconSmall, WidgetColors.onAccent, description.takeIf { session })
         }
     }
 }
@@ -316,13 +323,13 @@ private fun GoalButton(progress: GoalProgress, settings: Settings, modifier: Gla
 @Composable
 private fun Done(text: String, modifier: GlanceModifier, compact: Boolean) {
     // Alignée sur la face des boutons voisins, qui ont une tranche dessous.
-    Box(modifier.padding(bottom = Dimens.edge).semantics { contentDescription = text }) {
+    Box(modifier.padding(bottom = Dimens.edge)) {
         Row(
             modifier = GlanceModifier.fillMaxSize().background(WidgetColors.outline).cornerRadius(Dimens.buttonCorner),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(R.drawable.ic_widget_check, Dimens.iconSmall, WidgetColors.sprout)
+            Icon(R.drawable.ic_widget_check, Dimens.iconSmall, WidgetColors.sprout, text.takeIf { compact })
             if (!compact) {
                 Spacer(GlanceModifier.width(Spacing.xs))
                 Text(text, maxLines = 1, style = widgetText(WidgetColors.text, 13))
@@ -332,10 +339,10 @@ private fun Done(text: String, modifier: GlanceModifier, compact: Boolean) {
 }
 
 @Composable
-private fun Icon(icon: Int, size: Dp, color: ColorProvider) {
+private fun Icon(icon: Int, size: Dp, color: ColorProvider, description: String? = null) {
     Image(
         provider = ImageProvider(icon),
-        contentDescription = null,
+        contentDescription = description,
         modifier = GlanceModifier.size(size),
         colorFilter = ColorFilter.tint(color),
     )

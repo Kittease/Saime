@@ -1,7 +1,6 @@
 package fr.saime.app.widget.water
 
 import android.content.Context
-import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.glance.ColorFilter
@@ -37,6 +36,7 @@ import fr.saime.app.ui.goal.common.volume
 import fr.saime.app.ui.nav.AppLinks
 import fr.saime.app.ui.theme.Spacing
 import fr.saime.app.ui.theme.visuals
+import fr.saime.app.ui.today.goalAmount
 import fr.saime.app.widget.SaimeWidget
 import fr.saime.app.widget.WidgetButton
 import fr.saime.app.widget.WidgetCard
@@ -50,7 +50,6 @@ import fr.saime.domain.model.GoalStatus
 import fr.saime.domain.model.Settings
 import fr.saime.domain.usecase.RefreshResult
 import fr.saime.domain.usecase.WaterActions
-import java.text.NumberFormat
 import javax.inject.Inject
 
 /** L'eau du jour et un verre de plus en un tap (conception §8). Un tap ailleurs ouvre le détail de l'objectif. */
@@ -61,7 +60,7 @@ class WaterWidget @Inject constructor(source: WidgetSource) : SaimeWidget(source
     @Composable
     override fun Content(day: RefreshResult?, settings: Settings) {
         if (GoalId.WATER in settings.enabledGoals) {
-            WaterContent(day?.today?.goals?.find { it.goal == GoalId.WATER }, settings.glassSizeMl)
+            WaterContent(day?.today?.goals?.find { it.goal == GoalId.WATER }, settings)
         } else {
             WaterDisabled()
         }
@@ -69,17 +68,18 @@ class WaterWidget @Inject constructor(source: WidgetSource) : SaimeWidget(source
 }
 
 @Composable
-private fun WaterContent(water: GoalProgress?, glassMl: Int) {
+private fun WaterContent(water: GoalProgress?, settings: Settings) {
     val context = LocalContext.current
     val resources = context.resources
     WidgetCard(onClick = actionStartActivity(AppLinks.intent(context, AppLinks.goal(GoalId.WATER)))) {
         Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             Column(GlanceModifier.width(GaugeWidth)) {
                 Caption(reached = water?.status == GoalStatus.MET)
+                val amount = water?.let { resources.goalAmount(it, settings) } ?: resources.getString(R.string.goal_no_value)
                 Text(
-                    text = water?.let(resources::litres) ?: resources.getString(R.string.goal_no_value),
+                    text = amount,
                     maxLines = 1,
-                    style = widgetText(WidgetColors.text, 14),
+                    style = widgetText(WidgetColors.text, if (amount.length > LONG_AMOUNT) 11 else 13),
                 )
                 Spacer(GlanceModifier.height(Spacing.xs))
                 WidgetGauge(
@@ -89,7 +89,7 @@ private fun WaterContent(water: GoalProgress?, glassMl: Int) {
                 )
             }
             Spacer(GlanceModifier.width(Spacing.sm))
-            val glass = resources.volume(glassMl.toDouble())
+            val glass = resources.volume(settings.glassSizeMl.toDouble())
             WidgetButton(
                 text = resources.getString(R.string.widget_water_add, glass),
                 description = resources.getString(R.string.widget_water_add_description, glass),
@@ -130,20 +130,11 @@ private fun Caption(reached: Boolean) {
 
 private val WaterColor = ColorProvider(GoalId.WATER.visuals.color)
 
-/** Assez pour « 1,25 / 2,25 L » ; le bouton prend tout le reste. */
+/** Assez pour « 1,25 L / 2 L » ; le bouton prend tout le reste. */
 private val GaugeWidth = 66.dp
 
-/** « 1,25 / 2 L ». */
-private fun Resources.litres(water: GoalProgress): String {
-    val format = NumberFormat.getNumberInstance(configuration.locales[0]).apply { maximumFractionDigits = 2 }
-    return getString(
-        R.string.widget_water_progress,
-        format.format(water.value / ML_PER_LITRE),
-        format.format(water.target / ML_PER_LITRE),
-    )
-}
-
-private const val ML_PER_LITRE = 1_000
+/** Au-delà, comme « 1,25 L / 2,25 L », le texte ne tient dans [GaugeWidth] qu'en plus petit. */
+private const val LONG_AMOUNT = 12
 
 @AndroidEntryPoint
 class WaterWidgetReceiver : GlanceAppWidgetReceiver() {

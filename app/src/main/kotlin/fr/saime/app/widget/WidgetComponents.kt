@@ -45,18 +45,31 @@ fun WidgetCard(onClick: Action, content: @Composable () -> Unit) {
     )
 }
 
+/** Ce qu'un lecteur d'écran dit à la place. Sur un texte ou une image seulement : HyperOS répète celle d'un `Box`. */
+fun GlanceModifier.described(description: String): GlanceModifier = semantics { contentDescription = description }
+
 /** Le bouton principal de l'application, avec sa tranche ; un widget ne peut pas l'écraser à l'appui. */
 @Composable
-fun WidgetButton(text: String, description: String, onClick: Action, modifier: GlanceModifier = GlanceModifier) {
-    WidgetButton(description, onClick, modifier) {
-        Text(text, maxLines = 1, style = widgetText(WidgetColors.onAccent, 14))
+fun WidgetButton(
+    text: String,
+    description: String,
+    onClick: Action,
+    modifier: GlanceModifier = GlanceModifier,
+    textSize: Int = 14,
+) {
+    WidgetButton(onClick, modifier) {
+        Text(
+            text = text,
+            modifier = GlanceModifier.described(description),
+            maxLines = 1,
+            style = widgetText(WidgetColors.onAccent, textSize),
+        )
     }
 }
 
-/** Le même, avec un contenu libre, à dessiner en [WidgetColors.onAccent]. */
+/** Le même, avec un contenu libre, à dessiner en [WidgetColors.onAccent] ; à lui de se décrire ([described]). */
 @Composable
 fun WidgetButton(
-    description: String,
     onClick: Action,
     modifier: GlanceModifier = GlanceModifier,
     content: @Composable () -> Unit,
@@ -66,7 +79,6 @@ fun WidgetButton(
             .background(WidgetColors.sproutDeep)
             .cornerRadius(Dimens.buttonCorner)
             .clickable(onClick, rippleOverride = R.drawable.widget_button_ripple)
-            .semantics { contentDescription = description }
             .padding(bottom = Dimens.edge),
     ) {
         Box(
