@@ -22,6 +22,7 @@ import fr.saime.app.data.db.SuggestionDao
 import fr.saime.app.data.settings.DataStoreSettingsRepository
 import fr.saime.app.data.settings.PlayerCounters
 import fr.saime.app.data.settings.jsonDataStore
+import fr.saime.domain.engine.mascot.SpokenLines
 import fr.saime.domain.model.Settings
 import fr.saime.domain.repo.DayRepository
 import fr.saime.domain.repo.EntryRepository
@@ -78,5 +79,11 @@ abstract class DataModule {
         @Singleton
         fun playerCountersStore(@ApplicationContext context: Context): DataStore<PlayerCounters?> =
             jsonDataStore(context.dataStoreFile("player.json"), PlayerCounters.serializer(), ::PlayerCounters)
+
+        /** Confort d'affichage, pas une donnée de l'utilisateur : ni dans Room, ni dans l'export. */
+        @Provides
+        @Singleton
+        fun spokenLinesStore(@ApplicationContext context: Context): DataStore<SpokenLines?> =
+            jsonDataStore(context.dataStoreFile("mascot.json"), SpokenLines.serializer(), ::SpokenLines)
     }
 }

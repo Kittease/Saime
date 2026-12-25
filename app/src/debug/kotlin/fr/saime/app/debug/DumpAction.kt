@@ -2,6 +2,8 @@ package fr.saime.app.debug
 
 import android.os.Bundle
 import fr.saime.app.sync.TodayStateHolder
+import fr.saime.app.ui.mascot.MascotVoice
+import fr.saime.domain.engine.mascot.MascotLine
 import fr.saime.domain.model.DaySummary
 import fr.saime.domain.repo.DayRepository
 import fr.saime.domain.repo.SettingsRepository
@@ -9,6 +11,7 @@ import fr.saime.domain.usecase.RefreshDay
 import fr.saime.domain.usecase.RefreshResult
 import javax.inject.Inject
 import javax.inject.Provider
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.add
@@ -24,12 +27,14 @@ class DumpAction @Inject constructor(
     private val days: DayRepository,
     private val holder: TodayStateHolder,
     private val refreshDay: RefreshDay,
+    private val mascotVoice: MascotVoice,
     private val sections: Map<String, @JvmSuppressWildcards Provider<DumpSection>>,
 ) : DebugAction {
     override suspend fun run(extras: Bundle): String {
         val state = holder.state.value ?: refreshDay()
         val settings = settings.get()
         val yesterday = days.getDay(state.today.date.minusDays(1))
+        val line = mascotVoice.line.first()
         val contributed = sections.mapValues { (_, section) -> section.get().read() }
         return buildJsonObject {
             put("now", clock.localTime().toString())
@@ -39,7 +44,7 @@ class DumpAction @Inject constructor(
             putJsonObject("today") { day(state.today, state) }
             if (yesterday != null) putJsonObject("yesterday") { day(yesterday, state) }
             streak(state)
-            progress(state)
+            progress(state, line)
             contributed.forEach { (name, json) -> put(name, json) }
         }.toString()
     }
@@ -87,7 +92,7 @@ private fun outcomes(state: RefreshResult): JsonObject = buildJsonObject {
     state.streak.days.dropLast(1).takeLast(30).forEach { put(it.date.toString(), it.outcome.name) }
 }
 
-private fun JsonObjectBuilder.progress(state: RefreshResult) {
+private fun JsonObjectBuilder.progress(state: RefreshResult, line: MascotLine?) {
     putJsonObject("xp") {
         put("total", state.totalXp)
         put("level", state.level.level)
@@ -97,7 +102,7 @@ private fun JsonObjectBuilder.progress(state: RefreshResult) {
     putJsonObject("mascot") {
         put("mood", state.mascot.mood.name)
         put("situation", state.mascot.situation.name)
-        put("line", state.mascot.line.text)
+        put("line", line?.text)
     }
     putJsonObject("sport") {
         put("position", state.player.sportPosition)

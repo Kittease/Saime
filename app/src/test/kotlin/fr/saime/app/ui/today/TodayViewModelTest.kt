@@ -1,14 +1,18 @@
 package fr.saime.app.ui.today
 
+import android.util.Log
+import androidx.datastore.core.DataStore
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import fr.saime.app.data.health.SleepSource
 import fr.saime.app.data.usage.UsageSource
 import fr.saime.app.sync.DaySync
 import fr.saime.app.sync.TodayStateHolder
+import fr.saime.app.ui.mascot.MascotVoice
 import fr.saime.app.ui.settings.goals.GoalsEditor
 import fr.saime.domain.engine.day.DayStage
 import fr.saime.domain.engine.day.QuickAction
+import fr.saime.domain.engine.mascot.SpokenLines
 import fr.saime.domain.engine.recap.WeeklyPlans
 import fr.saime.domain.model.Chest
 import fr.saime.domain.model.ChosenPlan
@@ -32,7 +36,10 @@ import fr.saime.domain.usecase.RewardActions
 import fr.saime.domain.usecase.SportActions
 import fr.saime.domain.usecase.UserGesture
 import fr.saime.domain.usecase.WaterActions
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import java.time.LocalDate
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -42,6 +49,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -89,13 +97,24 @@ class TodayViewModelTest {
         daySync = DaySync(refreshDay),
         usageAccess = mockk(),
         goalsEditor = GoalsEditor(GoalSettingsActions(clock, settings, refreshDay, gesture)),
-    )
+        mascotVoice = MascotVoice(spokenLines),
+    ).also { it.onShown() }
+
+    /** Ce que l'application garde d'un lancement à l'autre. */
+    private val spokenLines = object : DataStore<SpokenLines?> {
+        override val data = MutableStateFlow<SpokenLines?>(null)
+        override suspend fun updateData(transform: suspend (t: SpokenLines?) -> SpokenLines?): SpokenLines? =
+            transform(data.value).also { data.value = it }
+    }
 
     @BeforeTest
     fun setMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
     @AfterTest
-    fun resetMain() = Dispatchers.resetMain()
+    fun resetMain() {
+        Dispatchers.resetMain()
+        unmockkStatic(Log::class)
+    }
 
     private suspend fun ReceiveTurbine<TodayUiState?>.awaitState(matches: (TodayUiState) -> Boolean): TodayUiState {
         while (true) awaitItem()?.takeIf(matches)?.let { return it }
@@ -214,5 +233,90 @@ class TodayViewModelTest {
             assertNull(awaitState { it.day.today.date == clock.today() }.plan)
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    private val TodayViewModel.line get() = checkNotNull(uiState.value).line
+
+    @Test
+    fun `une nouvelle replique a chaque retour sur l'ecran, aucune ne revient`() = runTest {
+        refreshDay()
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            awaitState { true }
+            val seen = List(10) {
+                viewModel.line.also {
+                    viewModel.onHidden()
+                    viewModel.onShown()
+                }
+            }
+            assertEquals(10, seen.map { it.id }.toSet().size)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `la replique ne bouge pas tant qu'on regarde l'ecran, meme si la journee se met a jour`() = runTest {
+        refreshDay()
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            awaitState { true }
+            val line = viewModel.line
+            clock.set("2026-12-25T10:40")
+            repeat(3) { viewModel.onQuickAction(QuickAction.ADD_GLASS) }
+            awaitState { it.value(GoalId.WATER) == 750.0 }
+            assertEquals(line, viewModel.line)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `une nouvelle situation change la replique a l'ecran`() = runTest {
+        refreshDay()
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            assertTrue(awaitState { true }.line.id.startsWith("morning_"))
+            clock.set("2026-12-25T12:00")
+            refreshDay()
+            awaitState { it.line.id.startsWith("slow_start_") }
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `cachee, la mascotte ne depense aucune replique`() = runTest {
+        refreshDay()
+        val viewModel = viewModel()
+        val before = spokenLines.data.value
+        viewModel.onHidden()
+        clock.set("2026-12-25T12:00")
+        refreshDay()
+        assertEquals(before, spokenLines.data.value)
+    }
+
+    @Test
+    fun `tirer pour rafraichir donne une nouvelle replique, une seule`() = runTest {
+        mockkStatic(Log::class)
+        every { Log.i(any(), any()) } returns 0
+        refreshDay()
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            val line = awaitState { true }.line
+            clock.set("2026-12-25T12:00")
+            viewModel.refresh()
+            awaitState { it.line.id != line.id }
+            assertEquals(2, spokenLines.data.value!!.turns.values.sumOf { it.said.size })
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `application relancee, le tour continue`() = runTest {
+        refreshDay()
+        val seen = List(8) {
+            val viewModel = viewModel()
+            viewModel.uiState.test { awaitState { true }; cancelAndIgnoreRemainingEvents() }
+            viewModel.line.id
+        }
+        assertEquals(8, seen.toSet().size)
     }
 }

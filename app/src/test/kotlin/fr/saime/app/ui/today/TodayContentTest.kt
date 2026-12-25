@@ -17,6 +17,7 @@ import fr.saime.app.ui.nav.Route
 import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.domain.engine.day.QuickAction
 import fr.saime.domain.engine.day.TodayBoard
+import fr.saime.domain.engine.mascot.MascotLine
 import fr.saime.domain.engine.streak.GoalStreak
 import fr.saime.domain.model.Entry
 import fr.saime.domain.model.EntrySource
@@ -57,7 +58,9 @@ class TodayContentTest {
             )
         }
         val day = refreshDay()
-        TodayUiState(day, TodayBoard.of(day.today, day.player.chests), Settings(), emptyList(), emptyList())
+        TodayUiState(
+            day, MascotLine("test", "Bonjour."), TodayBoard.of(day.today, day.player.chests), Settings(), emptyList(), emptyList(),
+        )
     }
 
     private var state by mutableStateOf(read())

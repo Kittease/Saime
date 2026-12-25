@@ -9,10 +9,12 @@ import fr.saime.app.data.usage.UsageSource
 import fr.saime.app.sync.DaySync
 import fr.saime.app.sync.TodayStateHolder
 import fr.saime.app.sync.goalsWithoutAccess
+import fr.saime.app.ui.mascot.MascotVoice
 import fr.saime.app.ui.settings.goals.GoalsEditor
 import fr.saime.domain.engine.day.QuickAction
 import fr.saime.domain.engine.day.TodayBoard
 import fr.saime.domain.engine.day.oldestEditableDate
+import fr.saime.domain.engine.mascot.MascotLine
 import fr.saime.domain.engine.recap.WeeklyPlan
 import fr.saime.domain.engine.recap.WeeklyPlanEngine
 import fr.saime.domain.engine.settings.GoalsEdit
@@ -47,6 +49,8 @@ import kotlinx.coroutines.launch
 
 data class TodayUiState(
     val day: RefreshResult,
+    /** Ce que dit la mascotte : change à chaque retour sur l'écran, pas pendant qu'on le regarde. */
+    val line: MascotLine,
     val board: TodayBoard,
     /** Pour les libellés seulement : nom des applications suivies, livre en cours, taille du verre. */
     val settings: Settings,
@@ -75,6 +79,7 @@ class TodayViewModel @Inject constructor(
     private val daySync: DaySync,
     private val usageAccess: UsageAccess,
     private val goalsEditor: GoalsEditor,
+    private val mascotVoice: MascotVoice,
 ) : ViewModel() {
 
     private val day = todayState.state.filterNotNull()
@@ -86,11 +91,18 @@ class TodayViewModel @Inject constructor(
 
     private val justOpened = MutableStateFlow(emptySet<LocalDate>())
 
-    /** `null` tant que ce processus n'a pas rafraîchi la journée. */
+    /** `null` tant que ce processus n'a pas rafraîchi la journée et montré l'écran. */
     val uiState: StateFlow<TodayUiState?> =
-        combine(day, settings.settings, pendingSuggestions, justOpened) { day, settings, pending, justOpened ->
+        combine(
+            day,
+            mascotVoice.line.filterNotNull(),
+            settings.settings,
+            pendingSuggestions,
+            justOpened,
+        ) { day, line, settings, pending, justOpened ->
             TodayUiState(
                 day = day,
+                line = line,
                 board = TodayBoard.of(day.today, day.player.chests),
                 settings = settings,
                 suggestions = pending,
@@ -104,6 +116,31 @@ class TodayViewModel @Inject constructor(
     private val _refreshing = MutableStateFlow(false)
     val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
 
+    /** Le passage en cours sur l'écran, numéroté ; `null` quand il est caché. Un geste de rafraîchissement en ouvre un. */
+    private val visit = MutableStateFlow<Int?>(null)
+    private var visits = 0
+
+    init {
+        viewModelScope.launch {
+            var answered: Int? = null
+            combine(day, visit, _refreshing, ::Triple).collect { (day, visit, refreshing) ->
+                // Cachée, elle ne dit rien : une réplique que personne ne lit serait perdue pour ce tour. Pendant un
+                // geste de rafraîchissement, elle attend la fin pour ne changer qu'une fois.
+                if (visit == null || refreshing) return@collect
+                if (visit != answered) mascotVoice.speak(day.mascot) else mascotVoice.follow(day.mascot)
+                answered = visit
+            }
+        }
+    }
+
+    fun onShown() {
+        visit.value = ++visits
+    }
+
+    fun onHidden() {
+        visit.value = null
+    }
+
     fun refresh() {
         if (!_refreshing.compareAndSet(expect = false, update = true)) return
         viewModelScope.launch {
@@ -113,6 +150,7 @@ class TodayViewModel @Inject constructor(
                 daySync.run("geste")
                 shown.join()
             } finally {
+                if (visit.value != null) onShown()
                 _refreshing.value = false
             }
         }

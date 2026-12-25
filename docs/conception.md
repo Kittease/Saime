@@ -205,7 +205,17 @@ rétrécit jamais.
 
 En mode pause, elle se repose : ses répliques ne réclament rien, elle ne fane pas et n'est jamais radieuse.
 
-Elle parle dans une bulle sur l'écran Aujourd'hui et signe les notifications.
+Elle parle dans une bulle sur l'écran Aujourd'hui et signe les notifications. Ses répliques suivent [ton.md](ton.md).
+
+- **Situation.** Elle parle de ce qui compte à cet instant : nuit, pause, matin, démarrage lent, mi-chemin, presque
+  validée, validée, parfaite, série en danger, série perdue hier, coffre à ouvrir, retour gagnant, seuil hors d'atteinte.
+- **Une nouvelle réplique à chaque retour sur l'écran** : ouverture de l'application, retour d'un autre onglet ou d'une
+  autre page, geste de rafraîchissement. Pendant qu'on regarde l'écran, elle ne change que si la situation change ; un
+  objectif gagné met seulement ses chiffres à jour.
+- **Aucune répétition** : toutes les répliques possibles d'une situation passent, dans un ordre mélangé, avant qu'une ne
+  revienne, et jamais deux fois la même de suite. Le tour continue d'un jour à l'autre et après une fermeture.
+- **Des faits** : elle peut citer l'heure, le jour, les pas, l'objectif le plus avancé ou déjà réussi. Une réplique dont
+  la valeur manque n'est pas proposée.
 
 ## 6. Notifications
 

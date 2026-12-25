@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.saime.app.R
 import fr.saime.app.ui.components.DayGauge
@@ -68,6 +69,11 @@ fun TodayScreen(navigator: AppNavigator) {
     val viewModel: TodayViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    // Pas « resumed » : le volet de notifications ou une demande d'autorisation ne sont pas un retour sur l'écran.
+    LifecycleStartEffect(viewModel) {
+        viewModel.onShown()
+        onStopOrDispose { viewModel.onHidden() }
+    }
     // Rien avant le premier rafraîchissement, lancé à l'ouverture : des zéros provisoires seraient trompeurs.
     state?.let { TodayContent(it, refreshing, viewModel.gestures(navigator)) }
 }
@@ -128,7 +134,7 @@ internal fun TodayContent(state: TodayUiState, refreshing: Boolean, gestures: To
                 ),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                item(key = "mascot") { MascotRow(state.day.mascot) }
+                item(key = "mascot") { MascotRow(state.day.mascot, state.line.text) }
                 if (state.day.today.paused) {
                     item(key = "pause") {
                         PauseCard(state.settings.pause?.until, gestures.endPause, Modifier.animatedIn(this))
@@ -252,7 +258,7 @@ private fun TodayHeader(day: RefreshResult, dayValidated: Boolean) {
 }
 
 @Composable
-private fun MascotRow(mascot: MascotState) {
+private fun MascotRow(mascot: MascotState, line: String) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
@@ -260,7 +266,7 @@ private fun MascotRow(mascot: MascotState) {
         Box(if (mascot.situation == MascotSituation.PERFECT) Modifier.perfectHalo() else Modifier) {
             Mascot(mascot.stage, mascot.mood, Modifier.size(Dimens.mascot))
         }
-        MascotBubble(mascot.line.text, Modifier.weight(1f, fill = false))
+        MascotBubble(line, Modifier.weight(1f, fill = false))
     }
 }
 

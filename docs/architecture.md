@@ -233,7 +233,8 @@ cachée. Ils reçoivent l'heure en paramètre.
 | `XpEngine` | journée + contexte (retour gagnant) → XP du jour ; XP total → niveau, stade, XP restant |
 | `ChestEngine` | journée clôturée → coffre gagné ; date + stock de gels plein ou non → contenu du coffre |
 | `BadgeEngine` | journées clôturées + journée en cours + toutes les lectures + état du joueur → badges obtenus, nouveaux badges, progression vers les autres |
-| `MascotEngine` | journée + heure + état de la série + niveau, réglages, coffres → humeur, stade, situation, réplique |
+| `MascotEngine` | journée + heure + état de la série + niveau, réglages, coffres → humeur, stade, situation, valeurs à citer (`LineValues`) |
+| `MascotSpeech` | état de la mascotte + répliques déjà dites (`SpokenLines`) → `next` : réplique suivante ; `update` : réplique à l'écran après une mise à jour. Catalogue : `MascotLines` |
 | `NotificationPlanner` | `PlannerInput` (état du jour, série, heure, journal des notifications, réglages) → `plan` : notification à envoyer maintenant (ou aucune), prochaine échéance ; `compose` : texte et boutons d'un type donné ; `isRelevant` : faux si une notification affichée est à retirer ; `typicalDay` : créneaux d'une journée type |
 | `WeeklyRecapEngine` | date + journées de sa semaine et de la précédente → comparaison par objectif, objectif le plus faible et ses trois plans, meilleur progrès, tendance et phrase de synthèse. `phase` : semaine à venir, en cours ou finie. `DayCount` : `elapsed` est la base affichée (« 1 sur 7 »), `counted` celle des comparaisons |
 | `WeeklyPlanEngine` | bilan + plans choisis + date → `choice` : plans à proposer, plan retenu, choix encore ouvert ou non ; plans choisis + journée → `reminder` : plan à rappeler le lundi |
@@ -266,7 +267,8 @@ Tables Room :
 `entries`, `day_goal_results`, `day_summaries`, `player_events` (gels, bonus d'XP, coffres, badges, avec
 un type et une date), `suggestions`, `notification_log`, `celebrations`. Les réglages, et dans
 `PlayerState` la position du cycle, le nombre de cycles terminés, la dernière ouverture, la dernière
-clôture et les plans choisis dans les bilans, sont dans DataStore, en JSON.
+clôture et les plans choisis dans les bilans, sont dans DataStore, en JSON. Les répliques déjà dites par la mascotte ont
+leur fichier (`mascot.json`), hors de l'export : les perdre ne fait que recommencer le tour.
 
 Une valeur JSON illisible (énumération inconnue…) est ignorée seule, sans perdre le reste ; un fichier de
 réglages corrompu est remplacé par les valeurs par défaut. Les instants sont stockés en nanosecondes et les
@@ -653,7 +655,9 @@ La clé `steps` de `DUMP` liste les mesures de pas d'hier et d'aujourd'hui, avec
 - Mascotte (`ui.mascot`) : `Mascot(stage, mood, modifier)` dans un écran, à qui l'on donne une taille ;
   `MascotBubble(text)` à sa droite ; `MascotBitmapRenderer.render(stage, mood, sizePx)` pour un widget ou une
   notification, avec `mood.description` comme texte alternatif. Ses couleurs sont les mêmes dans les deux
-  thèmes (`MascotPalette`) : une image convient donc à tous les fonds.
+  thèmes (`MascotPalette`) : une image convient donc à tous les fonds. `MascotVoice` garde la réplique affichée : seul
+  `TodayViewModel` la fait parler, à chaque passage sur l'écran. `DUMP` la donne (`mascot.line`), `null` si l'écran n'a pas
+  encore été montré ; `RESET` ne remet pas son tour à zéro.
 - Icône et lancement : le logo (`ic_launcher_foreground`, le même dessin que `docs/logo.svg`) sert à l'icône et à
   l'écran de lancement. Une activité a `Theme.Saime`, dont le fond de fenêtre suit le thème du système ; seule
   `MainActivity` a `Theme.Saime.Launch`, qui garde le logo affiché jusqu'à la lecture des réglages.
