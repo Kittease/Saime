@@ -3,6 +3,7 @@ package fr.saime.app.sync
 import android.content.Context
 import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -18,6 +19,7 @@ class SyncInitializer @Inject constructor(
     @ApplicationContext private val context: Context,
     private val sync: DaySync,
     private val gesture: UserGesture,
+    private val today: TodayStateHolder,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -35,6 +37,7 @@ class SyncInitializer @Inject constructor(
         override fun onStart(owner: LifecycleOwner) {
             val trigger = if (opened) "retour au premier plan" else "ouverture"
             opened = true
+            today.setUpToDate(false)
             scope.launch {
                 try {
                     gesture.noteInteraction()
@@ -42,7 +45,11 @@ class SyncInitializer @Inject constructor(
                     Log.e(DaySync.TAG, "Interaction non enregistrée", e)
                 }
                 sync.run(trigger)
+                // Même en échec : l'état affiché est alors le meilleur que l'on ait.
+                if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) today.setUpToDate(true)
             }
         }
+
+        override fun onStop(owner: LifecycleOwner) = today.setUpToDate(false)
     }
 }
