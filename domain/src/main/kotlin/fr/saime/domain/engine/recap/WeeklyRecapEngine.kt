@@ -58,7 +58,17 @@ object WeeklyRecapEngine {
         )
     }
 
-    private fun mondayOf(date: LocalDate): LocalDate =
+    /** Où en est la semaine qui contient [date]. */
+    fun phase(date: LocalDate, today: LocalDate): WeekPhase {
+        val monday = mondayOf(date)
+        return when {
+            today < monday -> WeekPhase.UPCOMING
+            today <= monday.plusDays(6) -> WeekPhase.IN_PROGRESS
+            else -> WeekPhase.OVER
+        }
+    }
+
+    internal fun mondayOf(date: LocalDate): LocalDate =
         date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
     private class Week(val days: List<DaySummary>) {

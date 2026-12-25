@@ -73,6 +73,7 @@ class RoomPlayerRepository @Inject constructor(
                 .mapNotNull { decodeOrNull(Celebration.serializer(), it.payload) },
             lastOpenedAt = counters.lastOpenedAt,
             lastClosure = counters.lastClosure,
+            weeklyPlans = counters.weeklyPlans,
         )
     }
 
@@ -94,7 +95,8 @@ class RoomPlayerRepository @Inject constructor(
         payload = SaimeJson.encodeToString(Celebration.serializer(), this),
     )
 
-    private fun PlayerState.counters() = PlayerCounters(sportPosition, sportCyclesCompleted, lastOpenedAt, lastClosure)
+    private fun PlayerState.counters() =
+        PlayerCounters(sportPosition, sportCyclesCompleted, lastOpenedAt, lastClosure, weeklyPlans)
 }
 
 /** Une liste de [PlayerState] et la façon dont elle se range dans `player_events`. */

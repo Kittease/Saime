@@ -70,6 +70,7 @@ class SerializationTest {
         pendingCelebrations = celebrations,
         lastOpenedAt = instant,
         lastClosure = DayClosure(day.minusDays(1), settings, SportCheckpoint(1, 4), SportCheckpoint(2, 4)),
+        weeklyPlans = listOf(ChosenPlan(day.minusDays(3), "water_2")),
     )
 
     private inline fun <reified T> roundTrip(value: T): T =

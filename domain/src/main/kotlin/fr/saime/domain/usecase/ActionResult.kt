@@ -13,10 +13,10 @@ sealed interface ActionResult {
 }
 
 enum class Refusal {
-    /** Journée d'avant-hier ou plus ancienne : en lecture seule (conception §2.3). */
+    /** Trop ancien : journée d'avant-hier ou d'avant (conception §2.3), plan d'une semaine déjà passée. */
     DAY_LOCKED,
 
-    /** Journée pas encore commencée. */
+    /** Journée ou semaine pas encore commencée. */
     DAY_IN_FUTURE,
 
     /** Le coffre s'ouvre le lendemain de la journée parfaite. */

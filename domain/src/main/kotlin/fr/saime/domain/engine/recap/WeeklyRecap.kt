@@ -50,6 +50,14 @@ data class GoalRecap(
     val previousAverage: Double?,
 )
 
+enum class WeekPhase {
+    UPCOMING,
+
+    /** Jusqu'au dimanche compris : les chiffres peuvent encore changer. */
+    IN_PROGRESS,
+    OVER,
+}
+
 enum class WeekTrend {
     /** Pas de semaine précédente, ou aucun jour en commun avec elle. */
     NO_COMPARISON,

@@ -10,6 +10,7 @@ import fr.saime.domain.model.BadgeId
 import fr.saime.domain.model.Celebration
 import fr.saime.domain.model.Chest
 import fr.saime.domain.model.ChestReward
+import fr.saime.domain.model.ChosenPlan
 import fr.saime.domain.model.DayClosure
 import fr.saime.domain.model.EarnedBadge
 import fr.saime.domain.model.FreezeEvent
@@ -76,6 +77,7 @@ class RoomPlayerRepositoryTest {
             sportBefore = SportCheckpoint(position = 1, cyclesCompleted = 4),
             sportAfter = SportCheckpoint(position = 2, cyclesCompleted = 4),
         ),
+        weeklyPlans = listOf(ChosenPlan(LocalDate.of(2026, 12, 14), "water_2")),
     )
 
     @Test

@@ -31,6 +31,17 @@ data class PlayerState(
     val lastOpenedAt: Instant? = null,
     /** Dernière journée clôturée ; `null` avant la première clôture. */
     val lastClosure: DayClosure? = null,
+    /** Plans choisis dans les bilans hebdomadaires, du plus ancien au plus récent ; un par semaine au plus. */
+    val weeklyPlans: List<ChosenPlan> = emptyList(),
+)
+
+/** Le plan « si… alors… » choisi dans un bilan hebdomadaire, à suivre la semaine d'après (conception §7). */
+@Serializable
+data class ChosenPlan(
+    /** Le lundi de la semaine du bilan, et non de celle où suivre le plan. */
+    val recapWeek: LocalDate,
+    /** `WeeklyPlan.id`. */
+    val planId: String,
 )
 
 /**
