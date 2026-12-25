@@ -617,8 +617,10 @@ La clé `steps` de `DUMP` liste les mesures de pas d'hier et d'aujourd'hui, avec
   bouton discret.
 - `SaimeTheme.motion` supprime les animations quand le système le demande : toute animation passe par lui.
 - Composants (`ui.components`) : `SaimeButton`, `SaimeCard`, `SaimeChip`, `SectionHeader`, `ProgressRing`,
-  `ProgressBar`, `DayGauge`, `XpBar`, `StreakBadge`, `GoalIcon`. Un nouveau composant public a son aperçu dans
-  la galerie, sinon un test échoue.
+  `ProgressBar`, `DayGauge`, `XpBar`, `StreakBadge`, `GoalIcon`, `BadgeMedal`. Un nouveau composant public a son
+  aperçu dans la galerie, sinon un test échoue.
+- Un badge a son symbole et sa couleur dans `ui.theme` (`BadgeId.icon`, `BadgeId.color`), son nom et sa condition dans
+  `:domain` (`BadgeId.definition`). Page `Badges` de la galerie : les 18 obtenus.
 - Mascotte (`ui.mascot`) : `Mascot(stage, mood, modifier)` dans un écran, à qui l'on donne une taille ;
   `MascotBubble(text)` à sa droite ; `MascotBitmapRenderer.render(stage, mood, sizePx)` pour un widget ou une
   notification, avec `mood.description` comme texte alternatif. Ses couleurs sont les mêmes dans les deux

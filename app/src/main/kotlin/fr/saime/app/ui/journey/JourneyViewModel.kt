@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.saime.app.sync.TodayStateHolder
+import fr.saime.domain.engine.badge.BadgeResult
 import fr.saime.domain.engine.journey.CalendarMonth
 import fr.saime.domain.engine.journey.CommitmentProgress
 import fr.saime.domain.engine.journey.JourneyEngine
@@ -41,6 +42,7 @@ data class JourneyState(
     val calendar: CalendarMonth,
     /** Objectifs actifs, dans l'ordre de [GoalId]. */
     val goalStreaks: List<Pair<GoalId, GoalStreak>>,
+    val badges: BadgeResult,
     /** Semaines terminées, la plus récente d'abord. */
     val recaps: List<WeeklyRecap>,
     /** Nom des applications suivies, par paquet. */
@@ -98,6 +100,7 @@ class JourneyViewModel @Inject constructor(
             commitment = JourneyEngine.commitment(settings.streakCommitmentDays, streak),
             calendar = JourneyEngine.month(month ?: YearMonth.from(today.date), days, today.date),
             goalStreaks = today.goals.map { it.goal to streak.goals.getValue(it.goal) },
+            badges = refresh.badges,
             recaps = recaps,
             appLabels = settings.trackedApps.associate { it.packageName to it.label },
         )

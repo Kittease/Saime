@@ -1,6 +1,5 @@
 package fr.saime.app.ui.celebration
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
@@ -40,14 +39,13 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import fr.saime.app.R
+import fr.saime.app.ui.components.BadgeMedal
 import fr.saime.app.ui.components.GoalIcon
 import fr.saime.app.ui.mascot.Mascot
 import fr.saime.app.ui.theme.PillShape
 import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.app.ui.theme.soft
-import fr.saime.app.ui.theme.visuals
 import fr.saime.domain.engine.xp.XpEngine
-import fr.saime.domain.model.BadgeId
 import fr.saime.domain.model.Celebration
 import fr.saime.domain.model.ChestReward
 import fr.saime.domain.model.GoalId
@@ -99,7 +97,7 @@ internal fun CelebrationVisual(scene: CelebrationScene.Full, onOpenChest: () -> 
                 }
             }
             is Celebration.LevelUp -> GrowingMascot(celebration.level)
-            is Celebration.BadgeEarned -> Medal(celebration.badge)
+            is Celebration.BadgeEarned -> BadgeMedal(celebration.badge, DiscSize, Modifier.arrival())
             is Celebration.StreakMilestone -> StreakFlame(from = celebration.streak, to = celebration.streak)
             is Celebration.FreezeEarned -> Disc(CelebrationPalette.Ice.soft()) {
                 Icon(
@@ -249,26 +247,6 @@ private fun Disc(color: Color, modifier: Modifier = Modifier, content: @Composab
     content = content,
 )
 
-/** Médaille d'un badge. */
-@Composable
-private fun Medal(badge: BadgeId) = Disc(SaimeTheme.colors.sun.soft()) {
-    Box(
-        Modifier
-            .size(DiscSize * MEDAL_CORE)
-            .background(SaimeTheme.colors.sun, PillShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painterResource(badge.icon),
-            contentDescription = null,
-            Modifier.size(DiscIconSize * MEDAL_CORE),
-            tint = SaimeTheme.colors.onAccent,
-        )
-    }
-}
-
-private const val MEDAL_CORE = 0.78f
-
 /** La mascotte radieuse, entourée de tous les objectifs atteints. */
 @Composable
 private fun PerfectMascot(stage: PlantStage, goals: List<GoalId>) {
@@ -312,23 +290,6 @@ internal fun animatedOpening(open: Boolean): Float {
     val value by animateFloatAsState(if (open) 1f else 0f, motion.release(), label = "chest")
     return value
 }
-
-/** Symbole d'un badge. */
-@get:DrawableRes
-internal val BadgeId.icon: Int
-    get() = when (this) {
-        BadgeId.STREAK_3, BadgeId.STREAK_7, BadgeId.STREAK_14, BadgeId.STREAK_30, BadgeId.STREAK_50,
-        BadgeId.STREAK_100, BadgeId.STREAK_365, BadgeId.PHOENIX,
-        -> R.drawable.ic_flame_outer
-        BadgeId.PERFECT_DAY, BadgeId.GOLDEN_WEEK -> R.drawable.ic_celebration_star
-        BadgeId.WELL_HYDRATED -> GoalId.WATER.visuals.icon
-        BadgeId.WALKER -> GoalId.STEPS.visuals.icon
-        BadgeId.READER, BadgeId.BOOKWORM -> GoalId.READING.visuals.icon
-        BadgeId.EARLY_BIRD -> GoalId.BEDTIME.visuals.icon
-        BadgeId.MARMOT -> GoalId.SLEEP_DURATION.visuals.icon
-        BadgeId.DETOX -> GoalId.SCREEN_TIME.visuals.icon
-        BadgeId.ATHLETE -> GoalId.SPORT.visuals.icon
-    }
 
 /** Ce que la plante devient en atteignant ce stade. */
 @get:StringRes

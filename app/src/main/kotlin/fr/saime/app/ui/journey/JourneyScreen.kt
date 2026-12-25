@@ -87,7 +87,7 @@ internal fun JourneyContent(
             item(key = "goals-title") { SectionHeader(stringResource(R.string.journey_goal_streaks)) }
             item(key = "goals") { GoalStreaksCard(state.goalStreaks) }
         }
-        item(key = "badges") { BadgesSection() }
+        item(key = "badges") { BadgesSection(state.badges) }
         item(key = "recaps-title") { SectionHeader(stringResource(R.string.journey_recaps)) }
         if (state.recaps.isEmpty()) {
             item(key = "recaps-empty") {

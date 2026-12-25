@@ -48,6 +48,7 @@ import fr.saime.app.ui.components.SaimeChip
 import fr.saime.app.ui.theme.Dimens
 import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.app.ui.theme.Spacing
+import fr.saime.app.ui.theme.icon
 import fr.saime.domain.engine.badge.definition
 import fr.saime.domain.engine.streak.RepairOffer
 import fr.saime.domain.engine.xp.XpEngine

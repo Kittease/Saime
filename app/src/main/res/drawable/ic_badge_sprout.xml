@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Jeune pousse à deux feuilles, sur sa butte. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="#000000"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,20.5V11" />
+    <path
+        android:strokeColor="#000000"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M6,21h12" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M12,14.5C6.8,14.5 3,11.4 3,6.5C8.4,6.5 12,9.6 12,14.5z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M12,11.5C12,6.4 15.4,3 21,3C21,8.4 17.4,11.5 12,11.5z" />
+</vector>

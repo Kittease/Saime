@@ -66,6 +66,7 @@ val galleryPages = listOf(
     GalleryPage("Puces") { ChipsPage() },
     GalleryPage("Mascotte") { MascotPage() },
     GalleryPage("Humeurs") { MascotGridPage() },
+    GalleryPage("Badges") { BadgesPage() },
     GalleryPage("Détail", fullScreen = true) { GoalDetailPage() },
     GalleryPage("Célébrations", fullScreen = true) { CelebrationPage() },
 )

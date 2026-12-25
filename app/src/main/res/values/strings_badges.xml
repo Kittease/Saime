@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Badges de l'écran Parcours. Noms, conditions et progression viennent du domaine (BadgeDefinition, BadgeProgress). -->
+<resources>
+    <string name="badges_title">Badges</string>
+    <!-- Badges obtenus, sur tous les badges -->
+    <string name="badges_count">%1$d sur %2$d</string>
+    <!-- Lus par TalkBack -->
+    <string name="badges_state_earned">Obtenu</string>
+    <string name="badges_state_locked">À obtenir</string>
+    <!-- « Obtenu le 24 décembre 2026 » -->
+    <string name="badges_earned_on">Obtenu le %1$s %2$d</string>
+</resources>
