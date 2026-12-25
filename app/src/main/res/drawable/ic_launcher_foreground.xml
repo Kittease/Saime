@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pousse provisoire : une tige et deux feuilles, dans la zone sûre de l'icône adaptative. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#3FA34D"
+        android:pathData="M52,74V52h4v22z" />
+    <path
+        android:fillColor="#3FA34D"
+        android:pathData="M54,54C54,43 45,36 34,36C34,47 43,54 54,54z" />
+    <path
+        android:fillColor="#3FA34D"
+        android:pathData="M54,48C54,39 62,32 72,32C72,41 64,48 54,48z" />
+</vector>

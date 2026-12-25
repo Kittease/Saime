@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ce fichier ne contient que le nom de l'application : chaque fonctionnalité a son strings_<fonctionnalité>.xml. -->
+<resources>
+    <string name="app_name" translatable="false">Saime</string>
+</resources>
