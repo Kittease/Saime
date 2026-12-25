@@ -30,8 +30,8 @@
     <string name="goals_settings_last_goal">Dernier objectif actif\u00A0: il ne peut pas être désactivé.</string>
 
     <!-- Seuil -->
-    <string name="goals_settings_threshold_title">Journée validée</string>
-    <string name="goals_settings_threshold">Seuil</string>
+    <string name="goals_settings_threshold_title">Seuil de validation</string>
+    <string name="goals_settings_threshold">Pour valider la journée</string>
     <string name="goals_settings_threshold_subject">Seuil de validation</string>
     <plurals name="goals_settings_threshold_value">
         <item quantity="one">%1$d objectif</item>
@@ -40,8 +40,8 @@
     </plurals>
     <plurals name="goals_settings_threshold_explanation">
         <item quantity="one">Sur %1$d objectif actif. Une journée validée ajoute un jour à ta série.</item>
-        <item quantity="many">Sur %1$d objectifs actifs. Une journée validée ajoute un jour à ta série. Tous les objectifs atteints, c\'est une journée parfaite et un coffre.</item>
-        <item quantity="other">Sur %1$d objectifs actifs. Une journée validée ajoute un jour à ta série. Tous les objectifs atteints, c\'est une journée parfaite et un coffre.</item>
+        <item quantity="many">Sur %1$d objectifs actifs. Une journée validée ajoute un jour à ta série. Si tous sont atteints, la journée est parfaite et donne un coffre.</item>
+        <item quantity="other">Sur %1$d objectifs actifs. Une journée validée ajoute un jour à ta série. Si tous sont atteints, la journée est parfaite et donne un coffre.</item>
     </plurals>
 
     <!-- Rythme -->

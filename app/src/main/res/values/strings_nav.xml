@@ -11,7 +11,7 @@
     <string name="settings_sport_title">Cycle de sport</string>
     <string name="settings_sport_summary">Ordre des séances et des jours de repos</string>
     <string name="settings_apps_title">Applications suivies</string>
-    <string name="settings_apps_summary">Applications et limite par jour</string>
+    <string name="settings_apps_summary">Limite de temps par jour</string>
     <string name="settings_notifications_title">Notifications</string>
     <string name="settings_notifications_summary">Intensité, heures de silence, types de rappel</string>
     <string name="settings_sources_title">Autorisations et sources</string>

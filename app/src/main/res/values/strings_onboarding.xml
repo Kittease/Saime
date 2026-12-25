@@ -57,12 +57,12 @@
 
     <!-- HyperOS -->
     <string name="onboarding_background_title">En arrière-plan</string>
-    <string name="onboarding_background_line">HyperOS coupe vite les applications. Avec ces deux réglages, mes rappels arrivent.</string>
+    <string name="onboarding_background_line">HyperOS coupe vite les applications. Ces deux réglages évitent de rater un rappel.</string>
     <string name="onboarding_autostart_why">Pour que Saime redémarre avec le téléphone. Allume son interrupteur dans la liste. HyperOS ne dit pas s\'il est allumé\u00A0: à toi de vérifier.</string>
     <string name="onboarding_battery_why">Pour que HyperOS n\'arrête pas Saime en arrière-plan. Choisis «\u00A0Pas de restriction\u00A0».</string>
 
     <!-- Montre -->
-    <string name="onboarding_watch_line">Mi Fitness copie les mesures de ta montre dans Santé Connect. Je les lis là.</string>
+    <string name="onboarding_watch_line">Mi Fitness copie les mesures de ta montre dans Santé Connect, où je les lis.</string>
     <string name="onboarding_watch_linked">Relié</string>
     <string name="onboarding_watch_not_linked">À relier</string>
     <string name="onboarding_watch_linked_text">S\'il manque des mesures, ouvre Mi Fitness\u00A0: il les envoie aussitôt.</string>
