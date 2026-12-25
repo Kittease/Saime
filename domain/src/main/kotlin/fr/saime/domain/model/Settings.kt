@@ -37,6 +37,8 @@ data class Settings(
     val onboardingStep: OnboardingStep = OnboardingStep.WELCOME,
     /** Premier jour suivi ; `null` tant que l'accueil n'est pas terminé. */
     val startDate: LocalDate? = null,
+    /** Minuteur Pomodoro. */
+    val focus: FocusSettings = FocusSettings(),
 )
 
 /** Cibles des objectifs. Celles du sport et du temps d'écran sont le cycle et la limite de chaque application. */

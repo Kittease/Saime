@@ -40,6 +40,17 @@ class SerializationTest {
         streakCommitmentDays = 14,
         onboardingDone = true,
         startDate = day,
+        focus = FocusSettings(
+            focusMinutes = 50,
+            shortBreakMinutes = 10,
+            longBreakMinutes = 30,
+            focusesPerCycle = 3,
+            autoStartBreak = false,
+            autoStartFocus = true,
+            endSound = false,
+            endVibration = false,
+            keepScreenOn = false,
+        ),
     )
 
     private val celebrations = listOf(
@@ -169,6 +180,21 @@ class SerializationTest {
         assertEquals(summary, roundTrip(summary))
         assertEquals(suggestion, roundTrip(suggestion))
         assertEquals(logged, roundTrip(logged))
+        val focus = FocusSession(day, instant, plannedSeconds = 1_500, doneSeconds = 90, FocusOutcome.ABANDONED)
+        assertEquals(focus, roundTrip(focus))
+    }
+
+    @Test
+    fun `chaque état du minuteur survit à un aller-retour JSON`() {
+        val step = FocusStep(FocusSegmentKind.LONG_BREAK, focusNumber = 4)
+        val segment = FocusSegment(step, plannedSeconds = 900, startedAt = instant, date = day)
+        val timers = listOf(
+            FocusTimer.Idle,
+            FocusTimer.Waiting(step),
+            FocusTimer.Running(segment, instant.plusSeconds(900)),
+            FocusTimer.Paused(segment, remainingMillis = 1_234),
+        )
+        for (timer in timers) assertEquals(timer, roundTrip<FocusTimer>(timer))
     }
 
     @Test

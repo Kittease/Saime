@@ -91,4 +91,21 @@ class SettingsDefaultsTest {
         assertFalse(settings.onboardingDone)
         assertNull(settings.startDate)
     }
+
+    @Test
+    fun `minuteur de 25, 5 et 15 min, pause longue tous les 4 focus`() {
+        assertEquals(25, settings.focus.focusMinutes)
+        assertEquals(5, settings.focus.shortBreakMinutes)
+        assertEquals(15, settings.focus.longBreakMinutes)
+        assertEquals(4, settings.focus.focusesPerCycle)
+    }
+
+    @Test
+    fun `la pause s'enchaîne seule, pas le focus, avec son, vibration et écran allumé`() {
+        assertTrue(settings.focus.autoStartBreak)
+        assertFalse(settings.focus.autoStartFocus)
+        assertTrue(settings.focus.endSound)
+        assertTrue(settings.focus.endVibration)
+        assertTrue(settings.focus.keepScreenOn)
+    }
 }
