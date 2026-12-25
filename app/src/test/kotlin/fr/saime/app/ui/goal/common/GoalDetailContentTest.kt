@@ -178,7 +178,7 @@ class GoalDetailContentTest {
             GoalId.BEDTIME to 750.0,
             GoalId.WATER to 750.0,
         ).map { (goal, value) -> resources.goalValue(goal, value) }
-        assertEquals(listOf("1 h 05", "1 chapitre", "2 séances", "7 h 50", "0 h 30", "75 cL"), written)
+        assertEquals(listOf("1\u00A0h\u00A005", "1 chapitre", "2 séances", "7\u00A0h\u00A050", "0\u00A0h\u00A030", "75 cL"), written)
         assertEquals("45 min", resources.duration(45))
         assertEquals("2 L", resources.volume(2_000.0))
         // L'espace des milliers est insécable.

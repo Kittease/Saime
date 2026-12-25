@@ -67,7 +67,7 @@ class WaterInputTest {
         compose.onNodeWithContentDescription("Verres pleins\u00A0: 3 sur 8").assertExists()
         compose.onAllNodesWithText("25 cL", substring = false, useUnmergedTree = true)
             .fetchSemanticsNodes().let { assertEquals(3, it.size) }
-        compose.onNodeWithText("11 h 05", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("11\u00A0h\u00A005", useUnmergedTree = true).assertExists()
 
         day = day(7)
         compose.onNodeWithText("Encore 1 verre").assertExists()
@@ -77,6 +77,6 @@ class WaterInputTest {
 
         day = day(1, glassSizeMl = 500, enteredOn = date.plusDays(1))
         compose.onNodeWithText("+1 verre (50 cL)").assertExists()
-        compose.onNodeWithText("Noté aujourd'hui à 9 h 05", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Noté aujourd'hui à 9\u00A0h\u00A005", useUnmergedTree = true).assertExists()
     }
 }

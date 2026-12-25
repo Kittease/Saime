@@ -176,6 +176,6 @@ private fun litres(millilitres: Double): String {
 }
 
 private fun clockTime(time: LocalTime): String =
-    if (time.minute == 0) "${time.hour} h" else "${time.hour} h ${time.minute.toString().padStart(2, '0')}"
+    if (time.minute == 0) "${time.hour}\u00A0h" else "${time.hour}\u00A0h\u00A0${time.minute.toString().padStart(2, '0')}"
 
 private fun duration(minutes: Int): String = clockTime(LocalTime.ofSecondOfDay(minutes.mod(24 * 60) * 60L))

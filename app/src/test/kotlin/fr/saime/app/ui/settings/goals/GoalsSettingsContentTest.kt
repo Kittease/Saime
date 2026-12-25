@@ -98,7 +98,7 @@ class GoalsSettingsContentTest {
         compose.setContent {
             SaimeTheme(reducedMotion = true) { TimeEditor(TimeSetting.BEDTIME, LocalTime.NOON) { saved += it } }
         }
-        compose.onNodeWithText("Choisis une heure entre 20 h 00 et 3 h 00.").assertExists()
+        compose.onNodeWithText("Choisis une heure entre 20\u00A0h\u00A000 et 3\u00A0h\u00A000.").assertExists()
         compose.onNodeWithText("Enregistrer").assertIsNotEnabled()
     }
 

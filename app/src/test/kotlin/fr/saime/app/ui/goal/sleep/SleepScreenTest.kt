@@ -57,13 +57,13 @@ class SleepScreenTest {
 
         night = watch
         progress = progress(GoalId.SLEEP_DURATION, GoalStatus.MET, 470, 450)
-        assertShown("22 h 50", "6 h 40", "7 h 50", "Montre", "20 min de plus que ta cible", "Corriger ma nuit")
+        assertShown("22\u00A0h\u00A050", "6\u00A0h\u00A040", "7\u00A0h\u00A050", "Montre", "20 min de plus que ta cible", "Corriger ma nuit")
         assertHidden("En attente de ta montre", "Revenir à la donnée de la montre")
 
         night = watch.copy(origin = NightOrigin.MANUAL)
         progress = progress(GoalId.BEDTIME, GoalStatus.MISSED, 750, 660)
         today = false
-        assertShown("Saisie", "Revenir à la donnée de la montre", "1 h 30 après l'heure visée")
+        assertShown("Saisie", "Revenir à la donnée de la montre", "1\u00A0h\u00A030 après l'heure visée")
         assertHidden("Ta nuit de ce soir comptera pour demain.", "Effacer ma saisie")
 
         night = night.copy(fromWatch = false)
@@ -96,7 +96,7 @@ class SleepScreenTest {
 
         // La nuit déjà reçue reste affichée : c'est la prochaine qui manquerait.
         night = watch
-        assertShown("Je ne vois plus tes nuits", "7 h 50", "Montre")
+        assertShown("Je ne vois plus tes nuits", "7\u00A0h\u00A050", "Montre")
     }
 
     @Test
@@ -109,7 +109,7 @@ class SleepScreenTest {
                 NightEditor(known = false, input, check = { result }, onSave = { saved += it })
             }
         }
-        assertShown("23 h 40", "7 h 00", "7 h 20 de sommeil")
+        assertShown("23\u00A0h\u00A040", "7\u00A0h\u00A000", "7\u00A0h\u00A020 de sommeil")
         compose.onNodeWithText("Enregistrer").performScrollTo().assertIsEnabled().performClick()
         assertEquals(listOf(input), saved)
 

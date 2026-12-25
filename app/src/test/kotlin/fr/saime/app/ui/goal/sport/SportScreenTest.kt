@@ -71,11 +71,11 @@ class SportScreenTest {
         compose.onNodeWithText("Séance faite").assertIsEnabled()
 
         day = day(0, session(SportStepType.STRENGTH, minutes = 45, key = "hc"))
-        assertShown("Renfo, 45 min", "18 h 05, vue par ta montre", "Objectif atteint, mais ton cardio reste à faire.")
+        assertShown("Renfo, 45 min", "18\u00A0h\u00A005, vue par ta montre", "Objectif atteint, mais ton cardio reste à faire.")
         compose.onNodeWithText("Séance faite").assertIsEnabled()
 
         day = day(0, session(SportStepType.CARDIO))
-        assertShown("C'est fait\u00A0! Prochaine étape\u00A0: renfo.", "18 h 05", "Ajouter une autre séance")
+        assertShown("C'est fait\u00A0! Prochaine étape\u00A0: renfo.", "18\u00A0h\u00A005", "Ajouter une autre séance")
         compose.onNodeWithText("Séance faite").assertIsNotEnabled()
         compose.onNodeWithContentDescription("Supprimer la séance").performScrollTo().performClick()
         assertEquals(listOf(1L), removed)

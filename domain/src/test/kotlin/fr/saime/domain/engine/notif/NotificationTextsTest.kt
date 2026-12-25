@@ -85,7 +85,7 @@ class NotificationTextsTest {
         val morning = instant(WEDNESDAY, "08:15")
         fun brief(planner: PlannerInput) = NotificationPlanner.compose(MORNING_BRIEF, planner, "morning_brief.hello")?.text
         assertEquals(
-            "J'ai préparé ta journée. Nuit de 8 h. Au programme : cardio. Série en cours : 12 jours. Un coffre t'attend.",
+            "J'ai préparé ta journée. Nuit de 8\u00A0h. Au programme : cardio. Série en cours : 12 jours. Un coffre t'attend.",
             brief(input(morning, streak = STREAK_OF_12, player = chest)),
         )
         val noSport = READY.copy(enabledGoals = READY.enabledGoals - GoalId.SPORT)

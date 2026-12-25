@@ -74,7 +74,7 @@ class NotificationsSettingsContentTest {
         val slot = TypicalDay.Slot(NotificationKind.WIND_DOWN, LocalTime.of(22, 15))
         state = state.copy(typicalDay = TypicalDay(listOf(slot), paused = false))
         show()
-        compose.onNode(hasText("22 h 15") and hasText("Heure du coucher")).performScrollTo().assertIsDisplayed()
+        compose.onNode(hasText("22\u00A0h\u00A015") and hasText("Heure du coucher")).performScrollTo().assertIsDisplayed()
 
         state = state.copy(typicalDay = TypicalDay(emptyList(), paused = false))
         compose.onNodeWithText("Aucun rappel avec ces réglages").assertExists()
@@ -105,7 +105,7 @@ class NotificationsSettingsContentTest {
     @Test
     fun `lever et coucher visé sont rappelés et mènent au rythme`() {
         show()
-        compose.onNodeWithText("23 h 00").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("23\u00A0h\u00A000").performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription("Changer\u00A0: Fin, à ton lever").performScrollTo().performClick()
         assertEquals(listOf<Any>(Route.GoalsSettings), calls)
     }
@@ -126,10 +126,10 @@ class NotificationsSettingsContentTest {
 
         initial = LocalTime.NOON
         save.assertIsNotEnabled()
-        compose.onNodeWithText("Choisis une heure entre 18 h 00 et 3 h 00.").assertExists()
+        compose.onNodeWithText("Choisis une heure entre 18\u00A0h\u00A000 et 3\u00A0h\u00A000.").assertExists()
 
         initial = LocalTime.of(23, 0)
-        compose.onNodeWithText("Silence de 23 h 00 à 7 h 30").assertExists()
+        compose.onNodeWithText("Silence de 23\u00A0h\u00A000 à 7\u00A0h\u00A030").assertExists()
         save.performScrollTo().assertIsEnabled().performClick()
         assertEquals(listOf<Any>(LocalTime.of(23, 0)), calls)
     }
