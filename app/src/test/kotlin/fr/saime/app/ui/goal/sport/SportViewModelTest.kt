@@ -113,6 +113,8 @@ class SportViewModelTest {
         assertEquals(listOf("hier", "aujourd'hui"), viewModel.pending(yesterday, today).first().map { it.id })
         assertEquals(listOf("hier"), viewModel.pending(yesterday, yesterday).first().map { it.id })
         assertEquals(listOf("aujourd'hui"), viewModel.pending(today, today).first().map { it.id })
+        // Dès la première valeur : une carte arrivée après coup décalerait la page.
+        assertEquals(listOf("hier", "aujourd'hui"), viewModel.state(yesterday, today).first().pending.map { it.id })
 
         viewModel.acceptSuggestion("aujourd'hui", SportStepType.CARDIO)
         viewModel.dismissSuggestion("hier")

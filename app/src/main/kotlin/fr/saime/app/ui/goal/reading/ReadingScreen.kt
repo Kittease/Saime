@@ -25,7 +25,6 @@ import fr.saime.app.ui.components.ButtonStyle
 import fr.saime.app.ui.components.SaimeButton
 import fr.saime.app.ui.components.SaimeCard
 import fr.saime.app.ui.goal.common.GoalDetailScaffold
-import fr.saime.app.ui.goal.common.GoalDetailState
 import fr.saime.app.ui.goal.common.goalValue
 import fr.saime.app.ui.nav.AppNavigator
 import fr.saime.app.ui.theme.SaimeTheme
@@ -33,6 +32,7 @@ import fr.saime.app.ui.theme.Spacing
 import fr.saime.app.ui.theme.visuals
 import fr.saime.domain.engine.day.ReadingDay
 import fr.saime.domain.model.GoalId
+import java.time.LocalDate
 
 /** Détail de la lecture : les chapitres du jour, le total et le livre en cours. */
 @Composable
@@ -43,23 +43,23 @@ fun ReadingScreen(navigator: AppNavigator) {
         onBack = navigator::back,
         // La page se réduit au-dessus du clavier, pour que le champ du livre reste visible.
         modifier = Modifier.imePadding(),
-        input = { state -> ReadingSection(viewModel, state) },
+        load = { state ->
+            val date = state.date
+            val today = state.history.today.date
+            val days = remember(viewModel, date, today) { viewModel.day(date, today) }
+            val day by days.collectAsStateWithLifecycle(initialValue = null)
+            val book by viewModel.book.collectAsStateWithLifecycle(initialValue = null)
+            day?.let { read -> book?.let { read to it } }
+        },
+        input = { state, (day, book) -> ReadingSection(viewModel, state.date, day, book) },
     )
 }
 
 @Composable
-private fun ReadingSection(viewModel: ReadingViewModel, state: GoalDetailState) {
-    val date = state.date
-    val today = state.history.today.date
-    val days = remember(viewModel, date, today) { viewModel.day(date, today) }
-    val day by days.collectAsStateWithLifecycle(initialValue = null)
-    val book by viewModel.book.collectAsStateWithLifecycle(initialValue = null)
-
-    val shownDay = day ?: return
-    val savedBook = book ?: return
+private fun ReadingSection(viewModel: ReadingViewModel, date: LocalDate, day: ReadingDay, savedBook: String) {
     val title = rememberTextFieldState(savedBook)
     ReadingInput(
-        day = shownDay,
+        day = day,
         savedBook = savedBook,
         title = title,
         onAdd = { viewModel.addChapter(date, title.text.toString()) },

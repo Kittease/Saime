@@ -60,20 +60,27 @@ typealias GoalDetailSlot = @Composable ColumnScope.(GoalDetailState) -> Unit
  * saisie, statistiques et courbe. Chaque objectif n'apporte que ce qui lui est propre :
  *
  * ```
- * GoalDetailScaffold(GoalId.WATER, onBack = navigator::back, input = { state ->
- *     SaimeButton("+1 verre", onClick = { viewModel.addGlass(state.date) })
- * })
+ * GoalDetailScaffold(
+ *     GoalId.WATER,
+ *     onBack = navigator::back,
+ *     load = { state -> viewModel.day(state.date).collectAsStateWithLifecycle(null).value },
+ *     input = { state, day -> SaimeButton("+1 verre", onClick = { viewModel.addGlass(state.date) }) },
+ * )
  * ```
+ *
+ * La page ne s'affiche qu'une fois [load] prêt : une saisie arrivée après le reste le pousserait vers le bas.
  *
  * « Hier » n'est proposé que si une saisie pour hier compterait : la date de la saisie est toujours celle de l'état reçu.
  */
 @Composable
-fun GoalDetailScaffold(
+fun <T : Any> GoalDetailScaffold(
     goalId: GoalId,
     onBack: () -> Unit,
+    /** Ce que montre [input], `null` tant que ce n'est pas lu ; pas appelé si l'objectif est désactivé. */
+    load: @Composable (GoalDetailState) -> T?,
     modifier: Modifier = Modifier,
     /** Sous l'anneau ; absent si l'objectif est désactivé. */
-    input: GoalDetailSlot = {},
+    input: @Composable ColumnScope.(GoalDetailState, T) -> Unit,
     /** En bas de la page, sous la courbe. */
     extra: GoalDetailSlot = {},
 ) {
@@ -87,26 +94,48 @@ fun GoalDetailScaffold(
         contentColor = SaimeTheme.colors.text,
         topBar = { GoalTopBar(goalId, onBack) },
     ) { padding ->
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(padding)
-                .padding(Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
-        ) {
-            // Rien d'autre que le fond avant le premier rafraîchissement, qui prend quelques millisecondes.
-            state?.let { current ->
+        // Rien d'autre que le fond avant le premier rafraîchissement, qui prend quelques millisecondes.
+        state?.let { current ->
+            GoalDetailBody(current, load, Modifier.padding(padding)) { loaded ->
                 GoalDetailContent(
                     state = current,
                     onEditYesterday = viewModel::editYesterday,
                     onShowRange = viewModel::showRange,
                     onShowDay = viewModel::showDay,
-                    input = input,
+                    input = { state -> loaded?.let { input(state, it) } },
                     extra = extra,
                 )
             }
         }
+    }
+}
+
+/**
+ * La page défilante, montrée d'un seul coup, une fois [load] prêt.
+ *
+ * @param content reçoit `null` si l'objectif est désactivé.
+ */
+@Composable
+internal fun <T : Any> GoalDetailBody(
+    state: GoalDetailState,
+    load: @Composable (GoalDetailState) -> T?,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.(T?) -> Unit,
+) {
+    val scroll = rememberScrollState()
+    val enabled = state.day.progress != null
+    val loaded = if (enabled) load(state) else null
+    // Pas même une colonne vide : elle ramènerait en haut la position de défilement retrouvée au retour.
+    if (enabled && loaded == null) return
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(scroll)
+            .then(modifier)
+            .padding(Spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+    ) {
+        content(loaded)
     }
 }
 

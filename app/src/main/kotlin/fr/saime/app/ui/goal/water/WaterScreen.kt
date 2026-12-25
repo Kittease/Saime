@@ -40,7 +40,6 @@ import fr.saime.app.ui.theme.visuals
 import fr.saime.domain.engine.day.Drink
 import fr.saime.domain.engine.day.WaterDay
 import fr.saime.domain.model.GoalId
-import java.time.LocalDate
 
 /** Détail de l'hydratation : les verres du jour, à ajouter ou à annuler. */
 @Composable
@@ -49,20 +48,20 @@ fun WaterScreen(navigator: AppNavigator) {
     GoalDetailScaffold(
         GoalId.WATER,
         onBack = navigator::back,
-        input = { state ->
-            val target = state.day.progress?.target
-            if (target != null) WaterSection(viewModel, state.date, target)
+        load = { state ->
+            val date = state.date
+            val target = state.day.progress?.target ?: 0.0
+            val days = remember(viewModel, date, target) { viewModel.day(date, target) }
+            days.collectAsStateWithLifecycle(initialValue = null).value
+        },
+        input = { state, day ->
+            WaterInput(
+                day,
+                onAdd = { viewModel.addGlass(state.date) },
+                onUndo = { viewModel.undoLastGlass(state.date) },
+            )
         },
     )
-}
-
-@Composable
-private fun WaterSection(viewModel: WaterViewModel, date: LocalDate, targetMl: Double) {
-    val days = remember(viewModel, date, targetMl) { viewModel.day(date, targetMl) }
-    val day by days.collectAsStateWithLifecycle(initialValue = null)
-    day?.let {
-        WaterInput(it, onAdd = { viewModel.addGlass(date) }, onUndo = { viewModel.undoLastGlass(date) })
-    }
 }
 
 @Composable

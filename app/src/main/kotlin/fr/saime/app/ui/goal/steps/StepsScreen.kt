@@ -1,6 +1,5 @@
 package fr.saime.app.ui.goal.steps
 
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,7 +36,6 @@ import fr.saime.app.ui.theme.SaimeTheme
 import fr.saime.app.ui.theme.Spacing
 import fr.saime.domain.engine.day.StepsDay
 import fr.saime.domain.model.GoalId
-import java.time.LocalDate
 import kotlin.math.roundToInt
 
 /** Détail des pas : le reste à marcher, l'âge de la mesure, et quoi faire quand elle n'arrive pas. */
@@ -47,20 +45,22 @@ fun StepsScreen(navigator: AppNavigator) {
     GoalDetailScaffold(
         GoalId.STEPS,
         onBack = navigator::back,
-        input = { state ->
-            val target = state.day.progress?.target
-            if (target != null) {
-                StepsSection(viewModel, state.date, target.roundToInt()) { navigator.open(Route.SourcesSettings) }
-            }
+        load = { state ->
+            val date = state.date
+            val target = state.day.progress?.target?.roundToInt() ?: 0
+            val days = remember(viewModel, date, target) { viewModel.day(date, target) }
+            days.collectAsStateWithLifecycle(initialValue = null).value
+        },
+        input = { state, day ->
+            StepsSection(viewModel, day, state.sourceLost) { navigator.open(Route.SourcesSettings) }
         },
     )
 }
 
+/** @param sourceLost l'accès manquait au dernier rafraîchissement. */
 @Composable
-private fun StepsSection(viewModel: StepsViewModel, today: LocalDate, target: Int, onOpenSources: () -> Unit) {
+private fun StepsSection(viewModel: StepsViewModel, day: StepsDay, sourceLost: Boolean, onOpenSources: () -> Unit) {
     val context = LocalContext.current
-    val days = remember(viewModel, today, target) { viewModel.day(today, target) }
-    val day by days.collectAsStateWithLifecycle(initialValue = null)
     val canRead by viewModel.canRead.collectAsStateWithLifecycle()
 
     // Après deux refus, le système répond sans rien afficher : il faut un autre chemin dès la première réponse négative.
@@ -69,16 +69,18 @@ private fun StepsSection(viewModel: StepsViewModel, today: LocalDate, target: In
         refused = HealthReadPermission.STEPS !in granted
         viewModel.onAccessAnswered()
     }
-    var miFitness by remember { mutableStateOf<Intent?>(null) }
+    fun miFitnessIntent() = context.packageManager.getLaunchIntentForPackage(HealthModule.MI_FITNESS)
+    var miFitness by remember { mutableStateOf(miFitnessIntent()) }
     LifecycleResumeEffect(viewModel) {
         viewModel.checkAccess()
-        miFitness = context.packageManager.getLaunchIntentForPackage(HealthModule.MI_FITNESS)
+        miFitness = miFitnessIntent()
         onPauseOrDispose {}
     }
 
     StepsContent(
-        day = day ?: return,
-        canRead = canRead ?: return,
+        day = day,
+        // La page n'est « reprise » qu'une fois arrivée : d'ici là, l'accès du dernier rafraîchissement, sans attendre.
+        canRead = canRead ?: !sourceLost,
         refused = refused,
         // Toutes d'un coup : le sommeil et les séances en ont besoin aussi, et une demande refusée deux fois ne revient plus.
         onRequestAccess = { request.launch(HealthReadPermission.entries.toSet()) },

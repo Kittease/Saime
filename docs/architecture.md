@@ -495,9 +495,10 @@ Règles suivies pour que plusieurs tickets avancent en même temps sans conflit 
 - **Détail des objectifs** : chaque objectif fournit son `GoalDetailScreen` par multibinding
   (`@IntoMap @GoalKey(GoalId.WATER)`), sans toucher à l'écran Aujourd'hui ; exemple dans la KDoc. Un objectif sans écran
   fait échouer `GoalDetailRegistryTest`.
-- **Gabarit de détail** (`ui.goal.common`) : `GoalDetailScaffold(goalId, onBack, input = { state -> … }, extra = { state -> … })`
+- **Gabarit de détail** (`ui.goal.common`) : `GoalDetailScaffold(goalId, onBack, load = { state -> … }, input = { state, loaded -> … }, extra = { state -> … })`
   fournit barre de titre, choix Aujourd'hui / Hier, anneau, statistiques et courbe. Un objectif n'écrit que sa saisie et
-  passe `state.date` aux actions. `state.sourceLost` dit que l'accès à la mesure manque ; la puce d'état l'affiche seule,
+  passe `state.date` aux actions. `load` lit ce que montre la saisie et rend `null` en attendant : la page s'affiche d'un
+  seul coup quand il est prêt. Rien de ce qui change la hauteur de la saisie ne se lit donc ailleurs, ni après. `state.sourceLost` dit que l'accès à la mesure manque ; la puce d'état l'affiche seule,
   `NoticeCard` l'explique. `Resources.goalValue(goal, value)` écrit une valeur avec son unité (« 1,25 L »).
 - **Textes** : un fichier de ressources par fonctionnalité (`res/values/strings_water.xml`,
   `strings_journey.xml`…). `strings.xml` ne contient que le nom de l'application.

@@ -86,6 +86,31 @@ class GoalDetailContentTest {
     }
 
     @Test
+    fun `rien ne s'affiche tant que la saisie n'est pas lue`() {
+        var read by mutableStateOf<String?>(null)
+        val state = state(untracked(1), water(0, 1_000, GoalDayResult.OPEN))
+        compose.setContent {
+            GoalDetailBody(state, load = { read }) { loaded ->
+                Text("saisie : $loaded")
+                Text("statistiques")
+            }
+        }
+        compose.onNodeWithText("statistiques").assertDoesNotExist()
+
+        read = "5 verres"
+        compose.onNodeWithText("saisie : 5 verres").assertIsDisplayed()
+        compose.onNodeWithText("statistiques").assertIsDisplayed()
+    }
+
+    @Test
+    fun `un objectif désactivé s'affiche sans attendre de saisie`() {
+        compose.setContent {
+            GoalDetailBody<String>(state(untracked(0)), load = { null }) { Text("statistiques") }
+        }
+        compose.onNodeWithText("statistiques").assertIsDisplayed()
+    }
+
+    @Test
     fun `une série à zéro est accompagnée du record et du taux`() {
         show(state(untracked(1), water(0, 1_000, GoalDayResult.OPEN)))
         listOf("Série", "0", "Record", "12", "Réussite", "63\u00A0%").forEach {

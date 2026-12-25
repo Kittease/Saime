@@ -51,10 +51,15 @@ fun SleepScreen(goal: GoalId, navigator: AppNavigator) {
     GoalDetailScaffold(
         goal,
         onBack = navigator::back,
-        input = { state ->
+        load = { state ->
+            val nights = remember(viewModel, state.date) { viewModel.night(state.date) }
+            nights.collectAsStateWithLifecycle(initialValue = null).value
+        },
+        input = { state, night ->
             state.day.progress?.let {
                 NightSection(
                     viewModel,
+                    night,
                     it,
                     state.date,
                     state.isToday,
@@ -68,15 +73,13 @@ fun SleepScreen(goal: GoalId, navigator: AppNavigator) {
 @Composable
 private fun NightSection(
     viewModel: SleepViewModel,
+    state: NightState,
     progress: GoalProgress,
     date: LocalDate,
     isToday: Boolean,
     onRestoreAccess: (() -> Unit)?,
 ) {
-    val nights = remember(viewModel, date) { viewModel.night(date) }
-    val current by nights.collectAsStateWithLifecycle(initialValue = null)
     var editing by rememberSaveable(date) { mutableStateOf(false) }
-    val state = current ?: return
     NightContent(
         state.night,
         progress,

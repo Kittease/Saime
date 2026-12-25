@@ -44,15 +44,14 @@ fun ScreenTimeScreen(navigator: AppNavigator) {
     GoalDetailScaffold(
         GoalId.SCREEN_TIME,
         onBack = navigator::back,
-        input = {
-            state?.let {
-                ScreenTimeContent(
-                    it,
-                    loadIcon = viewModel::icon,
-                    onOpenAccess = { context.startActivity(viewModel.accessSettings()) },
-                    onChoose = choose,
-                )
-            }
+        load = { state },
+        input = { _, screenTime ->
+            ScreenTimeContent(
+                screenTime,
+                loadIcon = viewModel::icon,
+                onOpenAccess = { context.startActivity(viewModel.accessSettings()) },
+                onChoose = choose,
+            )
         },
         extra = {
             // Sans application suivie, l'objectif est inactif et la saisie absente : il faut pouvoir en choisir une.

@@ -47,7 +47,8 @@ internal fun GoalDetailPage() {
         GoalDetailScaffold(
             goalId = goal,
             onBack = {},
-            input = { state -> Slot("Saisie du ${state.date}") },
+            load = { Unit },
+            input = { state, _ -> Slot("Saisie du ${state.date}") },
             extra = { Slot("Complément propre à l'objectif") },
         )
     }

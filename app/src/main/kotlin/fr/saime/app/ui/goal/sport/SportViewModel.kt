@@ -23,6 +23,9 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
+/** Ce que montre la saisie du sport. [day] : voir [SportViewModel.day]. */
+data class SportState(val day: SportDay?, val pending: List<Suggestion>)
+
 @HiltViewModel
 class SportViewModel @Inject constructor(
     private val clock: Clock,
@@ -46,6 +49,9 @@ class SportViewModel @Inject constructor(
     /** Séances de la montre en attente d'une réponse, de [since] à [date]. */
     fun pending(since: LocalDate, date: LocalDate): Flow<List<Suggestion>> =
         suggestions.observePending(since).map { pending -> pending.filter { it.date <= date } }
+
+    /** Les deux à la fois : une séance proposée après coup décalerait la page. */
+    fun state(since: LocalDate, date: LocalDate): Flow<SportState> = combine(day(date), pending(since, date), ::SportState)
 
     fun completeDueSession(date: LocalDate) {
         viewModelScope.launch { sport.completeDueSession(date) }

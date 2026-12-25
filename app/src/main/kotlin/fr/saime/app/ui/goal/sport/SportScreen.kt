@@ -46,6 +46,7 @@ import fr.saime.domain.engine.sport.SportDay
 import fr.saime.domain.engine.sport.SportSession
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.SportStepType
+import fr.saime.domain.model.Suggestion
 
 /** Détail du sport : le cycle et son étape du jour, les séances de la montre à valider et celles de la journée. */
 @Composable
@@ -54,23 +55,40 @@ fun SportScreen(navigator: AppNavigator) {
     GoalDetailScaffold(
         GoalId.SPORT,
         onBack = navigator::back,
-        input = { state -> SportSection(viewModel, state, onEditCycle = { navigator.open(Route.SportSettings) }) },
+        load = { state ->
+            val date = state.date
+            val today = state.history.today.date
+            // Le jour de l'installation, valider une séance de la veille ne compterait dans aucune journée.
+            val since = if (state.history.yesterdayEditable) today.minusDays(1) else today
+            val sport = remember(viewModel, date, today, since) { viewModel.state(since, date) }
+            sport.collectAsStateWithLifecycle(initialValue = null).value
+        },
+        input = { state, sport ->
+            sport.day?.let { day ->
+                SportSection(
+                    viewModel,
+                    state,
+                    day,
+                    sport.pending,
+                    onEditCycle = { navigator.open(Route.SportSettings) },
+                )
+            }
+        },
     )
 }
 
 @Composable
-private fun SportSection(viewModel: SportViewModel, state: GoalDetailState, onEditCycle: () -> Unit) {
+private fun SportSection(
+    viewModel: SportViewModel,
+    state: GoalDetailState,
+    day: SportDay,
+    suggestions: List<Suggestion>,
+    onEditCycle: () -> Unit,
+) {
     val date = state.date
     val today = state.history.today.date
-    // Le jour de l'installation, valider une séance de la veille ne compterait dans aucune journée.
-    val since = if (state.history.yesterdayEditable) today.minusDays(1) else today
-    val days = remember(viewModel, date, today) { viewModel.day(date) }
-    val pending = remember(viewModel, since, date) { viewModel.pending(since, date) }
-    val current by days.collectAsStateWithLifecycle(initialValue = null)
-    val suggestions by pending.collectAsStateWithLifecycle(initialValue = emptyList())
     var editing by rememberSaveable(date) { mutableStateOf(false) }
 
-    val day = current ?: return
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         CycleSection(day, state.isToday, onEditCycle)
         suggestions.forEach { suggestion ->
