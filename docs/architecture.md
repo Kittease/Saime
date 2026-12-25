@@ -151,7 +151,7 @@ data class PlayerState(
     val badges: List<EarnedBadge>,            // badge : BadgeId, date
     val chests: List<Chest>,                  // earnedOn, openedOn?, reward? : ChestReward.Xp / Freeze
     val pendingCelebrations: List<Celebration>,
-    val lastOpenedAt: Instant?,               // dernière ouverture de l'application
+    val lastOpenedAt: Instant?,               // dernière interaction : application, widget, notification
     val lastClosure: DayClosure?,             // dernière clôture : date, réglages d'alors, cycle de sport avant / après
 )
 ```
@@ -258,8 +258,8 @@ de veille.
 4. Enregistrer les journées recalculées ; mettre en file les célébrations nouvelles.
 5. Prévenir les abonnés : widgets, notification permanente, planificateur de notifications.
 
-`refreshDay()` renvoie un `RefreshResult` : journée, série, XP et niveau, badges, état du joueur, célébrations
-ajoutées, résultat de chaque source. À savoir :
+`refreshDay()` renvoie un `RefreshResult` : journée, série, XP et niveau, badges, mascotte, état du joueur,
+célébrations ajoutées, résultat de chaque source. À savoir :
 
 - Une seule instance dans l'application (`@Singleton`) : c'est elle qui met les appels simultanés à la suite. Une
   source ou un abonné n'appelle donc jamais `RefreshDay` : il s'attendrait lui-même.
@@ -292,6 +292,32 @@ un abonné ne modifie aucun fichier existant.
 /** Appelé après chaque rafraîchissement. */
 fun interface DayListener { suspend fun onDayRefreshed(today: DaySummary, player: PlayerState) }
 ```
+
+### État du jour
+
+`TodayStateHolder.state` (`:app`, paquet `sync`) porte le dernier `RefreshResult`, quel que soit celui qui a demandé
+le rafraîchissement : source unique des écrans, des widgets et des notifications. Il est déjà à jour quand un
+`DayListener` est appelé. Il vaut `null` dans un processus neuf : un widget ou une alarme appelle d'abord
+`refreshDay()`.
+
+L'application se rafraîchit à l'ouverture, à chaque retour au premier plan et par un travail WorkManager toutes les
+15 minutes. Déroulement dans logcat, tag `SaimeSync`.
+
+### Actions de l'utilisateur
+
+Écrans, widgets et boutons de notification passent par les mêmes classes, injectables : `WaterActions`,
+`ReadingActions`, `SportActions`, `NightActions` et `RewardActions` (coffres, célébrations). Chaque action note
+l'interaction (`lastOpenedAt`), enregistre, appelle `RefreshDay`, et va au bout même si son appelant est annulé.
+
+| `ActionResult` | Sens |
+|---|---|
+| `Applied(refresh)` | Enregistré ; `refresh` en tient compte |
+| `Unchanged(refresh)` | Rien à faire : aucun verre à annuler, coffre déjà ouvert, suggestion déjà traitée… |
+| `Refused(reason)` | Interdit : journée d'avant-hier ou plus ancienne, journée future, coffre pas encore disponible |
+
+- `SportActions.completeDueSession()` est le bouton « Séance faite » : un double appui ne crée pas deux séances.
+- `UserGesture.noteInteraction()` note une interaction sans autre effet, par exemple une notification ouverte.
+- Un nouveau geste passe par `UserGesture.perform`, ou `performOn` s'il modifie la saisie d'une journée.
 
 ## 6. Travail en parallèle : qui touche quoi
 
