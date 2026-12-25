@@ -37,6 +37,7 @@ Paquets de `:domain` (`fr.saime.domain`) :
 | `engine.history` | Historique d'un objectif jour par jour, pour les courbes |
 | `engine.settings` | Changements des objectifs, du rythme et de la pause : crans, bornes, refus |
 | `engine.journey` | Écran Parcours : calendrier, prochain gel, engagement, bilans passés |
+| `backup` | Fichier d'export : contenu, lecture stricte, aperçu avant import |
 | `usecase` | Actions de l'utilisateur et rafraîchissement de la journée |
 
 Paquets de `:app` (`fr.saime.app`) :
@@ -44,6 +45,7 @@ Paquets de `:app` (`fr.saime.app`) :
 | Paquet | Contenu |
 |---|---|
 | `data.db`, `data.settings` | Room, DataStore, implémentations des dépôts |
+| `data.backup` | Export et import de toutes les données |
 | `data.health` | Health Connect : pas, sommeil, exercices |
 | `data.usage` | Statistiques d'usage |
 | `time` | Fourniture de l'horloge (`Clock`, `ClockOverride`) |
@@ -269,6 +271,21 @@ jours en `epochDay`.
 En debug, la base se recrée si `version` change dans `SaimeDatabase` (`fallbackToDestructiveMigration`) : pas
 de migrations avant la première version livrée. Toute modification de table impose d'augmenter `version`,
 sinon Room refuse d'ouvrir la base. Les schémas exportés sont dans `app/schemas`.
+
+### Export et import
+
+`Backups` (`data.backup`) exporte et importe tout ce que l'application enregistre, dans un fichier JSON (`Backup`, paquet
+`backup` de `:domain`) : réglages, entrées, journées, état du joueur, célébrations déjà vues, suggestions, journal des
+notifications.
+
+- Une donnée enregistrée ailleurs que dans ces dépôts doit être ajoutée à `AppData`, sinon l'export la perd. Un champ
+  ajouté à `Settings`, `PlayerState` ou `Entry` suit tout seul.
+- Augmenter `BackupFormat.VERSION` dès qu'une application plus ancienne lirait mal le fichier : nouvelle valeur
+  d'énumération, champ renommé, nouveau champ dont la perte compte. Les versions précédentes doivent rester lisibles.
+- La lecture est stricte, contrairement à celle du stockage : une valeur inconnue ou une partie manquante fait refuser le
+  fichier entier.
+- L'import est tout ou rien, et passe par `RefreshDay.withoutRefresh` : un rafraîchissement déjà commencé réécrirait sinon
+  les anciennes données.
 
 ## 5. Rafraîchissement de la journée
 
@@ -520,6 +537,8 @@ la raison sinon. L'application n'a pas besoin d'être ouverte. Tout est aussi da
 | `USAGE` | Relit le temps d'écran : accès, application au premier plan, minutes d'aujourd'hui et d'hier par application suivie, durée des lectures |
 | `RECAP` | Ouvre le bilan de la semaine en cours, à l'heure de l'application ; elle doit être à l'écran |
 | `APP_LIMIT --ei minutes 2` | Change la limite d'Instagram, ou d'une autre application suivie avec `--es package …` ; remettre 15 ensuite |
+| `EXPORT --es path avant.json` | Écrit toutes les données dans ce fichier. Un simple nom va dans `/sdcard/Android/data/fr.saime.app/files/`, lisible par `adb shell cat` et `adb pull` |
+| `IMPORT --es path avant.json` | Remplace toutes les données par celles du fichier, sans aperçu ni confirmation, puis rafraîchit |
 | `CELEBRATE --es kind day_validated` | Montre cette célébration, sans toucher à la file (un `kind` inconnu affiche la liste). Options : `--ei streak`, `--ei level`, `--ei count`, `--es badge READER`, `--es goal WATER`. `chest_available` ajoute un vrai coffre, avec `--es reward xp` ou `freeze` |
 
 Pour lire le JSON : `… -a fr.saime.app.debug.DUMP | sed -n 's/.*data="\(.*\)"$/\1/p' | jq .streak`. Dans logcat, un JSON
