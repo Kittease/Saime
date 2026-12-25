@@ -106,7 +106,7 @@ internal object NotificationTexts {
 
             add("stakes_streak", STAKES, "{streak} de série en jeu", "Il manque {path} avant minuit.")
             add("stakes_not_validated", STAKES, "Série de {streak}, journée non validée", "Avec {path}, elle avance d'un jour.")
-            add("stakes_so_far", STAKES, "Série en cours\u00A0: {streak}", "Tu as tenu jusqu'ici. Aujourd'hui, il manque {path}.")
+            add("stakes_so_far", STAKES, "Ta série de {streak}", "Il manque {path} aujourd'hui. Tu as tenu jusqu'ici.")
             add("stakes_tonight", STAKES, "Ta série de {streak} se joue ce soir", "Il reste {path} avant minuit.")
             add("stakes_one_more_day", STAKES, "Ta série est à {streak}", "Pour un jour de plus, il faut {path}.")
             add("stakes_extend", STAKES, "Série de {streak} à prolonger", "{path} avant minuit, et c'est bon pour ce soir.")

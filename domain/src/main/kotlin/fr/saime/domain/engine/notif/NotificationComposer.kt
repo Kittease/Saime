@@ -1,13 +1,12 @@
 package fr.saime.domain.engine.notif
 
+import fr.saime.domain.engine.day.volumeText
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.GoalStatus
 import fr.saime.domain.model.NotificationKind
 import fr.saime.domain.model.NotificationLogEntry
 import fr.saime.domain.model.ProgressDetail
 import fr.saime.domain.model.SportStepType
-import java.math.BigDecimal
-import java.math.RoundingMode
 import java.time.Duration
 import java.time.LocalTime
 import kotlin.math.pow
@@ -112,8 +111,8 @@ internal class NotificationComposer(private val input: PlannerInput) {
         dueSession()?.let { put("session", it) }
         input.goal(GoalId.WATER)?.let {
             put("glasses", count(it.glassesLeft(settings), "verre"))
-            put("water", litres(it.value))
-            put("waterTarget", litres(it.target))
+            put("water", volume(it.value))
+            put("waterTarget", volume(it.target))
         }
         input.goal(GoalId.STEPS)?.let {
             put("steps", "${grouped(it.value.toInt())} pas")
@@ -170,10 +169,8 @@ private fun enumeration(items: List<String>): String =
 private fun grouped(number: Int): String =
     number.toString().reversed().chunked(3).joinToString("\u202F").reversed()
 
-private fun litres(millilitres: Double): String {
-    val litres = BigDecimal.valueOf(millilitres / 1000).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros()
-    return litres.toPlainString().replace('.', ',') + " L"
-}
+/** « 75 cL », « 1,25 L », sans coupure de ligne entre le nombre et l'unité. */
+private fun volume(millilitres: Double): String = volumeText(millilitres).replace(' ', '\u00A0')
 
 private fun clockTime(time: LocalTime): String =
     if (time.minute == 0) "${time.hour}\u00A0h" else "${time.hour}\u00A0h\u00A0${time.minute.toString().padStart(2, '0')}"

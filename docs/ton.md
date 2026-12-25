@@ -75,7 +75,7 @@ Une notification se lit sur un écran verrouillé, parfois devant quelqu'un. Tit
 et ce qu'il reste à faire. Pas de devinette, pas de reproche, pas de « Hé ! ».
 
 - « Série en danger » → « Série de 6 jours : il manque 1 objectif avant minuit. »
-- « Ton verre d'eau t'attend ! » → « 0,75 L sur 2 L. Un verre ? »
+- « Ton verre d'eau t'attend ! » → « 75 cL sur 2 L. Un verre ? »
 
 ## Vérifier
 

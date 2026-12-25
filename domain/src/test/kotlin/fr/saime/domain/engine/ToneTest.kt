@@ -138,7 +138,7 @@ class ToneTest {
 
         val accepted = listOf(
             "Série de 6 jours : il manque 1 objectif avant minuit.",
-            "0,75 L sur 2 L. Un verre ?",
+            "75 cL sur 2 L. Un verre ?",
             "Bravo ! Journée validée.",
             "Ton niveau et tes badges restent enregistrés.",
         )

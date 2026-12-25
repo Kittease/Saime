@@ -98,8 +98,9 @@ class NotificationTextsTest {
     @Test
     fun `quantités écrites à la française`() {
         val planner = input(evening, today = day(waterMl = 750, steps = 3_200))
-        val water = NotificationPlanner.compose(BEHIND_WATER, planner, "behind_water.drink")?.text
-        assertEquals("Il manque 5 verres pour atteindre 2 L.", water)
+        val water = NotificationPlanner.compose(BEHIND_WATER, planner, "behind_water.glasses_left")
+        assertEquals("Encore 5 verres d'eau", water?.title)
+        assertEquals("Tu en es à 75\u00A0cL sur 2\u00A0L.", water?.text)
         val steps = NotificationPlanner.compose(NotificationKind.BEHIND_STEPS, planner, "behind_steps.behind")?.text
         assertEquals("Tu en es à 3\u202F200 pas. Il manque 6\u202F800 pas.", steps)
     }
