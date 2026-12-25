@@ -4,6 +4,7 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.aggregate.AggregationResult
 import androidx.health.connect.client.aggregate.AggregationResultGroupedByPeriod
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
@@ -22,12 +23,13 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 
 /**
- * Doublure de Health Connect : garde des pas et des nuits en mémoire, et répond comme le vrai client aux requêtes de
- * [StepsSource] et de [SleepSource], filtre d'origine et bornes de temps compris.
+ * Doublure de Health Connect : garde des pas, des nuits et des séances en mémoire, et répond comme le vrai client aux
+ * requêtes de [StepsSource], [SleepSource] et [ExerciseSource], filtre d'origine et bornes de temps compris.
  */
 class FakeHealthConnect : HealthPlatform {
     val steps = mutableListOf<StepsRecord>()
     val sleep = mutableListOf<SleepSessionRecord>()
+    val exercises = mutableListOf<ExerciseSessionRecord>()
     var availability = HealthAvailability.AVAILABLE
     var granted = HealthReadPermission.entries.toSet()
 
@@ -92,6 +94,20 @@ class FakeHealthConnect : HealthPlatform {
         )
     }
 
+    /** [type] : une constante `ExerciseSessionRecord.EXERCISE_TYPE_…`. */
+    fun addExercise(id: String, type: Int, start: String, end: String, app: String = HealthModule.MI_FITNESS) {
+        val from = instant(start)
+        val to = instant(end)
+        exercises += ExerciseSessionRecord(
+            startTime = from,
+            startZoneOffset = offset(from),
+            endTime = to,
+            endZoneOffset = offset(to),
+            metadata = metadata(app, to, id),
+            exerciseType = type,
+        )
+    }
+
     private fun totalsByDay(request: AggregateGroupByPeriodRequest): List<AggregationResultGroupedByPeriod> {
         onRead()
         val range = request.field<TimeRangeFilter>("timeRangeFilter")
@@ -122,6 +138,8 @@ class FakeHealthConnect : HealthPlatform {
             StepsRecord::class -> steps.map { it.localStart() to it }
             SleepSessionRecord::class ->
                 sleep.map { LocalDateTime.ofInstant(it.startTime, it.startZoneOffset) to it }
+            ExerciseSessionRecord::class ->
+                exercises.map { LocalDateTime.ofInstant(it.startTime, it.startZoneOffset) to it }
             else -> error("type non géré : ${request.recordType}")
         }
         val found = saved
@@ -150,9 +168,9 @@ class FakeHealthConnect : HealthPlatform {
         private fun offset(at: Instant): ZoneOffset = FixedClock.PARIS.rules.getOffset(at)
 
         /** Le constructeur de [Metadata] et les champs des requêtes sont internes à la bibliothèque. */
-        private fun metadata(app: String, modifiedAt: Instant): Metadata = Metadata::class.java.constructors
+        private fun metadata(app: String, modifiedAt: Instant, id: String = ""): Metadata = Metadata::class.java.constructors
             .single { it.parameterCount == 7 }
-            .newInstance(Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED, "", DataOrigin(app), modifiedAt, null, 0L, null)
+            .newInstance(Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED, id, DataOrigin(app), modifiedAt, null, 0L, null)
             as Metadata
 
         @Suppress("UNCHECKED_CAST")
