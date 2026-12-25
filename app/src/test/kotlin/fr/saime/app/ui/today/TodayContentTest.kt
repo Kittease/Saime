@@ -98,6 +98,16 @@ class TodayContentTest {
     }
 
     @Test
+    fun `sans acces a Sante Connect, la carte des pas le dit et mene aux autorisations`() {
+        state = read().copy(healthAccessLost = setOf(GoalId.STEPS))
+        show()
+        compose.onNodeWithText("Accès à rétablir").assertIsDisplayed()
+        compose.onNodeWithText("Réglages").performClick()
+        assertEquals(listOf<Route>(Route.SourcesSettings), opened)
+        assertEquals(0, restored)
+    }
+
+    @Test
     fun `une nuit sous la cible est dite trop courte, pas ratee`() {
         state = read(GoalId.SLEEP_DURATION, 360.0)
         show()

@@ -2,6 +2,7 @@ package fr.saime.app.ui.today
 
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
+import fr.saime.app.data.health.SleepSource
 import fr.saime.app.data.usage.UsageSource
 import fr.saime.app.sync.DaySync
 import fr.saime.app.sync.TodayStateHolder
@@ -11,6 +12,8 @@ import fr.saime.domain.engine.day.QuickAction
 import fr.saime.domain.engine.recap.WeeklyPlans
 import fr.saime.domain.model.Chest
 import fr.saime.domain.model.ChosenPlan
+import fr.saime.domain.model.Entry
+import fr.saime.domain.model.EntrySource
 import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.SportStepType
 import fr.saime.domain.model.Suggestion
@@ -56,7 +59,7 @@ class TodayViewModelTest {
     private val days = InMemoryDayRepository()
     private val player = InMemoryPlayerRepository()
     private val suggestions = InMemorySuggestionRepository()
-    private val refreshDay = RefreshDay(clock, settings, entries, days, player, setOf(UsageStub()), emptySet())
+    private val refreshDay = RefreshDay(clock, settings, entries, days, player, setOf(UsageStub(), SleepStub()), emptySet())
     private val gesture = UserGesture(clock, player, refreshDay)
 
     private var usageGranted = true
@@ -64,6 +67,14 @@ class TodayViewModelTest {
     private inner class UsageStub : AutoSource {
         override val id = UsageSource.ID
         override suspend fun isAvailable() = usageGranted
+        override suspend fun refresh(days: List<LocalDate>) = SourceResult.Success(written = 0)
+    }
+
+    private var sleepGranted = true
+
+    private inner class SleepStub : AutoSource {
+        override val id = SleepSource.ID
+        override suspend fun isAvailable() = sleepGranted
         override suspend fun refresh(days: List<LocalDate>) = SourceResult.Success(written = 0)
     }
 
@@ -115,6 +126,25 @@ class TodayViewModelTest {
             usageGranted = true
             refreshDay()
             awaitState { !it.usageAccessLost }
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `sans Santé Connect, seules les nuits encore attendues sont signalées`() = runTest {
+        refreshDay()
+        viewModel().uiState.test {
+            assertEquals(emptySet(), awaitState { true }.healthAccessLost)
+            sleepGranted = false
+            refreshDay()
+            assertEquals(
+                setOf(GoalId.SLEEP_DURATION, GoalId.BEDTIME),
+                awaitState { it.healthAccessLost.isNotEmpty() }.healthAccessLost,
+            )
+            // Une nuit saisie à la main n'attend plus rien.
+            entries.put(Entry(0, GoalId.SLEEP_DURATION, today, clock.now(), 480.0, EntrySource.MANUAL))
+            refreshDay()
+            assertEquals(setOf(GoalId.BEDTIME), awaitState { it.healthAccessLost.size == 1 }.healthAccessLost)
             cancelAndIgnoreRemainingEvents()
         }
     }

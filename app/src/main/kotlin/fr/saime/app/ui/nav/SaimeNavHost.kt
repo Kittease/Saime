@@ -43,7 +43,7 @@ internal fun SaimeNavHost(
         enterTransition = { if (reducedMotion) EnterTransition.None else fadeIn(tween(FADE_MILLIS)) },
         exitTransition = { if (reducedMotion) ExitTransition.None else fadeOut(tween(FADE_MILLIS)) },
     ) {
-        composable<Route.Onboarding> { OnboardingScreen() }
+        composable<Route.Onboarding> { OnboardingScreen(navigator) }
 
         composable<Route.Today> { TodayScreen(navigator) }
         composable<Route.Goal> { entry ->

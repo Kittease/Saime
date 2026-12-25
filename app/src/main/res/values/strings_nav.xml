@@ -21,7 +21,5 @@
 
     <!-- Provisoire : à retirer avec les écrans concernés. -->
     <string name="nav_provisional">Bientôt ici</string>
-    <string name="nav_onboarding_title">Bienvenue dans Saime</string>
-    <string name="nav_onboarding_skip">Passer</string>
     <string name="nav_recap_title">Semaine du %1$s</string>
 </resources>

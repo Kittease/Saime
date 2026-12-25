@@ -184,8 +184,11 @@ private fun LazyItemScope.GoalItem(progress: GoalProgress, state: TodayUiState, 
         onOpen = { gestures.open(Route.Goal(progress.goal)) },
         onQuickAction = gestures.quickAction,
         modifier = Modifier.animatedIn(this),
-        onRestoreAccess = gestures.restoreUsageAccess
-            .takeIf { progress.goal == GoalId.SCREEN_TIME && state.usageAccessLost },
+        onRestoreAccess = when (progress.goal) {
+            GoalId.SCREEN_TIME -> gestures.restoreUsageAccess.takeIf { state.usageAccessLost }
+            in state.healthAccessLost -> { { gestures.open(Route.SourcesSettings) } }
+            else -> null
+        },
     )
 }
 

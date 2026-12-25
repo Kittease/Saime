@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Accueil au premier lancement (ui.onboarding). -->
+<resources>
+    <!-- Lecteur d'écran -->
+    <string name="onboarding_progress">Étape %1$d sur %2$d</string>
+    <string name="onboarding_start">Commencer</string>
+    <string name="onboarding_continue">Continuer</string>
+    <string name="onboarding_later">Plus tard</string>
+
+    <!-- Bienvenue -->
+    <string name="onboarding_welcome_title">Bienvenue dans Saime</string>
+    <string name="onboarding_welcome_line">Salut\u00A0! Moi, c\'est Saime. Chaque bonne habitude me fait grandir. On sème ensemble\u00A0?</string>
+    <string name="onboarding_welcome_text">Quelques objectifs par jour, une série à faire durer, et moi pour te les rappeler. Tout reste sur ton téléphone. Comment je t\'appelle\u00A0?</string>
+
+    <!-- Objectifs -->
+    <string name="onboarding_goals_line">Voici ce que je suis pour toi. Garde ce qui te parle et ajuste les cibles\u00A0: tu pourras tout changer plus tard.</string>
+    <string name="onboarding_goals_line_named">Salut, %1$s\u00A0! Garde les objectifs qui te parlent et ajuste les cibles\u00A0: tu pourras tout changer plus tard.</string>
+
+    <!-- Rythme -->
+    <string name="onboarding_rhythm_line">Dis-moi comment vont tes journées, pour que je sache quand te parler.</string>
+    <string name="onboarding_rhythm_bedtime">Je te préviens 45\u00A0minutes avant, le temps de ralentir.</string>
+
+    <!-- Engagement -->
+    <string name="onboarding_commitment_title">Ton engagement</string>
+    <string name="onboarding_commitment_line">Une promesse, ça aide à tenir. Combien de jours d\'affilée\u00A0?</string>
+    <string name="onboarding_commitment_line_named">Une promesse, ça aide à tenir. Combien de jours d\'affilée, %1$s\u00A0?</string>
+    <plurals name="onboarding_commitment_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <string name="onboarding_commitment_week">Une semaine pour prendre racine</string>
+    <string name="onboarding_commitment_two_weeks">Deux semaines pour trouver ton rythme</string>
+    <string name="onboarding_commitment_month">Un mois entier, pour de bon</string>
+    <plurals name="onboarding_commitment_rule">
+        <item quantity="one">Une journée compte dès que tu atteins %1$d objectif.</item>
+        <item quantity="many">Une journée compte dès que tu atteins %1$d objectifs.</item>
+        <item quantity="other">Une journée compte dès que tu atteins %1$d objectifs.</item>
+    </plurals>
+    <string name="onboarding_commitment_accept">Je m\'engage</string>
+    <string name="onboarding_commitment_skip">Pas maintenant</string>
+
+    <!-- États d'un accès -->
+    <string name="onboarding_access_granted">Accordé</string>
+    <string name="onboarding_access_partial">En partie</string>
+    <string name="onboarding_access_missing">À accorder</string>
+    <string name="onboarding_access_unreadable">À vérifier</string>
+    <!-- « Pour l'instant, je ne peux pas remplir : Sommeil, Coucher. » -->
+    <string name="onboarding_unfed">Pour l\'instant, je ne peux pas remplir\u00A0: %1$s.</string>
+
+    <!-- Autorisations -->
+    <string name="onboarding_permissions_title">Tes autorisations</string>
+    <string name="onboarding_permissions_line">Avec ces accès, je remplis une partie de tes objectifs à ta place.</string>
+    <string name="onboarding_permissions_line_done">Parfait, j\'ai tout ce qu\'il me faut\u00A0!</string>
+    <string name="onboarding_permissions_skip">Passer pour l\'instant</string>
+    <string name="onboarding_notifications_why">Pour te rappeler un verre d\'eau ou sauver ta série avant minuit.</string>
+    <string name="onboarding_health_why">Pour lire tes pas, ton sommeil et tes séances, mesurés par ta montre. Accorde aussi l\'accès en arrière-plan\u00A0: il garde les widgets à jour.</string>
+    <string name="onboarding_usage_why">Pour mesurer ton temps d\'écran, application par application. Allume l\'interrupteur de Saime, puis reviens ici.</string>
+    <string name="onboarding_alarms_why">Pour que tes rappels partent à l\'heure. Android me les accorde d\'office.</string>
+
+    <!-- HyperOS -->
+    <string name="onboarding_background_title">Rester en éveil</string>
+    <string name="onboarding_background_line">HyperOS endort vite les applications. Deux réglages, et je ne manquerai aucun rappel.</string>
+    <string name="onboarding_autostart_why">Pour que je me relance après un redémarrage, sans que tu ouvres l\'application. Allume l\'interrupteur de Saime dans la liste. HyperOS ne me dit pas s\'il est allumé\u00A0: à toi de vérifier.</string>
+    <string name="onboarding_battery_why">Pour que le téléphone ne m\'endorme pas en arrière-plan.</string>
+
+    <!-- Montre -->
+    <string name="onboarding_watch_line">Ta montre confie ses mesures à Mi Fitness, qui les range dans Santé Connect. C\'est là que je les lis.</string>
+    <string name="onboarding_watch_linked">Reliée</string>
+    <string name="onboarding_watch_not_linked">À relier</string>
+    <string name="onboarding_watch_linked_text">La synchro est activée. S\'il te manque des mesures, ouvre Mi Fitness\u00A0: il les envoie aussitôt.</string>
+    <string name="onboarding_watch_not_linked_text">La synchro n\'est pas encore activée\u00A0:</string>
+
+    <!-- Widget -->
+    <string name="onboarding_widget_title">Sur ton écran d\'accueil</string>
+    <string name="onboarding_widget_line">Pose-moi sur ton écran d\'accueil\u00A0: je garde un œil sur ta journée.</string>
+    <string name="onboarding_widget_line_done">On est bien, ici\u00A0! À portée de pouce.</string>
+    <string name="onboarding_widget_card">Widget Aujourd\'hui</string>
+    <string name="onboarding_widget_placed">Ajouté</string>
+    <string name="onboarding_widget_missing">Pas encore ajouté</string>
+    <string name="onboarding_widget_why">Ta journée en un coup d\'œil, et un bouton pour noter un verre, un chapitre ou ta séance.</string>
+    <string name="onboarding_widget_add">Ajouter le widget</string>
+    <string name="onboarding_widget_by_hand">Ou à la main</string>
+    <string name="onboarding_widget_nothing">Rien ne s\'est affiché\u00A0? Ajoute-le à la main</string>
+    <string-array name="onboarding_widget_steps">
+        <item>Appuie longuement sur un endroit vide de ton écran d\'accueil.</item>
+        <item>Ouvre Widgets, puis cherche Saime.</item>
+        <item>Touche le widget Aujourd\'hui pour le poser.</item>
+    </string-array>
+
+    <!-- Graine plantée -->
+    <string name="onboarding_seed_title">Ta graine est plantée</string>
+    <string name="onboarding_seed_line">Me voilà en terre\u00A0! Reviens chaque jour me faire pousser.</string>
+    <string name="onboarding_seed_line_named">Me voilà en terre, %1$s\u00A0! Reviens chaque jour me faire pousser.</string>
+    <string name="onboarding_seed_xp">+%1$d XP</string>
+    <string name="onboarding_seed_text">Tes premiers points, pour bien démarrer. Ta première journée commence maintenant.</string>
+    <string name="onboarding_seed_finish">C\'est parti</string>
+</resources>

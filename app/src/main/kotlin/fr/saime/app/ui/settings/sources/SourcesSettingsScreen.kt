@@ -130,7 +130,7 @@ fun SourcesSettingsScreen(navigator: AppNavigator) {
     }
 }
 
-private fun Context.openMiFitness() {
+internal fun Context.openMiFitness() {
     packageManager.getLaunchIntentForPackage(HealthModule.MI_FITNESS)?.let(::startActivity)
 }
 

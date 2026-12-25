@@ -4,6 +4,8 @@ import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.saime.app.data.health.SleepSource
+import fr.saime.app.data.health.StepsSource
 import fr.saime.app.data.usage.UsageAccess
 import fr.saime.app.data.usage.UsageSource
 import fr.saime.app.sync.DaySync
@@ -11,11 +13,13 @@ import fr.saime.app.sync.TodayStateHolder
 import fr.saime.app.ui.settings.goals.GoalsEditor
 import fr.saime.domain.engine.day.QuickAction
 import fr.saime.domain.engine.day.TodayBoard
+import fr.saime.domain.engine.day.awaitsMeasure
 import fr.saime.domain.engine.day.oldestEditableDate
 import fr.saime.domain.engine.recap.WeeklyPlan
 import fr.saime.domain.engine.recap.WeeklyPlanEngine
 import fr.saime.domain.engine.settings.GoalsEdit
 import fr.saime.domain.model.Chest
+import fr.saime.domain.model.GoalId
 import fr.saime.domain.model.Settings
 import fr.saime.domain.model.Suggestion
 import fr.saime.domain.repo.SettingsRepository
@@ -53,6 +57,8 @@ data class TodayUiState(
     val openedChests: List<Chest>,
     /** L'accès aux statistiques d'usage manque : le temps d'écran n'est plus mesuré. */
     val usageAccessLost: Boolean = false,
+    /** Objectifs qui attendent une mesure que Santé Connect ne laisse pas lire. */
+    val healthAccessLost: Set<GoalId> = emptySet(),
     /** Plan choisi dans le dernier bilan, à rappeler aujourd'hui ; `null` les autres jours que le lundi. */
     val plan: WeeklyPlan? = null,
 )
@@ -92,6 +98,9 @@ class TodayViewModel @Inject constructor(
                 suggestions = pending,
                 openedChests = day.player.chests.filter { it.reward != null && it.earnedOn in justOpened },
                 usageAccessLost = day.sources[UsageSource.ID] == SourceResult.Unavailable,
+                healthAccessLost = day.today.goals
+                    .filter { it.awaitsMeasure && day.sources[HEALTH_SOURCES[it.goal]] == SourceResult.Unavailable }
+                    .mapTo(mutableSetOf()) { it.goal },
                 plan = WeeklyPlanEngine.reminder(day.player.weeklyPlans, day.today),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
@@ -145,5 +154,10 @@ class TodayViewModel @Inject constructor(
     private companion object {
         const val STOP_AFTER_MILLIS = 5_000L
         const val MIN_REFRESH_MILLIS = 500L
+        val HEALTH_SOURCES = mapOf(
+            GoalId.STEPS to StepsSource.ID,
+            GoalId.SLEEP_DURATION to SleepSource.ID,
+            GoalId.BEDTIME to SleepSource.ID,
+        )
     }
 }

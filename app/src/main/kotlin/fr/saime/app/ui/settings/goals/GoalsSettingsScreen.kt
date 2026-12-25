@@ -99,7 +99,7 @@ internal fun GoalsSettingsContent(
 
 /** Le seuil et la règle qu'il fixe (conception §3). */
 @Composable
-private fun ThresholdCard(settings: Settings, onEdit: (GoalsEdit) -> Unit, modifier: Modifier) {
+internal fun ThresholdCard(settings: Settings, onEdit: (GoalsEdit) -> Unit, modifier: Modifier) {
     SaimeCard(modifier) {
         NumberRow(NumberSetting.THRESHOLD, settings, onEdit)
         Explanation(
@@ -126,16 +126,21 @@ private fun RhythmCard(
             onEdit = { onPickTime(TimeSetting.WAKE) },
         )
         Explanation(stringResource(R.string.goals_settings_wake_explanation))
-        SavedTextField(
-            saved = settings.firstName,
-            state = rememberTextFieldState(settings.firstName),
-            onSave = { onEdit(GoalsEdit.SetFirstName(it)) },
-            label = stringResource(R.string.goals_settings_name),
-            placeholder = stringResource(R.string.goals_settings_name_placeholder),
-            clearDescription = stringResource(R.string.goals_settings_name_clear),
-            maxLength = MAX_NAME_LENGTH,
-            modifier = Modifier.fillMaxWidth(),
-            capitalization = KeyboardCapitalization.Words,
-        )
+        FirstNameField(settings.firstName, onEdit, Modifier.fillMaxWidth())
     }
+}
+
+@Composable
+internal fun FirstNameField(firstName: String, onEdit: (GoalsEdit) -> Unit, modifier: Modifier = Modifier) {
+    SavedTextField(
+        saved = firstName,
+        state = rememberTextFieldState(firstName),
+        onSave = { onEdit(GoalsEdit.SetFirstName(it)) },
+        label = stringResource(R.string.goals_settings_name),
+        placeholder = stringResource(R.string.goals_settings_name_placeholder),
+        clearDescription = stringResource(R.string.goals_settings_name_clear),
+        maxLength = MAX_NAME_LENGTH,
+        modifier = modifier,
+        capitalization = KeyboardCapitalization.Words,
+    )
 }
