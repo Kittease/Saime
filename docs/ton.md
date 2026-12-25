@@ -94,7 +94,7 @@ Un seul mot par chose, dans les écrans, les widgets et les notifications.
 | coucher visé, heure visée | La cible de l'objectif Coucher | endormi avant |
 | marge | Le retard toléré sur le coucher visé | tolérance |
 | limite | La durée à ne pas dépasser dans une application suivie | quota |
-| atteint, raté | Le résultat d'un objectif | réussi, perdu, c'est fait |
+| atteint, raté | Le résultat d'un objectif | réussi, perdu, c'est fait (sauf dans une réplique : « La lecture, c'est fait. ») |
 | sous la limite | Temps d'écran respecté, journée pas encore finie | en bonne voie |
 | pas encore mesuré | La mesure n'est pas arrivée | en attente de données |
 | journée validée | Assez d'objectifs atteints | journée gagnée, réussie |

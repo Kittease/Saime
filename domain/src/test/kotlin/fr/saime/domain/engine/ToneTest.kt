@@ -108,7 +108,7 @@ class ToneTest {
 
     @Test
     fun `une même chose garde le nom que lui donne le lexique`() {
-        val faulty = texts().associateWith(OutdatedWords::termsMissedBy).filterValues { it.isNotEmpty() }
+        val faulty = texts().associateWith { OutdatedWords.termsMissedBy(it) }.filterValues { it.isNotEmpty() }
         assertTrue(faulty.isEmpty(), faulty.entries.joinToString("\n", prefix = "\n") { (text, terms) -> "$terms $text" })
     }
 
@@ -135,6 +135,7 @@ class ToneTest {
             "Objectif\u00A0: dormir avant 23\u00A0h." to "coucher visé",
             "Dormir avant 23\u00A0h. Le prochain épisode peut attendre demain." to "coucher visé",
             "Ferme l'appli." to "application",
+            "La lecture, c'est fait." to "atteint, raté",
         )
         for ((text, term) in refused) assertEquals(listOf(term), OutdatedWords.termsMissedBy(text), text)
 

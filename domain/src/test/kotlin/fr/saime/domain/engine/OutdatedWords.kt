@@ -12,7 +12,7 @@ internal object OutdatedWords {
         "coucher visé" to """\bendormie? avant\b|(^|[.:]\s*)dormir avant\b""",
         "marge" to """\btolérance""",
         "limite" to """\bquotas?\b""",
-        "atteint, raté" to """\bréussi(e|s|es)?\b|\bc'est (déjà )?fait\b|\bobjectif[^.]*\bperdu""",
+        "atteint, raté" to """\bréussi(e|s|es)?\b|\bobjectif[^.]*\bperdu""",
         "sous la limite" to """en bonne voie""",
         "pas encore mesuré" to """en attente de données""",
         "journée validée" to """\bjournées? gagnées?\b|\bgagnable""",
@@ -37,7 +37,13 @@ internal object OutdatedWords {
         "données d'utilisation" to """statistiques d'usage""",
     ).mapValues { (_, pattern) -> Regex("(?U)$pattern", RegexOption.IGNORE_CASE) }
 
-    /** Les termes du lexique que [text] aurait dû employer. */
-    fun termsMissedBy(text: String): List<String> =
-        text.replace('\u00A0', ' ').let { plain -> byTerm.filterValues { it.containsMatchIn(plain) }.keys.toList() }
+    /** Courant à l'oral, donc permis à la mascotte ; ailleurs, l'état d'un objectif s'appelle « atteint ». */
+    private val spokenOnly = Regex("""(?U)\bc'est (déjà )?fait\b""", RegexOption.IGNORE_CASE)
+
+    /** Les termes du lexique que [text] aurait dû employer. [spoken] : une réplique de la mascotte. */
+    fun termsMissedBy(text: String, spoken: Boolean = false): List<String> {
+        val plain = text.replace('\u00A0', ' ')
+        val missed = byTerm.filterValues { it.containsMatchIn(plain) }.keys
+        return if (!spoken && spokenOnly.containsMatchIn(plain)) (missed + "atteint, raté").toList() else missed.toList()
+    }
 }

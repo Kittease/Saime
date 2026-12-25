@@ -49,15 +49,15 @@ class MascotLinesTest {
 
     @Test
     fun `une même chose garde le nom que lui donne le lexique`() {
-        assertEquals(emptyMap(), allTexts.associateWith(OutdatedWords::termsMissedBy).filterValues { it.isNotEmpty() })
+        fun missed(line: String) = OutdatedWords.termsMissedBy(line, spoken = true)
+        assertEquals(emptyMap(), allTexts.associateWith(::missed).filterValues { it.isNotEmpty() })
         val old = listOf(
             "Tu as 1 gel en réserve, si ce soir c'est trop juste.",
             "Ta série de 5 jours se rattrape aujourd'hui, avec 6 objectifs atteints.",
             "Le plus proche du but, c'est la lecture.",
-            "C'est fait pour la lecture. Encore un et c'est bon.",
-            "Le sport, c'est déjà fait. Il n'est même pas 11 h.",
+            "L'objectif est perdu pour aujourd'hui.",
         )
-        assertEquals(emptyList(), old.filter { OutdatedWords.termsMissedBy(it).isEmpty() })
+        assertEquals(emptyList(), old.filter { missed(it).isEmpty() })
     }
 
     @Test
